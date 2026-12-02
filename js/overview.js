@@ -1,15 +1,15 @@
 // Overview do Grupo Brisa: cartões por marca, gráfico NPS vs objetivo e edição dos objetivos
-import { BRANDS, GROUP } from './brands.js?v=20261127-1518';
-import { icon } from './icons.js?v=20261127-1518';
-import { logo } from './logos.js?v=20261127-1518';
-import { esc, info, def, toast } from './ui.js?v=20261127-1518';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261127-1518';
-import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261127-1518';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261127-1518';
-import { store, meta, dataMetas, guardarMetas } from './store.js?v=20261127-1518';
-import { ativa } from './analises.js?v=20261127-1518';
-import { tileVars } from './layout.js?v=20261127-1518';
-import { menuExportar } from './painel.js?v=20261127-1518';
+import { BRANDS, GROUP } from './brands.js?v=20261202-1438';
+import { icon } from './icons.js?v=20261202-1438';
+import { logo } from './logos.js?v=20261202-1438';
+import { esc, info, def, toast } from './ui.js?v=20261202-1438';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261202-1438';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261202-1438';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261202-1438';
+import { store, meta, dataMetas, guardarMetas } from './store.js?v=20261202-1438';
+import { ativa } from './analises.js?v=20261202-1438';
+import { tileVars } from './layout.js?v=20261202-1438';
+import { menuExportar } from './painel.js?v=20261202-1438';
 
 // Janela "Objetivos de NPS". depois() corre quando se guarda.
 export function editarMetas(depois) {
@@ -82,7 +82,7 @@ export function overview() {
           <div class="ov-dnp num"><span><i class="d"></i>Detratores ${fmt(r.pctD)}%</span><span><i class="n"></i>Neutros ${fmt(r.pctN)}%</span><span><i class="p"></i>Promotores ${fmt(r.pctP)}%</span></div>
           <div class="ov-info">
             <span>${icon('calendar')}<b>${esc(formatarPeriodo(rec.data.periodo))}</b></span>
-            <span>${icon('star')}Nota média <b class="num">${fmt(r.media, 1)}</b> / 10</span>
+            <span>${icon('star')}Nota média NPS <b class="num">${fmt(r.media, 1)}</b> / 10</span>
           </div>
           ${r.total < LIMITES.poucasRespostas ? `<div class="badge mid">Poucas respostas ${def('amostra')}</div>` : ''}
           ${rec.exemplo ? '<div class="muted">Dados de exemplo</div>' : ''}`
