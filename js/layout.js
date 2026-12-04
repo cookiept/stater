@@ -1,10 +1,10 @@
 // Menu lateral e barra de topo
-import { BRANDS, GROUP } from './brands.js?v=20261204-1552';
-import { icon } from './icons.js?v=20261204-1552';
-import { logo } from './logos.js?v=20261204-1552';
-import { esc } from './ui.js?v=20261204-1552';
-import { formatarData } from './excel.js?v=20261204-1552';
-import { store, abertas } from './store.js?v=20261204-1552';
+import { BRANDS, GROUP } from './brands.js?v=20261204-1610';
+import { icon } from './icons.js?v=20261204-1610';
+import { logo } from './logos.js?v=20261204-1610';
+import { esc } from './ui.js?v=20261204-1610';
+import { formatarData } from './excel.js?v=20261204-1610';
+import { store, abertas } from './store.js?v=20261204-1610';
 
 export function tileVars(b) {
   return `--tile-bg:${b.colors.main};--tile-on:${b.colors.on};--tile-soft:${b.colors.lightest};--tile-ink:${b.colors.darkest}`;
