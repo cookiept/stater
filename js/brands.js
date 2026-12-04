@@ -38,8 +38,8 @@ export const BRANDS = [
     chart: ['#14789c', '#8fd2f8', '#074257', '#0f6381', '#c5e5fb'],
     tabs: [
       { id: 'nps', name: 'NPS', icon: 'bars', live: true },
-      { id: 'topics', name: 'NPS por Topic Hierarchy Level 1 (Text iQ)', icon: 'tag', off: 'Ainda não há Text iQ na Nedlinq.' },
-      { id: 'causas', name: 'NPS por Topic Hierarchy Level 2 (Text iQ)', icon: 'search', off: 'Ainda não há Text iQ na Nedlinq.' },
+      { id: 'topics', name: 'NPS por Topic Hierarchy Level 1 (Text iQ)', icon: 'tag', tipo: 'textiq', live: true },
+      { id: 'causas', name: 'NPS por Topic Hierarchy Level 2 (Text iQ)', icon: 'search', tipo: 'textiq', termos: { col: 'Subtopic' }, live: true },
     ],
   },
   {
