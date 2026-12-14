@@ -1,9 +1,10 @@
 // Tab "NPS por Causa Raiz": Relate de Group NPS com a causa raiz (resposta múltipla).
-import { enriquecerCausas, comZeros, npsDe, fmt, sinal, destaques, causasFiaveis, CORES, LIMITES, tomMeta } from '../stats.js?v=20261214-1111';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261214-1111';
-import { info, esc, btnPptx, faixa } from '../ui.js?v=20261214-1111';
-import { baseGrafico, hex, textoDe, TPL } from '../export.js?v=20261214-1111';
-import { icon } from '../icons.js?v=20261214-1111';
+import { enriquecerCausas, comZeros, npsDe, fmt, sinal, destaques, causasFiaveis, CORES, LIMITES, tomMeta } from '../stats.js?v=20261214-1130';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261214-1130';
+import { info, esc, btnPptx, faixa } from '../ui.js?v=20261214-1130';
+import { baseGrafico, hex, textoDe, TPL } from '../export.js?v=20261214-1130';
+import { guardarOrdemLinhas, comoNaTabela } from './comum.js?v=20261214-1130';
+import { icon } from '../icons.js?v=20261214-1130';
 
 const LIM = LIMITES.amostraPequena;
 
@@ -228,12 +229,14 @@ export function mount(rec, brand, meta) {
   const tbody = document.querySelector('#tbl-causas tbody');
   let chave = 'total', dir = -1, q = '';
   const pintar = () => {
-    const lista = cs.filter(c => c.nome.toLowerCase().includes(q)).sort((a, b2) => {
+    const todas = [...cs].sort((a, b2) => {
       if (a.zero !== b2.zero) return a.zero - b2.zero;
       const x = a[chave], y = b2[chave];
       if (x == null || y == null) return (x == null) - (y == null);
       return (typeof x === 'string' ? x.localeCompare(y, 'pt') : x - y) * dir;
     });
+    guardarOrdemLinhas('causas', todas);
+    const lista = todas.filter(c => c.nome.toLowerCase().includes(q));
     if (!ds) { tbody.innerHTML = linhas(lista, meta, dz.pior); }
     else {
       // Separador por driver: uma linha com o nome do driver e, por baixo, as suas causas
@@ -288,7 +291,7 @@ export const tabelaPptx = (b, brand, cs, meta, comDriver = false) => (s) => {
 };
 
 export function exportar(rec, brand, meta) {
-  const cs = todasCausas(rec.data);
+  const cs = comoNaTabela('causas', todasCausas(rec.data));
   const g = npsGlobal(rec.data);
   const b = baseGrafico(brand);
   const sem = meta == null;

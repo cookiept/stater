@@ -2,13 +2,13 @@
 // (área de conforto, centro de inspeção…). Cada Excel vem filtrado no Stats iQ por uma área; o Stater lê esse
 // filtro, dá o nome à área e junta tudo. Mostra "Todas" (soma de todos os Excels) ou uma área de cada vez,
 // mais uma tabela cruzada área × driver. O resto da página é a vista "NPS por grupo" (grupos.js).
-import { npsDe, fmt, LIMITES } from '../stats.js?v=20261214-1111';
-import { esc } from '../ui.js?v=20261214-1111';
-import { icon } from '../icons.js?v=20261214-1111';
-import { formatarPeriodo } from '../excel.js?v=20261214-1111';
-import { baseGrafico } from '../export.js?v=20261214-1111';
-import { tabelaHtml, ligarTabela, pptTabela } from './comum.js?v=20261214-1111';
-import * as G from './grupos.js?v=20261214-1111';
+import { npsDe, fmt, LIMITES } from '../stats.js?v=20261214-1130';
+import { esc } from '../ui.js?v=20261214-1130';
+import { icon } from '../icons.js?v=20261214-1130';
+import { formatarPeriodo } from '../excel.js?v=20261214-1130';
+import { baseGrafico } from '../export.js?v=20261214-1130';
+import { tabelaHtml, ligarTabela, pptTabela, comoNaTabela } from './comum.js?v=20261214-1130';
+import * as G from './grupos.js?v=20261214-1130';
 
 const LIM = LIMITES.amostraPequena;
 const TODAS = '*';
@@ -181,7 +181,7 @@ export function exportar(rec, brand, meta, tab) {
   if (fs.length >= 2) {
     const { grupos, linhas } = cruz(rec);
     e.graficos.push({ id: 'cruz', titulo: `NPS de cada ${T.um} por ${A.um}`, desenhar: pptTabela(baseGrafico(brand), [A.col, 'NPS geral', 'Respostas', ...grupos],
-      soSel(rec, linhas).sort((a, b) => b.total - a.total).map(l => [l.nome, l.nps == null ? '–' : fmt(l.nps), fmt(l.total), ...grupos.map((_, i) => (l[`g${i}`] == null ? '–' : fmt(l[`g${i}`])))]),
+      comoNaTabela('cruz', soSel(rec, linhas).sort((a, b) => b.total - a.total)).map(l => [l.nome, l.nps == null ? '–' : fmt(l.nps), fmt(l.total), ...grupos.map((_, i) => (l[`g${i}`] == null ? '–' : fmt(l[`g${i}`])))]),
       { dir: [1, 2, ...grupos.map((_, i) => i + 3)] }) });
   }
   return e;

@@ -1,11 +1,11 @@
 // Tipo "NPS por grupo": o NPS de cada valor de outra variável.
 // Serve para NPS por Driver, NPS x Resultado Inspeção, Segmento, NPS x CES, NPS x CSAT e Topics (resposta múltipla).
 // As palavras mudam com a tab (brands.js → termos): ex. { um: 'driver', varios: 'drivers', col: 'Driver' }.
-import { CORES, corMeta, tomMeta, enriquecerCausas, comZeros, npsDe, fmt, sinal, LIMITES } from '../stats.js?v=20261214-1111';
-import { esc } from '../ui.js?v=20261214-1111';
-import { ordemEscala } from '../excel.js?v=20261214-1111';
-import { baseGrafico, textoDe } from '../export.js?v=20261214-1111';
-import { kpi, kpis, cartao, LEGENDA_DNP, tabelaHtml, ligarTabela, alternar, ligarAlternar, ligarModo, barrasH, composicao, pptBarras, pptComposicao, pptTabela } from './comum.js?v=20261214-1111';
+import { CORES, corMeta, tomMeta, enriquecerCausas, comZeros, npsDe, fmt, sinal, LIMITES } from '../stats.js?v=20261214-1130';
+import { esc } from '../ui.js?v=20261214-1130';
+import { ordemEscala } from '../excel.js?v=20261214-1130';
+import { baseGrafico, textoDe } from '../export.js?v=20261214-1130';
+import { kpi, kpis, cartao, LEGENDA_DNP, tabelaHtml, ligarTabela, alternar, ligarAlternar, ligarModo, barrasH, composicao, pptBarras, pptComposicao, pptTabela, comoNaTabela } from './comum.js?v=20261214-1130';
 
 const LIM = LIMITES.amostraPequena;
 const T0 = { um: 'grupo', varios: 'grupos', col: 'Grupo' };
@@ -141,7 +141,7 @@ export function exportar(rec, brand, meta, tab) {
       { id: 'nps', titulo: `NPS por ${T.um}`, desenhar: pptBarras(b, todos.map(c => ({ ...c, valor: c.nps })), { nome: 'NPS', min: -100, max: 100 }) },
       { id: 'comp', titulo: `Quem respondeu em cada ${T.um}`, desenhar: pptComposicao(b, todos) },
       { id: 'tab', titulo: 'Tabela', desenhar: pptTabela(b, [T.col, 'NPS', ...(meta == null ? [] : ['Face ao objetivo']), rec.data.multi ? 'Menções' : 'Respostas', 'Detratores', 'Neutros', 'Promotores', '% das respostas', ...(temMedia ? ['Nota média'] : [])],
-        todos.map(c => [c.nome, c.zero ? '–' : fmt(c.nps), ...(meta == null ? [] : [c.zero ? '–' : sinal(c.nps - meta)]), fmt(c.total), `${fmt(c.pctD)}%`, `${fmt(c.pctN)}%`, `${fmt(c.pctP)}%`, `${fmt(c.quota, 1)}%`, ...(temMedia ? [c.media != null ? fmt(c.media, 1) : '–'] : [])]),
+        comoNaTabela('tab', todos).map(c => [c.nome, c.zero ? '–' : fmt(c.nps), ...(meta == null ? [] : [c.zero ? '–' : sinal(c.nps - meta)]), fmt(c.total), `${fmt(c.pctD)}%`, `${fmt(c.pctN)}%`, `${fmt(c.pctP)}%`, `${fmt(c.quota, 1)}%`, ...(temMedia ? [c.media != null ? fmt(c.media, 1) : '–'] : [])]),
         { dir: [1, 2, 3, 4, 5, 6, 7, 8, 9] }) },
     ],
   };

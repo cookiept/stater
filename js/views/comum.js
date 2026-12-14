@@ -1,11 +1,11 @@
 // Peças partilhadas pelas vistas: números grandes, cartões de gráfico, tabela ordenável e
 // gráficos que se repetem (barras horizontais de um valor, composição detratores/neutros/promotores).
 // Uma vista nova deve montar-se com estas peças para o Stater ficar igual em todas as tabs.
-import { CORES, fmt } from '../stats.js?v=20261214-1111';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261214-1111';
-import { info, esc, btnPptx } from '../ui.js?v=20261214-1111';
-import { icon } from '../icons.js?v=20261214-1111';
-import { hex, TPL } from '../export.js?v=20261214-1111';
+import { CORES, fmt } from '../stats.js?v=20261214-1130';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261214-1130';
+import { info, esc, btnPptx } from '../ui.js?v=20261214-1130';
+import { icon } from '../icons.js?v=20261214-1130';
+import { hex, TPL } from '../export.js?v=20261214-1130';
 
 // Número grande (KPI). hero = o primeiro, em fundo escuro.
 export const kpi = (rot, val, det, tip, hero = false) => `
@@ -65,19 +65,32 @@ export function ligarAlternar(id, fn) {
   });
 }
 
+// Ordem atual de cada tabela (a que se vê no ecrã), para o PowerPoint sair igual
+const ORDEM_LINHAS = new Map();
+const chaveLinha = c => `${c.driver ?? ''}|${c.nome}`;
+export const guardarOrdemLinhas = (id, lista) => ORDEM_LINHAS.set(id, lista.map(chaveLinha));
+export const comoNaTabela = (id, itens) => {
+  const o = ORDEM_LINHAS.get(id);
+  if (!o) return itens;
+  const pos = new Map(o.map((k, i) => [k, i]));
+  return [...itens].sort((a, b) => (pos.get(chaveLinha(a)) ?? 1e9) - (pos.get(chaveLinha(b)) ?? 1e9));
+};
+
 // Liga a ordenação e a procura. Linhas com zero ficam sempre no fim.
 export function ligarTabela(id, itens, linha, { chave: k0 = 'total', dir: d0 = -1, vazio = 'Nada com esse nome.', ncol = 5, ordemNatural = null } = {}) {
   const tbody = document.querySelector(`#tbl-${id} tbody`);
   if (!tbody) return;
   let chave = k0, dir = d0, q = '';
   const pintar = () => {
-    const lista = itens.filter(c => c.nome.toLowerCase().includes(q)).sort((a, b) => {
+    const todas = [...itens].sort((a, b) => {
       if (!!a.zero !== !!b.zero) return a.zero ? 1 : -1;
       if (chave === '_ordem' && ordemNatural) return (ordemNatural(a) - ordemNatural(b)) * dir;
       const x = a[chave], y = b[chave];
       if (x == null || y == null) return (x == null) - (y == null);
       return (typeof x === 'string' ? x.localeCompare(y, 'pt') : x - y) * dir;
     });
+    guardarOrdemLinhas(id, todas);
+    const lista = todas.filter(c => c.nome.toLowerCase().includes(q));
     tbody.innerHTML = lista.map(linha).join('') || `<tr><td colspan="${ncol}" class="muted">${esc(vazio)}</td></tr>`;
     document.querySelectorAll(`#tbl-${id} th`).forEach(th => th.removeAttribute('aria-sort'));
     document.querySelector(`#tbl-${id} [data-sort="${chave}"]`)?.closest('th').setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');

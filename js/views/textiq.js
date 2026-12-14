@@ -1,11 +1,11 @@
 // Tipo "Text iQ": média da recomendação (0 a 10) de quem mencionou cada tema nas sugestões,
 // comparada com quem não o mencionou (linhas CHECKED / UNCHECKED do Stats iQ).
 // Serve para Topics, Causa Raiz (Text iQ), Drivers e Subtopics. Não é NPS: é a média das notas.
-import { CORES, fmt, LIMITES } from '../stats.js?v=20261214-1111';
-import { base, junta, desenhar, comBrilho, EIXO_VAL } from '../charts.js?v=20261214-1111';
-import { esc } from '../ui.js?v=20261214-1111';
-import { baseGrafico, textoDe } from '../export.js?v=20261214-1111';
-import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela } from './comum.js?v=20261214-1111';
+import { CORES, fmt, LIMITES } from '../stats.js?v=20261214-1130';
+import { base, junta, desenhar, comBrilho, EIXO_VAL } from '../charts.js?v=20261214-1130';
+import { esc } from '../ui.js?v=20261214-1130';
+import { baseGrafico, textoDe } from '../export.js?v=20261214-1130';
+import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261214-1130';
 
 const LIM = LIMITES.amostraPequena;
 const T0 = { um: 'tema', varios: 'temas', col: 'Tema' };
@@ -126,7 +126,7 @@ export function exportar(rec, brand, meta, tab) {
       { id: 'med', titulo: `Média de quem mencionou cada ${T.um}`, desenhar: pptBarras(b, ts.map(t => ({ ...t, valor: t.mediaC ?? 0 })), { nome: 'Média', min: 0, max: 10, formato: '0.0' }) },
       { id: 'mat', titulo: 'Diferença face a quem não mencionou', desenhar: pptBarras(b, ts.filter(t => !t.zero).map(t => ({ ...t, valor: t.dif ?? 0 })), { nome: 'Diferença', cor: CORES.det, formato: '0.0' }) },
       { id: 'tab', titulo: 'Tabela', desenhar: pptTabela(b, [T.col, 'Menções', '% das respostas', 'Média', 'Diferença'],
-        ts.map(t => [t.nome, fmt(t.total), `${fmt(t.pct, 1)}%`, t.zero ? '–' : m1(t.mediaC), t.dif == null ? '–' : dif1(t.dif)]), { dir: [1, 2, 3, 4] }) },
+        comoNaTabela('tab', ts).map(t => [t.nome, fmt(t.total), `${fmt(t.pct, 1)}%`, t.zero ? '–' : m1(t.mediaC), t.dif == null ? '–' : dif1(t.dif)]), { dir: [1, 2, 3, 4] }) },
     ],
   };
 }

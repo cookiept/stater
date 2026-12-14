@@ -1,13 +1,13 @@
 // Tipo "CSAT por grupo de NPS": um Excel por CSAT (ex.: Eficiência do Serviço, Simpatia, Tempo de espera),
 // cada um com as notas do CSAT (0 a 10) de detratores, neutros e promotores. Carregam-se vários de uma vez.
 // Ex.: Overview CSAT's da Brisa Autoestradas.
-import { CORES, fmt, LIMITES } from '../stats.js?v=20261214-1111';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from '../charts.js?v=20261214-1111';
-import { esc } from '../ui.js?v=20261214-1111';
-import { icon } from '../icons.js?v=20261214-1111';
-import { formatarPeriodo } from '../excel.js?v=20261214-1111';
-import { baseGrafico, hex, textoDe } from '../export.js?v=20261214-1111';
-import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela } from './comum.js?v=20261214-1111';
+import { CORES, fmt, LIMITES } from '../stats.js?v=20261214-1130';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from '../charts.js?v=20261214-1130';
+import { esc } from '../ui.js?v=20261214-1130';
+import { icon } from '../icons.js?v=20261214-1130';
+import { formatarPeriodo } from '../excel.js?v=20261214-1130';
+import { baseGrafico, hex, textoDe } from '../export.js?v=20261214-1130';
+import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261214-1130';
 
 export const multi = true;
 export const multiTexto = 'Um Excel por CSAT.';
@@ -122,7 +122,7 @@ export function exportar(rec, brand) {
       { id: 'grp', titulo: 'CSAT por grupo de NPS', desenhar: (s, p) => s.addChart(p.ChartType.bar, GR.map(([k, r]) => ({ name: r, labels: as.map(a => a.nome), values: as.map(a => (a.g[k].media != null ? +a.g[k].media.toFixed(2) : 0)) })),
         { ...b, barDir: 'col', barGrouping: 'clustered', chartColors: GR.map(([, , c]) => hex(c)), showValue: true, dataLabelFormatCode: '0.0', valAxisMinVal: 0, valAxisMaxVal: 10 }) },
       { id: 'tab', titulo: 'Tabela', desenhar: pptTabela(b, ['CSAT', 'Respostas', 'Média', 'Detratores', 'Neutros', 'Promotores', '9 ou 10'],
-        as.map(a => [a.nome, fmt(a.total), fmt(a.media, 1), ...GR.map(([k]) => (a.g[k].media != null ? fmt(a.g[k].media, 1) : '–')), `${fmt(a.top)}%`]), { dir: [1, 2, 3, 4, 5, 6] }) },
+        comoNaTabela('tab', as).map(a => [a.nome, fmt(a.total), fmt(a.media, 1), ...GR.map(([k]) => (a.g[k].media != null ? fmt(a.g[k].media, 1) : '–')), `${fmt(a.top)}%`]), { dir: [1, 2, 3, 4, 5, 6] }) },
     ],
   };
 }

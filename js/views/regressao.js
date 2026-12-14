@@ -1,9 +1,9 @@
 // Tipo "Regressão": quanto cada CSAT pesa na recomendação (relative importance do Stats iQ).
 // Ex.: Overview CSAT's da Colibri (Instalações, Serviço, Produtos).
-import { fmt } from '../stats.js?v=20261214-1111';
-import { esc } from '../ui.js?v=20261214-1111';
-import { baseGrafico, textoDe } from '../export.js?v=20261214-1111';
-import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela } from './comum.js?v=20261214-1111';
+import { fmt } from '../stats.js?v=20261214-1130';
+import { esc } from '../ui.js?v=20261214-1130';
+import { baseGrafico, textoDe } from '../export.js?v=20261214-1130';
+import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261214-1130';
 
 // Cor neutra: a importância não é boa nem má
 const NEUTRA = '#14789c';
@@ -58,7 +58,7 @@ export function exportar(rec, brand) {
     filtros: d.filtros,
     graficos: [
       { id: 'imp', titulo: 'Peso de cada CSAT na recomendação', desenhar: pptBarras(b, d.variaveis.map(v => ({ ...v, valor: v.imp })), { nome: 'Relative importance (%)', cor: NEUTRA, min: 0, formato: '0' }) },
-      { id: 'tab', titulo: 'Tabela', desenhar: pptTabela(b, ['CSAT', 'Relative importance', 'Coeficiente'], d.variaveis.map(v => [v.nome, `${fmt(v.imp, 1)}%`, v.coef != null ? fmt(v.coef, 2) : '–']), { dir: [1, 2] }) },
+      { id: 'tab', titulo: 'Tabela', desenhar: pptTabela(b, ['CSAT', 'Relative importance', 'Coeficiente'], comoNaTabela('tab', d.variaveis).map(v => [v.nome, `${fmt(v.imp, 1)}%`, v.coef != null ? fmt(v.coef, 2) : '–']), { dir: [1, 2] }) },
     ],
   };
 }
