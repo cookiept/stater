@@ -41,7 +41,7 @@
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
-body {
+body { font-variant-numeric: lining-nums;
   margin: 0; background: var(--bg-main); color: var(--text-primary);
   font: 400 14px/22px var(--font-ui); -webkit-font-smoothing: antialiased;
 }
@@ -50,7 +50,7 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 .ico { width: 18px; height: 18px; flex: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.num { font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: lining-nums tabular-nums; }
 
 /* ---------- Estrutura ---------- */
 .app { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; }
@@ -268,7 +268,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
 .passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .passos li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: start; font-size: 14px; line-height: 21px; color: var(--text-secondary); }
 .passos li > span:last-child { padding-top: 2px; }
-.passo-n { width: 26px; height: 26px; border-radius: 50%; background: var(--brand-lightest); color: var(--brand-darkest); font-weight: 700; font-size: 13px; line-height: 1; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.passo-n { width: 26px; height: 26px; border-radius: 50%; background: var(--brand-lightest); color: var(--brand-darkest); font-weight: 700; font-size: 13px; line-height: 1; display: flex; align-items: center; justify-content: center; font-variant-numeric: lining-nums tabular-nums; }
 .passos li:last-child .passo-n { background: var(--brand-ink); color: #fff; }
 .drop {
   border: 2px dashed var(--stroke-strong); border-radius: 18px; padding: 36px 24px; text-align: center; background: var(--surface-mid);
