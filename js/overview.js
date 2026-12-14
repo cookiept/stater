@@ -1,15 +1,15 @@
 // Overview do Grupo Brisa: cartões por marca, gráfico NPS vs objetivo e edição dos objetivos
-import { BRANDS, GROUP } from './brands.js?v=20261214-1609';
-import { icon } from './icons.js?v=20261214-1609';
-import { logo } from './logos.js?v=20261214-1609';
-import { esc, info, def, toast } from './ui.js?v=20261214-1609';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261214-1609';
-import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261214-1609';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261214-1609';
-import { store, meta, dataMetas, guardarMetas } from './store.js?v=20261214-1609';
-import { ativa } from './analises.js?v=20261214-1609';
-import { tileVars } from './layout.js?v=20261214-1609';
-import { menuExportar } from './painel.js?v=20261214-1609';
+import { BRANDS, GROUP } from './brands.js?v=20261214-1616';
+import { icon } from './icons.js?v=20261214-1616';
+import { logo } from './logos.js?v=20261214-1616';
+import { esc, info, def, toast } from './ui.js?v=20261214-1616';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261214-1616';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261214-1616';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261214-1616';
+import { store, meta, dataMetas, guardarMetas } from './store.js?v=20261214-1616';
+import { ativa } from './analises.js?v=20261214-1616';
+import { tileVars } from './layout.js?v=20261214-1616';
+import { menuExportar } from './painel.js?v=20261214-1616';
 
 // Janela "Objetivos de NPS". depois() corre quando se guarda.
 export function editarMetas(depois) {
@@ -56,14 +56,15 @@ export function overview() {
   const comDados = dados.filter(d => d.r);
   const totalResp = comDados.reduce((a, d) => a + d.r.total, 0);
   return `
-    <section class="ov-hero">
-      <span class="ov-blob o" aria-hidden="true"></span><span class="ov-blob l" aria-hidden="true"></span><span class="ov-blob g" aria-hidden="true"></span><span class="ov-blob c" aria-hidden="true"></span>
+    <section class="ov-hero2">
       <div class="ov-txt">
         <h1>Overview do Grupo Brisa</h1>
         <p>O NPS de cada marca face ao seu objetivo. Os números vêm da tab NPS de cada marca; os objetivos definem-se aqui.</p>
       </div>
-      <img class="ov-logo" src="assets/grupo-brisa-branco.png" alt="Grupo Brisa" width="640" height="498">
-      <span class="ov-faixa" aria-hidden="true"></span>
+      <div class="ov-nuvem" aria-hidden="true">
+        ${BRANDS.filter(b => logo(b.icon) !== logo('grupo')).map((b, i) => `<span class="ov-lg p${i + 1}">${logo(b.icon)}</span>`).join('')}
+        <span class="ov-lg p0">${logo('grupo')}</span>
+      </div>
     </section>
     <div class="ov-bar">
       <h2>Marcas</h2>
