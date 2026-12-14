@@ -1,5 +1,5 @@
 // Tudo o que o Stater guarda no browser (localStorage). Nada sai do computador.
-import { brandById } from './brands.js?v=20261214-1004';
+import { brandById } from './brands.js?v=20261214-1033';
 
 const chave = (b, t) => `stater:v1:${b}:${t}`;
 
@@ -12,12 +12,16 @@ export const store = {
 
 // Objetivo de NPS de cada marca (definido na Overview)
 export const meta = id => {
-  const v = parseInt(localStorage.getItem(`stater:v1:meta:${id}`), 10);
+  const g = localStorage.getItem(`stater:v1:meta:${id}`);
+  if (g === 'nenhum') return null; // marca sem objetivo definido
+  const v = parseInt(g, 10);
   return Number.isFinite(v) ? v : (brandById(id)?.target ?? 60);
 };
 export const dataMetas = () => localStorage.getItem('stater:v1:meta-data');
 export function guardarMetas(valores) {
   for (const [id, v] of Object.entries(valores)) {
+    // Campo vazio = sem objetivo definido
+    if (String(v).trim() === '') { localStorage.setItem(`stater:v1:meta:${id}`, 'nenhum'); continue; }
     const n = Math.max(-100, Math.min(100, parseInt(v, 10)));
     if (Number.isFinite(n)) localStorage.setItem(`stater:v1:meta:${id}`, String(n));
   }

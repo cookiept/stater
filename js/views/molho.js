@@ -1,12 +1,12 @@
 // Tab "Todos ao molho" (Tabela única de causas): junta as causas raiz de todos os drivers numa só tabela.
 // Cada driver é um Excel "Relate" de Group NPS com a causa raiz desse driver; carregam-se vários de uma vez.
-import { CORES, enriquecerCausas, comZeros, fmt, sinal, destaques, causasFiaveis } from '../stats.js?v=20261214-1004';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261214-1004';
-import { info, esc, def, btnPptx, faixa } from '../ui.js?v=20261214-1004';
-import { icon } from '../icons.js?v=20261214-1004';
-import { formatarPeriodo } from '../excel.js?v=20261214-1004';
-import { npsGlobal, destaquesHtml, linhas, tabelaPptx } from './causas.js?v=20261214-1004';
-import { baseGrafico, hex, textoDe } from '../export.js?v=20261214-1004';
+import { CORES, enriquecerCausas, comZeros, fmt, sinal, destaques, causasFiaveis } from '../stats.js?v=20261214-1033';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261214-1033';
+import { info, esc, def, btnPptx, faixa } from '../ui.js?v=20261214-1033';
+import { icon } from '../icons.js?v=20261214-1033';
+import { formatarPeriodo } from '../excel.js?v=20261214-1033';
+import { npsGlobal, destaquesHtml, linhas, tabelaPptx } from './causas.js?v=20261214-1033';
+import { baseGrafico, hex, textoDe } from '../export.js?v=20261214-1033';
 
 export const multi = true;
 
@@ -30,7 +30,7 @@ function drivers(rec, meta) {
   return rec.data.ficheiros.map(f => {
     const g = npsGlobal(f);
     const mencoes = f.causas.reduce((a, c) => a + c.total, 0);
-    return { nome: f.driver, nps: g?.nps ?? null, respondentes: g?.total ?? null, mencoes, abaixo: g ? g.nps < meta : false };
+    return { nome: f.driver, nps: g?.nps ?? null, respondentes: g?.total ?? null, mencoes, abaixo: g && meta != null ? g.nps < meta : false };
   });
 }
 
@@ -47,7 +47,7 @@ export function resumo(rec, meta) {
   const blocos = [];
   if (dz.maisReferida) blocos.push({ titulo: 'Amostra e volume', texto: `<strong>${fmt(mencoes)}</strong> menções em <strong>${rec.data.ficheiros.length}</strong> ${rec.data.ficheiros.length === 1 ? 'driver' : 'drivers'}. A causa mais referida é <strong>${esc(dz.maisReferida.nome)}</strong> (${esc(dz.maisReferida.driver)}), com <strong>${fmt(dz.maisReferida.total)}</strong> menções.` });
   if (dz.pior) blocos.push({ titulo: 'Maior ponto de detração', tom: 'bad', texto: `A causa com pior NPS é <strong>${esc(dz.pior.nome)}</strong> (${esc(dz.pior.driver)}), com NPS de <strong>${sinal(dz.pior.nps)}</strong> e ${fmt(dz.pior.pctD)}% de detratores.` });
-  if (ds.length > 1) blocos.push({ titulo: 'Driver com pior NPS', tom: ds[0].nps < meta ? 'bad' : '', texto: `<strong>${esc(ds[0].nome)}</strong> tem o NPS mais baixo entre quem respondeu ao driver: <strong>${sinal(ds[0].nps)}</strong>${ds[0].nps < meta ? `, abaixo da meta de ${meta}` : ''}.` });
+  if (ds.length > 1) blocos.push({ titulo: 'Driver com pior NPS', tom: meta != null && ds[0].nps < meta ? 'bad' : '', texto: `<strong>${esc(ds[0].nome)}</strong> tem o NPS mais baixo entre quem respondeu ao driver: <strong>${sinal(ds[0].nps)}</strong>${meta != null && ds[0].nps < meta ? `, abaixo da meta de ${meta}` : ''}.` });
   const notas = ['Uma pessoa pode escolher várias causas: os números são menções, não pessoas.'];
   const periodos = new Set(rec.data.ficheiros.map(f => formatarPeriodo(f.periodo)));
   if (periodos.size > 1) notas.push(`Atenção: os Excel têm períodos diferentes (${[...periodos].join('; ')}).`);
@@ -77,7 +77,7 @@ export function html(rec, meta) {
   const cs = todas(rec);
   const ds = drivers(rec, meta);
   const mencoes = cs.reduce((a, c) => a + c.total, 0);
-  const abaixo = causasFiaveis(cs).filter(c => c.nps < meta);
+  const abaixo = meta == null ? [] : causasFiaveis(cs).filter(c => c.nps < meta);
   const dAbaixo = ds.filter(d => d.abaixo);
   const kpi = (rot, val, det, k, hero = false) => `
     <div class="kpi${hero ? ' hero' : ''}"><span class="kl">${rot} ${k}</span><span class="kv num">${val}</span><span class="kd">${det}</span></div>`;
@@ -189,7 +189,7 @@ export function exportar(rec, brand, meta) {
   const cs = todas(rec);
   const ds = drivers(rec, meta).filter(d => d.nps != null);
   const b = baseGrafico(brand);
-  const abaixo = causasFiaveis(cs).filter(c => c.nps < meta);
+  const abaixo = meta == null ? [] : causasFiaveis(cs).filter(c => c.nps < meta);
   const top = [...cs].filter(c => !c.zero && !c.semSugestao).sort((a, c) => c.total - a.total).slice(0, 12);
   return {
     kpis: [

@@ -1,9 +1,9 @@
 // Tab "NPS": distribuição das notas 0–10 (Stats iQ Describe).
-import { resumoNps, fmt, sinal, LIMITES, CORES, corNps, corNpsClaro } from '../stats.js?v=20261214-1004';
-import { base, junta, desenhar, grad, comBrilho, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261214-1004';
-import { info, esc, def, GLOSSARIO, btnPptx, faixa } from '../ui.js?v=20261214-1004';
-import { baseGrafico, hex, textoDe } from '../export.js?v=20261214-1004';
-import { icon } from '../icons.js?v=20261214-1004';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corNps, corNpsClaro } from '../stats.js?v=20261214-1033';
+import { base, junta, desenhar, grad, comBrilho, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261214-1033';
+import { info, esc, def, GLOSSARIO, btnPptx, faixa } from '../ui.js?v=20261214-1033';
+import { baseGrafico, hex, textoDe } from '../export.js?v=20261214-1033';
+import { icon } from '../icons.js?v=20261214-1033';
 
 // ---------- Período e comparação (só com o Excel de respostas, que traz a data de cada resposta) ----------
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -60,7 +60,7 @@ function seletorPeriodo(M) {
   </div>`;
 }
 
-const estadoMeta = (nps, meta) => (nps > meta ? 'Acima do objetivo' : nps === meta ? 'No objetivo' : 'Abaixo do objetivo');
+const estadoMeta = (nps, meta) => (meta == null ? 'Sem objetivo definido' : nps > meta ? 'Acima do objetivo' : nps === meta ? 'No objetivo' : 'Abaixo do objetivo');
 
 export function chips(rec) {
   return { respostas: resumoNps(rec.data.contagens).total };
@@ -84,14 +84,15 @@ export function resumo(rec, meta) {
   const acao = det && !neu ? 'redução de detratores'
     : neu && !det ? 'conversão de clientes neutros em promotores'
     : 'redução de detratores e da conversão de clientes neutros em promotores';
+  const sem = meta == null;
   const avaliacao = r.nps >= meta ? 'positiva' : 'negativa';
   const comparacao = r.nps > meta ? 'acima do objetivo' : r.nps === meta ? 'em linha com o objetivo' : 'abaixo do objetivo';
   const M = rec.data.mensal;
   const rc = M?.contagensComp ? resumoNps(M.contagensComp) : null;
   const compTxt = rc ? ` Face a ${esc(M.rotComp)} (NPS ${fmt(rc.nps)}), o NPS ${r.nps > rc.nps ? `subiu <strong>${fmt(r.nps - rc.nps)}</strong> ${r.nps - rc.nps === 1 ? 'ponto' : 'pontos'}` : r.nps < rc.nps ? `desceu <strong>${fmt(rc.nps - r.nps)}</strong> ${rc.nps - r.nps === 1 ? 'ponto' : 'pontos'}` : 'ficou igual'}.` : '';
   return {
-    tom: r.nps >= meta ? 'good' : 'bad',
-    texto: `${M ? `Em <strong>${esc(M.rot)}</strong>, com` : 'Com'} base em <strong>${fmt(r.total)}</strong> avaliações, o NPS foi <strong>${fmt(r.nps)}</strong>. A avaliação é <strong>${avaliacao}</strong>, estando <strong>${comparacao}</strong> (${meta}). A distribuição entre promotores, neutros e detratores indica <strong>${margem}</strong> para reforçar a recomendação, sobretudo através da <strong>${acao}</strong>.${compTxt}`,
+    tom: sem ? '' : r.nps >= meta ? 'good' : 'bad',
+    texto: `${M ? `Em <strong>${esc(M.rot)}</strong>, com` : 'Com'} base em <strong>${fmt(r.total)}</strong> avaliações, o NPS foi <strong>${fmt(r.nps)}</strong>.${sem ? '' : ` A avaliação é <strong>${avaliacao}</strong>, estando <strong>${comparacao}</strong> (${meta}).`} A distribuição entre promotores, neutros e detratores indica <strong>${margem}</strong> para reforçar a recomendação, sobretudo através da <strong>${acao}</strong>.${compTxt}`,
     factos: [
       ...(() => { const n04 = [0, 1, 2, 3, 4].reduce((a, i) => a + (c[i] || 0), 0), p04 = r.total ? (n04 / r.total) * 100 : 0;
         return [{ valor: `${fmt(p04)}%`, rot: 'do total de respostas deram 0 a 4', tom: 'bad', tip: `${fmt(n04)}/${fmt(r.total)} respostas deram uma nota de 0 a 4: ${fmt(p04, 1)}%. São os detratores mais insatisfeitos (os detratores são de 0 a 6). Por nota: ${[0, 1, 2, 3, 4].map(i => `${i}: ${fmt(c[i] || 0)}`).join(' · ')}.` }]; })(),
@@ -114,7 +115,7 @@ export function html(rec, meta) {
   // Tooltips com as contas feitas com os números deste Excel
   const dif = r.nps - meta;
   const tips = {
-    nps: `NPS = % de promotores − % de detratores. Aqui: ${pct(r.pctP)} − ${pct(r.pctD)} = ${fmt(r.pctP - r.pctD, 1)}, arredondado a ${fmt(r.nps)}. Os neutros (${pct(r.pctN)}) não entram na conta. O NPS vai de −100 a 100. O objetivo da marca é ${meta} (define-se na Overview, em Editar objetivos): ${dif > 0 ? `está ${fmt(dif)} pontos acima` : dif < 0 ? `está ${fmt(-dif)} pontos abaixo` : 'está em linha'}.`,
+    nps: `NPS = % de promotores − % de detratores. Aqui: ${pct(r.pctP)} − ${pct(r.pctD)} = ${fmt(r.pctP - r.pctD, 1)}, arredondado a ${fmt(r.nps)}. Os neutros (${pct(r.pctN)}) não entram na conta. O NPS vai de −100 a 100.${meta == null ? ' A marca não tem objetivo definido (define-se na Overview, em Editar objetivos).' : ` O objetivo da marca é ${meta} (define-se na Overview, em Editar objetivos): ${dif > 0 ? `está ${fmt(dif)} pontos acima` : dif < 0 ? `está ${fmt(-dif)} pontos abaixo` : 'está em linha'}.`}`,
     respostas: `Pessoas que deram uma nota de 0 a 10 no período em análise, segundo${ficheiro ? ficheiro.replace(' do Excel', ' o Excel') : ' o Excel'}. Cada pessoa conta uma vez. É o total usado para calcular todas as percentagens desta tab.${r.total < LIMITES.poucasRespostas ? ` Com menos de ${LIMITES.poucasRespostas} respostas os números servem só como indicação.` : ''}`,
     promotores: `Quem deu 9 ou 10: ${fmt(c[9])} pessoas deram 9 e ${fmt(c[10])} deram 10, num total de ${fmt(r.p)}. ${fmt(r.p)} a dividir pelas ${fmt(r.total)} respostas dá ${pct(r.pctP)}. São os clientes que nos recomendam.`,
     neutros: `Quem deu 7 ou 8: ${fmt(c[7])} pessoas deram 7 e ${fmt(c[8])} deram 8, num total de ${fmt(r.n)}. ${fmt(r.n)} a dividir pelas ${fmt(r.total)} respostas dá ${pct(r.pctN)}. Estão satisfeitos mas não entusiasmados e não entram na conta do NPS.`,
@@ -124,7 +125,7 @@ export function html(rec, meta) {
   const M = rec.data.mensal;
   const rc = M?.contagensComp ? resumoNps(M.contagensComp) : null;
   const delta = rc ? r.nps - rc.nps : null;
-  const detNps = `Objetivo ${meta}${rc ? ` · <span class="delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}">${delta > 0 ? '▲' : delta < 0 ? '▼' : '='} ${delta > 0 ? '+' : ''}${fmt(delta)}</span> vs ${fmt(rc.nps)}` : ''}`;
+  const detNps = `${meta == null ? 'Sem objetivo' : `Objetivo ${meta}`}${rc ? ` · <span class="delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}">${delta > 0 ? '▲' : delta < 0 ? '▼' : '='} ${delta > 0 ? '+' : ''}${fmt(delta)}</span> vs ${fmt(rc.nps)}` : ''}`;
   if (rc) tips.nps += ` Comparação: em ${M.rotComp} o NPS foi ${fmt(rc.nps)} (${fmt(rc.total)} respostas), por isso ${delta > 0 ? `subiu ${fmt(delta)}` : delta < 0 ? `desceu ${fmt(-delta)}` : 'ficou igual'}.`;
   return `
     ${M ? seletorPeriodo(M) : ''}
@@ -138,10 +139,10 @@ export function html(rec, meta) {
     </div>
     <div class="grid-2">
       <section class="card" aria-labelledby="h-gauge">
-        <div class="card-head"><h3 id="h-gauge">NPS face ao objetivo ${info('NPS face ao objetivo', `O arco vai de −100 a 100 e a parte colorida chega ao NPS (${fmt(r.nps)}). A cor do arco é verde a partir de 30, amarela de 0 a 29 e vermelha abaixo de 0. O traço laranja marca o objetivo da marca (${meta}). A barra por baixo divide as ${fmt(r.total)} respostas: ${fmt(r.pctD)}% detratores (0 a 6), ${fmt(r.pctN)}% neutros (7 e 8) e ${fmt(r.pctP)}% promotores (9 e 10).`)}</h3>${btnPptx('gauge')}</div>
+        <div class="card-head"><h3 id="h-gauge">${meta == null ? 'NPS' : 'NPS face ao objetivo'} ${info(meta == null ? 'NPS' : 'NPS face ao objetivo', `O arco vai de −100 a 100 e a parte colorida chega ao NPS (${fmt(r.nps)}). A cor do arco é verde a partir de 30, amarela de 0 a 29 e vermelha abaixo de 0.${meta == null ? ' A marca não tem objetivo definido.' : ` O traço laranja marca o objetivo da marca (${meta}).`} A barra por baixo divide as ${fmt(r.total)} respostas: ${fmt(r.pctD)}% detratores (0 a 6), ${fmt(r.pctN)}% neutros (7 e 8) e ${fmt(r.pctP)}% promotores (9 e 10).`)}</h3>${btnPptx('gauge')}</div>
         <div class="gauge-wrap">
-          <div id="ch-gauge" class="chart" role="img" aria-label="NPS ${fmt(r.nps)}, ${estadoMeta(r.nps, meta).toLowerCase()} de ${meta}"></div>
-          <span class="meta-pill ${r.nps >= meta ? 'up' : 'down'}" title="${estadoMeta(r.nps, meta)}">${icon(r.nps >= meta ? 'arrowUp' : 'arrowDown')}<span>Objetivo <b class="num">${meta}</b></span></span>
+          <div id="ch-gauge" class="chart" role="img" aria-label="NPS ${fmt(r.nps)}${meta == null ? '' : `, ${estadoMeta(r.nps, meta).toLowerCase()} de ${meta}`}"></div>
+          ${meta == null ? '' : `<span class="meta-pill ${r.nps >= meta ? 'up' : 'down'}" title="${estadoMeta(r.nps, meta)}">${icon(r.nps >= meta ? 'arrowUp' : 'arrowDown')}<span>Objetivo <b class="num">${meta}</b></span></span>`}
         </div>
         <div style="flex:1"></div><div class="compo" aria-hidden="true">
           <div class="d" style="flex:${r.pctD}">${r.pctD >= 6 ? fmt(r.pctD) + '%' : ''}</div>
@@ -161,8 +162,8 @@ export function html(rec, meta) {
     </div>
     ${M ? `<section class="card" aria-labelledby="h-mes">
       <div class="card-head">
-        <h3 id="h-mes">NPS por mês ${info('NPS por mês', `NPS de cada mês, calculado a partir da data e da nota de cada resposta do Excel. A faixa azul é o período escolhido (${M.rot})${M.rotComp ? ` e a cinzenta o período de comparação (${M.rotComp})` : ''}. A linha amarela é o objetivo (${meta}). Os meses marcados com * estão incompletos. Passa o rato por um ponto para ver as respostas desse mês.`)}</h3>
-        <div class="note">Linha amarela: objetivo (${meta}).${M.meses.some(x => x.parcial) ? ' * mês incompleto.' : ''}</div>${btnPptx('mes')}
+        <h3 id="h-mes">NPS por mês ${info('NPS por mês', `NPS de cada mês, calculado a partir da data e da nota de cada resposta do Excel. A faixa azul é o período escolhido (${M.rot})${M.rotComp ? ` e a cinzenta o período de comparação (${M.rotComp})` : ''}.${meta == null ? '' : ` A linha amarela é o objetivo (${meta}).`} Os meses marcados com * estão incompletos. Passa o rato por um ponto para ver as respostas desse mês.`)}</h3>
+        <div class="note">${meta == null ? '' : `Linha amarela: objetivo (${meta}).`}${M.meses.some(x => x.parcial) ? ' * mês incompleto.' : ''}</div>${btnPptx('mes')}
       </div>
       <div id="ch-mes" class="chart" role="img" aria-label="NPS por mês"></div>
     </section>` : `<section class="card ficticio" aria-labelledby="h-mes">
@@ -219,7 +220,7 @@ export function mount(rec, brand, meta) {
 
   // Medidor de -100 a 100: número a contar, triângulo a marcar a meta
   // Ângulo da meta no arco (200° = -100, 90° = 0 no topo, -20° = 100)
-  const angMeta = 200 - ((Math.max(-100, Math.min(100, meta)) + 100) / 200) * 220;
+  const angMeta = 200 - ((Math.max(-100, Math.min(100, meta ?? 0)) + 100) / 200) * 220;
   const arco = { type: 'gauge', startAngle: 200, endAngle: -20, min: -100, max: 100, radius: '86%', center: ['50%', '60%'] };
   const gGauge = desenhar(document.getElementById('ch-gauge'), junta(b, {
     tooltip: { show: false },
@@ -232,16 +233,16 @@ export function mount(rec, brand, meta) {
         pointer: { show: false }, anchor: { show: false }, title: { show: false },
         detail: { valueAnimation: true, offsetCenter: [0, '-22%'], fontSize: 48, fontWeight: 500, color: '#1a1a1a', formatter: v => fmt(Math.round(v)) },
         data: [{ value: r.nps }] },
-      // Marca da meta: traço laranja centrado no arco, a sair dos dois lados; o texto curvo vem de textoMeta()
-      { type: 'gauge', silent: true, z: 10, radius: arco.radius, center: arco.center, min: 0, max: 1, splitNumber: 1,
+      // Marca da meta: traço laranja centrado no arco, a sair dos dois lados; o texto curvo vem de textoMeta(). Sem objetivo, não há marca.
+      ...(meta == null ? [] : [{ type: 'gauge', silent: true, z: 10, radius: arco.radius, center: arco.center, min: 0, max: 1, splitNumber: 1,
         startAngle: angMeta, endAngle: angMeta,
         axisLine: { show: false }, axisTick: { show: false }, pointer: { show: false }, anchor: { show: false }, title: { show: false }, detail: { show: false },
         splitLine: { show: true, distance: -16, length: 36, lineStyle: { color: '#f07d00', width: 4, cap: 'round' } },
         axisLabel: { show: false },
-        data: [] },
+        data: [] }]),
     ],
   }), 260);
-  if (gGauge) textoMeta(gGauge, angMeta);
+  if (gGauge && meta != null) textoMeta(gGauge, angMeta);
 
   // Notas dadas: barras com fundo suave, gradiente e % por cima
   desenhar(document.getElementById('ch-dist'), junta(b, {
@@ -269,7 +270,7 @@ export function mount(rec, brand, meta) {
       grid: { left: 4, right: 16, top: 34, bottom: 4, containLabel: true },
       tooltip: { trigger: 'axis', formatter: p => { const i = p[0].dataIndex, x = M.meses[i], q = rs[i]; return `<b>${nomeMes(x.m)}</b>${x.parcial ? ' (incompleto)' : ''}<br>NPS ${fmt(q.nps)} · ${fmt(q.total)} respostas<br>${fmt(q.pctP, 1)}% promotores · ${fmt(q.pctD, 1)}% detratores`; } },
       xAxis: { type: 'category', boundaryGap: true, data: xs, ...EIXO_CAT, axisLine: { show: true, lineStyle: { color: '#e6e6e6' } } },
-      yAxis: { type: 'value', min: Math.min(0, Math.floor((Math.min(...rs.map(q => q.nps), meta) - 10) / 10) * 10), max: 100, interval: 20, ...EIXO_VAL },
+      yAxis: { type: 'value', min: Math.min(0, Math.floor((Math.min(...rs.map(q => q.nps), meta ?? 100) - 10) / 10) * 10), max: 100, interval: 20, ...EIXO_VAL },
       series: [{
         type: 'line', smooth: 0.3, data: rs.map(q => q.nps), symbol: 'circle', symbolSize: 9,
         lineStyle: { width: 3, color: CORES.pro },
@@ -281,7 +282,7 @@ export function mount(rec, brand, meta) {
           ...(M.rotComp ? faixa(M.cDe, M.cAte, 'rgba(0,0,0,.05)', 'Comparação') : []),
         ] },
         markLine: { symbol: 'none', silent: true, lineStyle: { color: CORES.ama, type: [5, 4], width: 1.5 },
-          label: { formatter: `Objetivo ${meta}`, position: 'insideEndTop', ...ETIQ_META }, data: [{ yAxis: meta }] },
+          label: { formatter: `Objetivo ${meta}`, position: 'insideEndTop', ...ETIQ_META }, data: meta == null ? [] : [{ yAxis: meta }] },
       }],
     }), 280);
     return;
@@ -302,7 +303,7 @@ export function mount(rec, brand, meta) {
       areaStyle: { color: grad('rgba(34,160,59,.26)', 'rgba(34,160,59,0)') },
       label: { show: true, position: 'top', distance: 8, ...ROTULO },
       markLine: { symbol: 'none', silent: true, lineStyle: { color: CORES.ama, type: [5, 4], width: 1.5 },
-        label: { formatter: `Objetivo ${meta}`, position: 'insideStartTop', ...ETIQ_META }, data: [{ yAxis: meta }] },
+        label: { formatter: `Objetivo ${meta}`, position: 'insideStartTop', ...ETIQ_META }, data: meta == null ? [] : [{ yAxis: meta }] },
     }],
   }), 240);
 }
@@ -345,7 +346,7 @@ export function exportar(rec, brand, meta) {
   const pct = v => Math.round((v / r.total) * 1000) / 10;
   return {
     kpis: [
-      { rot: 'NPS', val: fmt(r.nps), det: `Objetivo ${meta}${rec.data.mensal?.contagensComp ? ` · ${r.nps - resumoNps(rec.data.mensal.contagensComp).nps >= 0 ? '+' : ''}${fmt(r.nps - resumoNps(rec.data.mensal.contagensComp).nps)} vs ${rec.data.mensal.rotComp}` : ''}` },
+      { rot: 'NPS', val: fmt(r.nps), det: `${meta == null ? 'Sem objetivo' : `Objetivo ${meta}`}${rec.data.mensal?.contagensComp ? ` · ${r.nps - resumoNps(rec.data.mensal.contagensComp).nps >= 0 ? '+' : ''}${fmt(r.nps - resumoNps(rec.data.mensal.contagensComp).nps)} vs ${rec.data.mensal.rotComp}` : ''}` },
       { rot: 'Respostas', val: fmt(r.total), det: 'notas de 0 a 10' },
       { rot: 'Promotores', val: `${fmt(r.pctP, 1)}%`, det: `${fmt(r.p)} pessoas` },
       { rot: 'Neutros', val: `${fmt(r.pctN, 1)}%`, det: `${fmt(r.n)} pessoas` },
@@ -360,17 +361,17 @@ export function exportar(rec, brand, meta) {
       ], { ...b, chartColors: ['1F4BFF'], lineSize: 2, lineDataSymbol: 'circle', lineDataSymbolSize: 7, showValue: true, dataLabelPosition: 't', dataLabelFormatCode: '0.00', showLegend: false, valAxisMinVal: 0 }) }] : []),
       ...(rec.data.mensal ? [{ id: 'mes', titulo: 'NPS por mês', desenhar: (s, p) => s.addChart(p.ChartType.line, [
         { name: 'NPS', labels: rec.data.mensal.meses.map(x => nomeMes(x.m) + (x.parcial ? '*' : '')), values: rec.data.mensal.meses.map(x => resumoNps(x.c).nps) },
-        { name: `Objetivo ${meta}`, labels: rec.data.mensal.meses.map(x => nomeMes(x.m)), values: rec.data.mensal.meses.map(() => meta) },
+        ...(meta == null ? [] : [{ name: `Objetivo ${meta}`, labels: rec.data.mensal.meses.map(x => nomeMes(x.m)), values: rec.data.mensal.meses.map(() => meta) }]),
       ], { ...b, chartColors: [hex(CORES.pro), hex(CORES.ama)], lineSize: 2, lineDataSymbol: 'circle', lineDataSymbolSize: 7, showValue: true, dataLabelPosition: 't', showLegend: true, legendPos: 'b', valAxisMinVal: -100, valAxisMaxVal: 100 }) }] : []),
       {
-        id: 'gauge', titulo: 'NPS face ao objetivo',
+        id: 'gauge', titulo: meta == null ? 'NPS' : 'NPS face ao objetivo',
         desenhar: (s, p) => {
           s.addChart(p.ChartType.doughnut, [{ name: 'Respostas', labels: ['Detratores 0–6', 'Neutros 7–8', 'Promotores 9–10'], values: [r.d, r.n, r.p] }],
             { ...b, x: 0.5, w: 7, holeSize: 62, chartColors: [hex(CORES.det), hex(CORES.neu), hex(CORES.pro)], showPercent: true, showValue: false, dataLabelColor: 'FFFFFF', legendPos: 'r' });
           s.addText([
             { text: 'NPS', options: { fontSize: 14, color: '767676', breakLine: true } },
             { text: fmt(r.nps), options: { fontSize: 60, bold: true, color: '1A1A1A', breakLine: true } },
-            { text: `${r.nps >= meta ? '▲' : '▼'}  Objetivo ${meta}`, options: { fontSize: 14, color: r.nps >= meta ? '10641D' : 'AD2C19' } },
+            { text: meta == null ? 'Sem objetivo' : `${r.nps >= meta ? '▲' : '▼'}  Objetivo ${meta}`, options: { fontSize: 14, color: meta == null ? '767676' : r.nps >= meta ? '10641D' : 'AD2C19' } },
           ], { x: 8, y: 2.4, w: 4.8, h: 2.6, fontFace: b.fontFace, valign: 'middle' });
         },
       },

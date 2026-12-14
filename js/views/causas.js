@@ -1,9 +1,9 @@
 // Tab "NPS por Causa Raiz": Relate de Group NPS com a causa raiz (resposta múltipla).
-import { enriquecerCausas, comZeros, npsDe, fmt, sinal, destaques, causasFiaveis, CORES, LIMITES } from '../stats.js?v=20261214-1004';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261214-1004';
-import { info, esc, btnPptx, faixa } from '../ui.js?v=20261214-1004';
-import { baseGrafico, hex, textoDe, TPL } from '../export.js?v=20261214-1004';
-import { icon } from '../icons.js?v=20261214-1004';
+import { enriquecerCausas, comZeros, npsDe, fmt, sinal, destaques, causasFiaveis, CORES, LIMITES, tomMeta } from '../stats.js?v=20261214-1033';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261214-1033';
+import { info, esc, btnPptx, faixa } from '../ui.js?v=20261214-1033';
+import { baseGrafico, hex, textoDe, TPL } from '../export.js?v=20261214-1033';
+import { icon } from '../icons.js?v=20261214-1033';
 
 const LIM = LIMITES.amostraPequena;
 
@@ -38,25 +38,27 @@ export function resumo(rec, meta) {
   const cs = comImpacto(enriquecerCausas(rec.data.causas, g?.total), g);
   const dz = destaques(cs);
   const fiaveis = causasFiaveis(cs);
-  const abaixo = fiaveis.filter(c => c.nps < meta);
+  const sem = meta == null;
+  const abaixo = sem ? [] : fiaveis.filter(c => c.nps < meta);
   const maior = dz.maisReferida;
   const baixam = [...fiaveis].filter(c => c.impNps < 0).sort((x, y) => x.impNps - y.impNps);
   const sobem = [...fiaveis].filter(c => c.impNps > 0).sort((x, y) => y.impNps - x.impNps);
   const partes = [];
-  if (g) partes.push(`O NPS de quem respondeu foi <strong>${fmt(g.nps)}</strong>, ${g.nps > meta ? 'acima do' : g.nps === meta ? 'em linha com o' : 'abaixo do'} objetivo (${meta}).`);
+  if (g && sem) partes.push(`O NPS de quem respondeu foi <strong>${fmt(g.nps)}</strong>.`);
+  else if (g) partes.push(`O NPS de quem respondeu foi <strong>${fmt(g.nps)}</strong>, ${g.nps > meta ? 'acima do' : g.nps === meta ? 'em linha com o' : 'abaixo do'} objetivo (${meta}).`);
   if (maior) partes.push(`A causa mais referida é <strong>${esc(maior.nome)}</strong>, escolhida por <strong>${fmt(maior.quota)}%</strong> das pessoas, com NPS ${sinal(maior.nps)}.`);
   if (g && baixam.length) partes.push(`A que mais baixa o NPS da marca é <strong>${esc(baixam[0].nome)}</strong> (NPS ${sinal(baixam[0].nps)}, ${um(baixam[0].impNps)} pontos)${baixam[1] ? `, seguida de <strong>${esc(baixam[1].nome)}</strong> (${um(baixam[1].impNps)})` : ''}.`);
   else if (g && fiaveis.length) partes.push(`Nenhuma causa com ${LIM} ou mais menções baixa o NPS da marca: todas têm NPS acima de ${fmt(g.nps)}${sobem[0] && sobem[0] !== maior ? `, e a que mais o sobe é <strong>${esc(sobem[0].nome)}</strong> (${um(sobem[0].impNps)} pontos)` : ''}.`);
   const maiorAbaixo = [...abaixo].sort((x, y) => y.total - x.total)[0];
-  partes.push(!abaixo.length ? 'Nenhuma causa com volume suficiente está abaixo do objetivo.'
+  if (!sem) partes.push(!abaixo.length ? 'Nenhuma causa com volume suficiente está abaixo do objetivo.'
     : abaixo.length === fiaveis.length && abaixo.length > 1 ? `Todas as <strong>${abaixo.length}</strong> causas com ${LIM} ou mais menções têm NPS abaixo do objetivo.`
     : `${abaixo.length === 1 ? 'Uma causa tem' : `<strong>${abaixo.length}/${fiaveis.length}</strong> causas têm`} NPS abaixo do objetivo${maiorAbaixo !== maior ? `; a mais referida delas é <strong>${esc(maiorAbaixo.nome)}</strong>` : ''}.`);
   return {
-    tom: g && g.nps < meta ? 'bad' : 'good',
+    tom: g ? tomMeta(g.nps, meta) : '',
     texto: partes.join(' '),
     factos: [
       ...(maior ? [{ valor: `${fmt(maior.quota)}%`, rot: `escolheram ${maior.nome}, a causa mais referida`, tip: `${maior.nome} foi escolhida por ${fmt(maior.total)} das ${fmt(g?.total || cs.reduce((x, c) => x + c.total, 0))} pessoas que responderam ao NPS: ${fmt(maior.quota, 1)}%. É a causa mais referida (só contam causas com ${LIM} ou mais menções, sem "Outra" e "Sem sugestões").` }] : []),
-      { valor: `${fmt(abaixo.length)}/${fmt(fiaveis.length)}`, rot: `causas com NPS abaixo do objetivo (${meta})`, tom: abaixo.length ? 'bad' : 'good', tip: `Causas com ${LIM} ou mais menções e NPS abaixo do objetivo (${meta}). ${abaixo.length ? `São: ${abaixo.map(c => `${c.nome} (NPS ${fmt(c.nps)})`).join('; ')}.` : 'Nenhuma neste Excel.'}` },
+      ...(sem ? [] : [{ valor: `${fmt(abaixo.length)}/${fmt(fiaveis.length)}`, rot: `causas com NPS abaixo do objetivo (${meta})`, tom: abaixo.length ? 'bad' : 'good', tip: `Causas com ${LIM} ou mais menções e NPS abaixo do objetivo (${meta}). ${abaixo.length ? `São: ${abaixo.map(c => `${c.nome} (NPS ${fmt(c.nps)})`).join('; ')}.` : 'Nenhuma neste Excel.'}` }]),
     ],
   };
 }
@@ -68,15 +70,16 @@ export function html(rec, meta, depoisKpis = '') {
   const mencoes = cs.reduce((a, c) => a + c.total, 0);
   const kpi = (rot, val, det, k, hero = false) => `
     <div class="kpi${hero ? ' hero' : ''}"><span class="kl">${rot} ${k}</span><span class="kv num">${val}</span><span class="kd">${det}</span></div>`;
-  const abaixo = causasFiaveis(cs).filter(c => c.nps < meta);
+  const sem = meta == null;
+  const abaixo = sem ? [] : causasFiaveis(cs).filter(c => c.nps < meta);
   const dz = destaques(cs);
   const ds = driversDe(rec.data)?.length > 1 ? driversDe(rec.data) : null;
   return `
-    <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-      ${g ? kpi('NPS de quem respondeu', fmt(g.nps), `${fmt(g.total)} pessoas · objetivo ${meta}`, info('NPS de quem respondeu', `NPS de todas as ${fmt(g.total)} pessoas que responderam a esta pergunta: ${fmt(g.pctP, 1)}% promotores − ${fmt(g.pctD, 1)}% detratores = ${fmt(g.pctP - g.pctD, 1)}, arredondado a ${fmt(g.nps)}. Vem do tamanho de cada grupo (Sample Size) no Excel, por isso conta pessoas e não menções. O objetivo da marca é ${meta}: ${g.nps >= meta ? `está ${fmt(g.nps - meta)} pontos acima` : `está ${fmt(meta - g.nps)} pontos abaixo`}.`), true) : ''}
+    <div class="kpis" style="grid-template-columns:repeat(${(g ? 1 : 0) + (sem ? 2 : 3)},minmax(0,1fr))">
+      ${g ? kpi('NPS de quem respondeu', fmt(g.nps), `${fmt(g.total)} pessoas${sem ? ' · sem objetivo' : ` · objetivo ${meta}`}`, info('NPS de quem respondeu', `NPS de todas as ${fmt(g.total)} pessoas que responderam a esta pergunta: ${fmt(g.pctP, 1)}% promotores − ${fmt(g.pctD, 1)}% detratores = ${fmt(g.pctP - g.pctD, 1)}, arredondado a ${fmt(g.nps)}. Vem do tamanho de cada grupo (Sample Size) no Excel, por isso conta pessoas e não menções.${sem ? ' A marca não tem objetivo definido.' : ` O objetivo da marca é ${meta}: ${g.nps >= meta ? `está ${fmt(g.nps - meta)} pontos acima` : `está ${fmt(meta - g.nps)} pontos abaixo`}.`}`), true) : ''}
       ${kpi('Causas com menções', `${fmt(nMenc)}/${fmt(cs.length)}`, 'opções escolhidas pelo menos uma vez', info('Causas com menções', `${fmt(nMenc)} das ${fmt(cs.length)} causas possíveis foram escolhidas pelo menos uma vez. ${cs.length - nMenc ? `As outras ${fmt(cs.length - nMenc)} tiveram 0 menções e aparecem no fim do gráfico e da tabela, a cinzento claro.` : 'Todas as causas tiveram menções.'}`))}
       ${kpi('Menções', fmt(mencoes), 'uma pessoa pode escolher várias', info('Menções', `Soma das vezes que cada causa foi escolhida: ${fmt(mencoes)}. Como uma pessoa pode escolher mais do que uma causa, este número não é o número de pessoas${g ? ` (que é ${fmt(g.total)})` : ''}. A % de cada causa na tabela é calculada sobre as pessoas que responderam ao NPS${g ? ` (${fmt(g.total)})` : ''}, por isso as % podem somar mais de 100%.`))}
-      ${kpi('Abaixo do objetivo', `${fmt(abaixo.length)}/${fmt(causasFiaveis(cs).length)}`, abaixo.length ? 'causas com NPS abaixo do objetivo' : 'nenhuma causa', info('Abaixo do objetivo', `Causas com ${LIM} ou mais menções cujo NPS fica abaixo do objetivo da marca (${meta}). ${abaixo.length ? `Neste Excel: ${abaixo.map(c => `${c.nome} (NPS ${fmt(c.nps)}, ${fmt(c.total)} menções)`).join('; ')}.` : 'Neste Excel nenhuma causa está abaixo.'} Não contam "Outra" nem "Sem sugestões", nem causas com menos de ${LIM} menções, porque com tão poucas o NPS muda muito.`))}
+      ${sem ? '' : kpi('Abaixo do objetivo', `${fmt(abaixo.length)}/${fmt(causasFiaveis(cs).length)}`, abaixo.length ? 'causas com NPS abaixo do objetivo' : 'nenhuma causa', info('Abaixo do objetivo', `Causas com ${LIM} ou mais menções cujo NPS fica abaixo do objetivo da marca (${meta}). ${abaixo.length ? `Neste Excel: ${abaixo.map(c => `${c.nome} (NPS ${fmt(c.nps)}, ${fmt(c.total)} menções)`).join('; ')}.` : 'Neste Excel nenhuma causa está abaixo.'} Não contam "Outra" nem "Sem sugestões", nem causas com menos de ${LIM} menções, porque com tão poucas o NPS muda muito.`))}
     </div>
     ${depoisKpis}
     <section class="card" aria-labelledby="h-comp">
@@ -88,13 +91,13 @@ export function html(rec, meta, depoisKpis = '') {
       <div id="ch-comp" class="chart" role="img" aria-label="Composição de detratores, neutros e promotores por causa"></div>
     </section>
     <section class="card" aria-labelledby="h-mat">
-      <div class="card-head"><h3 id="h-mat">Onde atuar primeiro ${info('Onde atuar primeiro', `Cada ponto é uma causa com menções. Para a direita: mais menções. Para baixo: pior NPS. A linha amarela é o objetivo da marca (${meta})${g ? ` e a linha cinzenta o NPS de quem respondeu (${fmt(g.nps)})` : ''}. ${ds ? 'Cada cor é um driver (legenda por cima do gráfico).' : 'Os pontos vermelhos estão abaixo do objetivo.'} As causas mais à direita e mais abaixo são muito referidas e estão mal avaliadas: é por aí que vale a pena começar.`)}</h3>
-        <div class="note">Linha amarela: objetivo (${meta}).${ds ? '' : ' Pontos a vermelho estão abaixo dele.'}</div>${btnPptx('mat')}</div>
+      <div class="card-head"><h3 id="h-mat">Onde atuar primeiro ${info('Onde atuar primeiro', `Cada ponto é uma causa com menções. Para a direita: mais menções. Para baixo: pior NPS. ${sem ? 'A marca não tem objetivo definido' : `A linha amarela é o objetivo da marca (${meta})`}${g ? `${sem ? ';' : ' e'} a linha cinzenta o NPS de quem respondeu (${fmt(g.nps)})` : ''}. ${ds ? 'Cada cor é um driver (legenda por cima do gráfico).' : sem ? '' : 'Os pontos vermelhos estão abaixo do objetivo.'} As causas mais à direita e mais abaixo são muito referidas e estão mal avaliadas: é por aí que vale a pena começar.`)}</h3>
+        ${sem ? '' : `<div class="note">Linha amarela: objetivo (${meta}).${ds ? '' : ' Pontos a vermelho estão abaixo dele.'}</div>`}${btnPptx('mat')}</div>
       <div id="ch-mat" class="chart" role="img" aria-label="Menções e NPS por causa"></div>
     </section>
     <section class="card" aria-labelledby="h-tab" style="padding-bottom:16px">
       <div class="card-head" style="margin-bottom:10px">
-        <h3 id="h-tab">Tabela ${info('Tabela', `Uma linha por causa${ds ? ', agrupadas por driver (cada grupo começa com o nome do driver)' : ''}. NPS: % de promotores − % de detratores entre quem escolheu a causa (vermelho se abaixo do objetivo, ${meta}). Menções: quantas vezes foi escolhida. Detratores · Neutros · Promotores: a divisão de quem a escolheu, em %. % das respostas: dos ${g ? fmt(g.total) : ''} clientes que responderam ao NPS, quantas escolheram a causa (uma pessoa pode escolher várias, por isso somam mais de 100%). Impacto no NPS: quantos pontos a causa puxa o NPS da marca para cima ou para baixo. Clica no título de uma coluna para ordenar.`)}</h3>
+        <h3 id="h-tab">Tabela ${info('Tabela', `Uma linha por causa${ds ? ', agrupadas por driver (cada grupo começa com o nome do driver)' : ''}. NPS: % de promotores − % de detratores entre quem escolheu a causa ${meta == null ? '' : ` (vermelho se abaixo do objetivo, ${meta})`}. Menções: quantas vezes foi escolhida. Detratores · Neutros · Promotores: a divisão de quem a escolheu, em %. % das respostas: dos ${g ? fmt(g.total) : ''} clientes que responderam ao NPS, quantas escolheram a causa (uma pessoa pode escolher várias, por isso somam mais de 100%). Impacto no NPS: quantos pontos a causa puxa o NPS da marca para cima ou para baixo. Clica no título de uma coluna para ordenar.`)}</h3>
         <div class="tbl-tools" style="margin-left:auto">
           <label class="search">${icon('search')}<span class="sr-only">Procurar causa</span><input id="q-causa" type="search" placeholder="Procurar causa"></label>
           ${btnPptx('tab')}
@@ -138,7 +141,7 @@ export function linhas(cs, meta, pior, extra = () => '') {
     </tr>` : `
     <tr class="${c.amostraPequena ? 'is-pequena' : ''}">
       <td><span class="name">${esc(c.causa ?? c.nome)}</span></td>${extra(c)}
-      <td class="r"><span class="badge ${c.nps < meta ? 'bad' : 'good'} num" title="${c.nps < meta ? `Abaixo do objetivo (${meta})` : `No objetivo (${meta}) ou acima`}">${fmt(c.nps)}</span></td>
+      <td class="r"><span class="badge ${tomMeta(c.nps, meta)} num"${meta == null ? '' : ` title="${c.nps < meta ? `Abaixo do objetivo (${meta})` : `No objetivo (${meta}) ou acima`}"`}>${fmt(c.nps)}</span></td>
       <td class="r num">${fmt(c.total)}</td>
       <td><div style="display:flex;align-items:center;gap:10px"><div class="minibar" aria-hidden="true"><div class="d" style="flex:${c.pctD}"></div><div class="n" style="flex:${c.pctN}"></div><div class="p" style="flex:${c.pctP}"></div></div><span class="muted num" style="white-space:nowrap">${fmt(c.pctD)}% · ${fmt(c.pctN)}% · ${fmt(c.pctP)}%</span></div></td>
  <td class="r"><span class="muted num">${fmt(c.quota, 1)}%</span></td>
@@ -210,11 +213,11 @@ export function mount(rec, brand, meta) {
     ...(dsCor ? { legend: { top: 0, left: 0, icon: 'circle', itemWidth: 10, itemHeight: 10, textStyle: { color: '#494949', fontSize: 12 } } } : {}),
     series: (dsCor ? dsCor.map(d => ({ nome: d, lista: comM.filter(c => c.driver === d), cor: corDriver(pal, d) })) : [{ nome: 'Causas', lista: comM }]).map((sr, k) => ({
       name: sr.nome, type: 'scatter', symbolSize: 18,
-      data: sr.lista.map(c => ({ value: [c.total, c.nps], causa: c, itemStyle: { color: comBrilho(sr.cor || (c.nps < meta ? CORES.det : CORES.pro)), borderColor: '#fff', borderWidth: 3, shadowBlur: 8, shadowColor: 'rgba(0,0,0,.18)' } })),
+      data: sr.lista.map(c => ({ value: [c.total, c.nps], causa: c, itemStyle: { color: comBrilho(sr.cor || (meta == null ? CORES.sem : c.nps < meta ? CORES.det : CORES.pro)), borderColor: '#fff', borderWidth: 3, shadowBlur: 8, shadowColor: 'rgba(0,0,0,.18)' } })),
       ...(sr.cor ? { itemStyle: { color: sr.cor } } : {}),
       emphasis: { scale: 1.3 }, blur: { itemStyle: { opacity: 0.25 } },
       ...(k ? {} : { markLine: { symbol: 'none', silent: true, data: [
-        { yAxis: meta, lineStyle: { color: CORES.ama, type: [5, 4], width: 1.5 }, label: { formatter: `Objetivo ${meta}`, position: 'insideEndTop', ...ETIQ_META } },
+        ...(meta == null ? [] : [{ yAxis: meta, lineStyle: { color: CORES.ama, type: [5, 4], width: 1.5 }, label: { formatter: `Objetivo ${meta}`, position: 'insideEndTop', ...ETIQ_META } }]),
         ...(g ? [{ yAxis: g.nps, lineStyle: { color: '#b4b4b4', type: [2, 3], width: 1 }, label: { formatter: `NPS geral ${fmt(g.nps)}`, position: 'insideStartTop', color: '#494949', backgroundColor: '#f0f0f0', padding: [3, 6], borderRadius: 6, fontSize: 12 } }] : []),
       ] } }),
     })),
@@ -265,14 +268,14 @@ export const graficoMatriz = (b, brand, todas, meta, cs = todas.filter(c => !c.z
   { name: 'Menções', values: cs.map(c => c.total) },
   { name: 'NPS', values: cs.map(c => c.nps), labels: cs.map(c => c.nome) },
 ], { ...b, chartColors: [hex(CORES.pro)], lineSize: 0, lineDataSymbolSize: 12, showLegend: false, showLabel: true, dataLabelFormatScatter: 'custom', dataLabelPosition: 'r',
-  showValAxisTitle: true, valAxisTitle: `NPS (meta ${meta})`, showCatAxisTitle: true, catAxisTitle: 'Menções', valAxisMinVal: -100, valAxisMaxVal: 100 });
+  showValAxisTitle: true, valAxisTitle: meta == null ? 'NPS' : `NPS (meta ${meta})`, showCatAxisTitle: true, catAxisTitle: 'Menções', valAxisMinVal: -100, valAxisMaxVal: 100 });
 
 export const tabelaPptx = (b, brand, cs, meta, comDriver = false) => (s) => {
   const cab = ['Causa', ...(comDriver ? ['Driver'] : []), 'NPS', 'Menções', 'Detratores', 'Neutros', 'Promotores', '% das respostas', 'Impacto no NPS'];
   const st = { fontFace: b.fontFace, fontSize: 10, color: '1A1A1A', valign: 'middle' };
   const linhasT = cs.map(c => [
     { text: c.nome, options: st }, ...(comDriver ? [{ text: c.driver, options: st }] : []),
-    { text: c.zero ? '–' : fmt(c.nps), options: { ...st, bold: true, align: 'right', color: c.zero ? '9A9A9A' : c.nps < meta ? 'AD2C19' : '10641D' } },
+    { text: c.zero ? '–' : fmt(c.nps), options: { ...st, bold: true, align: 'right', color: c.zero ? '9A9A9A' : meta == null ? '10152A' : c.nps < meta ? 'AD2C19' : '10641D' } },
     { text: fmt(c.total), options: { ...st, align: 'right' } },
     { text: `${fmt(c.pctD)}%`, options: { ...st, align: 'right' } }, { text: `${fmt(c.pctN)}%`, options: { ...st, align: 'right' } }, { text: `${fmt(c.pctP)}%`, options: { ...st, align: 'right' } },
     { text: `${fmt(c.quota, 1)}%`, options: { ...st, align: 'right' } },
@@ -288,13 +291,14 @@ export function exportar(rec, brand, meta) {
   const cs = todasCausas(rec.data);
   const g = npsGlobal(rec.data);
   const b = baseGrafico(brand);
-  const abaixo = causasFiaveis(cs).filter(c => c.nps < meta);
+  const sem = meta == null;
+  const abaixo = sem ? [] : causasFiaveis(cs).filter(c => c.nps < meta);
   return {
     kpis: [
-      ...(g ? [{ rot: 'NPS de quem respondeu', val: fmt(g.nps), det: `${fmt(g.total)} pessoas · meta ${meta}` }] : []),
+      ...(g ? [{ rot: 'NPS de quem respondeu', val: fmt(g.nps), det: `${fmt(g.total)} pessoas${sem ? '' : ` · meta ${meta}`}` }] : []),
       { rot: 'Causas com menções', val: `${fmt(cs.filter(c => !c.zero).length)}/${fmt(cs.length)}`, det: 'opções escolhidas pelo menos uma vez' },
       { rot: 'Menções', val: fmt(cs.reduce((a, c) => a + c.total, 0)), det: 'uma pessoa pode escolher várias' },
-      { rot: 'Abaixo do objetivo', val: `${fmt(abaixo.length)}/${fmt(causasFiaveis(cs).length)}`, det: abaixo.map(c => c.nome).join(', ') || 'nenhuma causa' },
+      ...(sem ? [] : [{ rot: 'Abaixo do objetivo', val: `${fmt(abaixo.length)}/${fmt(causasFiaveis(cs).length)}`, det: abaixo.map(c => c.nome).join(', ') || 'nenhuma causa' }]),
     ],
     resumo: [textoDe(resumo(rec, meta).texto)],
     filtros: rec.data.filtros,

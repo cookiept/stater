@@ -1,16 +1,16 @@
 // Peças partilhadas pelas vistas: números grandes, cartões de gráfico, tabela ordenável e
 // gráficos que se repetem (barras horizontais de um valor, composição detratores/neutros/promotores).
 // Uma vista nova deve montar-se com estas peças para o Stater ficar igual em todas as tabs.
-import { CORES, fmt } from '../stats.js?v=20261214-1004';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261214-1004';
-import { info, esc, btnPptx } from '../ui.js?v=20261214-1004';
-import { icon } from '../icons.js?v=20261214-1004';
-import { hex, TPL } from '../export.js?v=20261214-1004';
+import { CORES, fmt } from '../stats.js?v=20261214-1033';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261214-1033';
+import { info, esc, btnPptx } from '../ui.js?v=20261214-1033';
+import { icon } from '../icons.js?v=20261214-1033';
+import { hex, TPL } from '../export.js?v=20261214-1033';
 
 // Número grande (KPI). hero = o primeiro, em fundo escuro.
 export const kpi = (rot, val, det, tip, hero = false) => `
   <div class="kpi${hero ? ' hero' : ''}"><span class="kl">${rot} ${tip ? info(rot, tip) : ''}</span><span class="kv num">${val}</span><span class="kd">${det}</span></div>`;
-export const kpis = lista => `<div class="kpis" style="grid-template-columns:repeat(${lista.length},minmax(0,1fr))">${lista.join('')}</div>`;
+export const kpis = lista => (lista = lista.filter(Boolean), `<div class="kpis" style="grid-template-columns:repeat(${lista.length},minmax(0,1fr))">${lista.join('')}</div>`);
 
 // Cartão com título, "i", legenda opcional, botão Download e a área do gráfico
 export function cartao(id, titulo, tip, { legenda = '', nota = '', aria = titulo, corpo = null } = {}) {

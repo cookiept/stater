@@ -1,15 +1,15 @@
 // Overview do Grupo Brisa: cartões por marca, gráfico NPS vs objetivo e edição dos objetivos
-import { BRANDS, GROUP } from './brands.js?v=20261214-1004';
-import { icon } from './icons.js?v=20261214-1004';
-import { logo } from './logos.js?v=20261214-1004';
-import { esc, info, def, toast } from './ui.js?v=20261214-1004';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261214-1004';
-import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261214-1004';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261214-1004';
-import { store, meta, dataMetas, guardarMetas } from './store.js?v=20261214-1004';
-import { ativa } from './analises.js?v=20261214-1004';
-import { tileVars } from './layout.js?v=20261214-1004';
-import { menuExportar } from './painel.js?v=20261214-1004';
+import { BRANDS, GROUP } from './brands.js?v=20261214-1033';
+import { icon } from './icons.js?v=20261214-1033';
+import { logo } from './logos.js?v=20261214-1033';
+import { esc, info, def, toast } from './ui.js?v=20261214-1033';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261214-1033';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261214-1033';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261214-1033';
+import { store, meta, dataMetas, guardarMetas } from './store.js?v=20261214-1033';
+import { ativa } from './analises.js?v=20261214-1033';
+import { tileVars } from './layout.js?v=20261214-1033';
+import { menuExportar } from './painel.js?v=20261214-1033';
 
 // Janela "Objetivos de NPS". depois() corre quando se guarda.
 export function editarMetas(depois) {
@@ -17,10 +17,10 @@ export function editarMetas(depois) {
   d.className = 'dlg-metas';
   d.innerHTML = `<form method="dialog">
     <h3>Objetivos de NPS</h3>
-    <p>NPS que cada marca quer atingir, de −100 a 100. É usado na Overview, no medidor e no resumo da tab NPS e na tab Causa Raiz.</p>
+    <p>NPS que cada marca quer atingir, de −100 a 100. É usado na Overview e em todas as tabs da marca. Se a marca não tiver objetivo, deixa o campo vazio: o Stater deixa de mostrar a variação face ao objetivo.</p>
     <div class="metas-lista">${BRANDS.map(b => `
       <label class="meta-linha"><span class="tile mark">${logo(b.icon)}</span><span>${esc(b.name)}</span>
-        <input name="${b.id}" type="number" min="-100" max="100" step="1" required value="${meta(b.id)}"></label>`).join('')}
+        <input name="${b.id}" type="number" min="-100" max="100" step="1" placeholder="Sem objetivo" value="${meta(b.id) ?? ''}"></label>`).join('')}
     </div>
     <div class="row"><button class="btn btn-secondary" value="no" formnovalidate>Cancelar</button><button class="btn btn-primary" value="yes">Guardar objetivos</button></div>
   </form>`;
@@ -76,8 +76,8 @@ export function overview() {
     <div class="ov-grid">${dados.map(({ b, rec, r, m, vivas }) => `
       <div class="ov-card" style="${tileVars(b)};--font-b:${b.font}, 'Noto Sans', sans-serif">
         <div class="top"><span class="tile mark">${logo(b.icon)}</span><b>${esc(b.name)}</b>
-          ${r ? `<span class="badge seta ${r.nps >= m ? 'good' : 'bad'}" title="NPS ${fmt(r.nps)} menos o objetivo ${m} = ${sinal(r.nps - m)}">${icon(r.nps >= m ? 'arrowUp' : 'arrowDown')}${sinal(r.nps - m)} vs objetivo</span>` : '<span class="badge">Sem dados</span>'}</div>
-        ${r ? `<div class="val"><b class="num">${fmt(r.nps)}</b><span class="muted">NPS · ${fmt(r.total)} respostas</span>${info(`NPS da ${b.name}`, `NPS = ${fmt(r.pctP, 1)}% promotores − ${fmt(r.pctD, 1)}% detratores = ${fmt(r.nps)}. Das ${fmt(r.total)} respostas: ${fmt(r.d)} detratores (0 a 6), ${fmt(r.n)} neutros (7 e 8) e ${fmt(r.p)} promotores (9 e 10). Nota média ${fmt(r.media, 1)} em 10. Objetivo ${m}: ${r.nps >= m ? `${fmt(r.nps - m)} pontos acima` : `${fmt(m - r.nps)} pontos abaixo`}. Período do Excel: ${formatarPeriodo(rec.data.periodo)}. Vem da tab NPS da marca.`)}</div>
+          ${!r ? '<span class="badge">Sem dados</span>' : m == null ? '<span class="badge" title="Esta marca não tem objetivo definido (Editar objetivos)">Sem objetivo</span>' : `<span class="badge seta ${r.nps >= m ? 'good' : 'bad'}" title="NPS ${fmt(r.nps)} menos o objetivo ${m} = ${sinal(r.nps - m)}">${icon(r.nps >= m ? 'arrowUp' : 'arrowDown')}${sinal(r.nps - m)} vs objetivo</span>`}</div>
+        ${r ? `<div class="val"><b class="num">${fmt(r.nps)}</b><span class="muted">NPS · ${fmt(r.total)} respostas</span>${info(`NPS da ${b.name}`, `NPS = ${fmt(r.pctP, 1)}% promotores − ${fmt(r.pctD, 1)}% detratores = ${fmt(r.nps)}. Das ${fmt(r.total)} respostas: ${fmt(r.d)} detratores (0 a 6), ${fmt(r.n)} neutros (7 e 8) e ${fmt(r.p)} promotores (9 e 10). Nota média ${fmt(r.media, 1)} em 10. ${m == null ? 'Sem objetivo definido.' : `Objetivo ${m}: ${r.nps >= m ? `${fmt(r.nps - m)} pontos acima` : `${fmt(m - r.nps)} pontos abaixo`}.`} Período do Excel: ${formatarPeriodo(rec.data.periodo)}. Vem da tab NPS da marca.`)}</div>
           <div class="compo" style="height:10px" aria-hidden="true"><div class="d" style="flex:${r.pctD}"></div><div class="n" style="flex:${r.pctN}"></div><div class="p" style="flex:${r.pctP}"></div></div>
           <div class="ov-dnp num"><span><i class="d"></i>Detratores ${fmt(r.pctD)}%</span><span><i class="n"></i>Neutros ${fmt(r.pctN)}%</span><span><i class="p"></i>Promotores ${fmt(r.pctP)}%</span></div>
           <div class="ov-info">
@@ -91,7 +91,7 @@ export function overview() {
     </div>
     <section class="card" style="background:#fff" aria-labelledby="h-ov">
       <div class="card-head"><h3 id="h-ov">NPS vs objetivo por marca ${info('NPS vs objetivo por marca', `Duas barras por marca. A da esquerda é o NPS da tab NPS da marca: verde se está no objetivo ou acima, vermelha se está abaixo. A da direita, cinzenta, é o objetivo definido em Editar objetivos. O eixo vai de −100 a 100, com a linha do 0 a cheio. ${dados.filter(d => !d.r).length ? `Sem Excel de NPS, só aparece o objetivo: ${dados.filter(d => !d.r).map(d => d.b.name).join(', ')}.` : ''} Passa o rato por uma marca para ver os dois valores.`)}</h3>
-        <div class="legend" style="margin:0 0 0 auto"><span><i style="background:${CORES.pro}"></i>NPS no objetivo ou acima</span><span><i style="background:${CORES.det}"></i>NPS abaixo do objetivo</span><span><i style="background:${CORES.meta}"></i>Objetivo</span></div></div>
+        <div class="legend" style="margin:0 0 0 auto"><span><i style="background:${CORES.pro}"></i>NPS no objetivo ou acima</span><span><i style="background:${CORES.det}"></i>NPS abaixo do objetivo</span><span><i style="background:${CORES.meta}"></i>Objetivo</span>${dados.some(d => d.m == null) ? `<span><i style="background:${CORES.sem}"></i>NPS sem objetivo</span>` : ''}</div></div>
       <div id="ch-ov" class="chart"></div>
       <div class="ov-eixo" id="ov-eixo" aria-hidden="true">${BRANDS.map(b => `<span>${esc(b.name)}</span>`).join('')}</div>
     </section>`;
@@ -141,7 +141,7 @@ export function montarOverview() {
     grid: { ...OV_GRID },
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(0,0,0,.035)' } }, formatter: p => { const d = dados[p[0].dataIndex];
       const linha = (cor, rot, v) => `<div class="ov-tt-l"><i style="background:${cor}"></i>${rot}<b>${v == null ? 'sem dados' : fmt(v)}</b></div>`;
-      return `<div class="ov-tt"><div class="ov-tt-t">${esc(d.b.name)}</div>${linha(d.r ? corMeta(d.r.nps, d.m) : CORES.meta, 'NPS', d.r ? d.r.nps : null)}${linha(CORES.meta, 'Objetivo', d.m)}</div>`; } },
+      return `<div class="ov-tt"><div class="ov-tt-t">${esc(d.b.name)}</div>${linha(d.r ? corMeta(d.r.nps, d.m) : CORES.meta, 'NPS', d.r ? d.r.nps : null)}${d.m == null ? '<div class="ov-tt-l"><i style="background:#fff;border:1px solid #ccc"></i>Objetivo<b>sem objetivo</b></div>' : linha(CORES.meta, 'Objetivo', d.m)}</div>`; } },
     // Os nomes saem do eixo e vão para a linha HTML #ov-eixo
     xAxis: { type: 'category', data: dados.map(d => d.b.name), ...EIXO_CAT, axisLabel: { show: false } },
     yAxis: { type: 'value', min: -100, max: 100, interval: 20, ...EIXO_VAL },
@@ -152,7 +152,7 @@ export function montarOverview() {
         markLine: { symbol: 'none', silent: true, label: { show: false }, lineStyle: { color: '#9a9a9a', type: 'solid', width: 1 }, data: [{ yAxis: 0 }] } },
       { name: 'Objetivo', type: 'bar', barWidth: '31%',
         data: dados.map(d => ({ value: d.m, itemStyle: { color: comBrilho(CORES.meta), borderRadius: [10, 10, 4, 4] } })),
-        label: { show: true, position: 'top', distance: 6, color: '#5f5f5f', fontSize: 12, fontWeight: 700, formatter: p => fmt(p.value) } },
+        label: { show: true, position: 'top', distance: 6, color: '#5f5f5f', fontSize: 12, fontWeight: 700, formatter: p => (p.value == null ? '' : fmt(p.value)) } },
     ],
   }), 400);
   if (!g) return;

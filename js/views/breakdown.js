@@ -2,13 +2,13 @@
 // (área de conforto, centro de inspeção…). Cada Excel vem filtrado no Stats iQ por uma área; o Stater lê esse
 // filtro, dá o nome à área e junta tudo. Mostra "Todas" (soma de todos os Excels) ou uma área de cada vez,
 // mais uma tabela cruzada área × driver. O resto da página é a vista "NPS por grupo" (grupos.js).
-import { npsDe, fmt, LIMITES } from '../stats.js?v=20261214-1004';
-import { esc } from '../ui.js?v=20261214-1004';
-import { icon } from '../icons.js?v=20261214-1004';
-import { formatarPeriodo } from '../excel.js?v=20261214-1004';
-import { baseGrafico } from '../export.js?v=20261214-1004';
-import { tabelaHtml, ligarTabela, pptTabela } from './comum.js?v=20261214-1004';
-import * as G from './grupos.js?v=20261214-1004';
+import { npsDe, fmt, LIMITES } from '../stats.js?v=20261214-1033';
+import { esc } from '../ui.js?v=20261214-1033';
+import { icon } from '../icons.js?v=20261214-1033';
+import { formatarPeriodo } from '../excel.js?v=20261214-1033';
+import { baseGrafico } from '../export.js?v=20261214-1033';
+import { tabelaHtml, ligarTabela, pptTabela } from './comum.js?v=20261214-1033';
+import * as G from './grupos.js?v=20261214-1033';
 
 const LIM = LIMITES.amostraPequena;
 const TODAS = '*';
@@ -112,7 +112,7 @@ function cruz(rec) {
 }
 
 const celula = (v, n, meta) => (v == null ? '<td class="r muted">–</td>'
-  : `<td class="r"><span class="badge ${v < meta ? 'bad' : 'good'} num${n < LIM ? ' pouco' : ''}" title="${fmt(n)} respostas${n < LIM ? ' (poucas)' : ''}">${fmt(v)}</span></td>`);
+  : `<td class="r"><span class="badge ${meta == null ? '' : v < meta ? 'bad' : 'good'} num${n < LIM ? ' pouco' : ''}" title="${fmt(n)} respostas${n < LIM ? ' (poucas)' : ''}">${fmt(v)}</span></td>`);
 
 // ---------- Vista ----------
 export const chips = (rec, tab) => G.chips(rec, tab);
@@ -134,7 +134,7 @@ export function resumo(rec, meta, tab) {
   let pior = null;
   for (const l of linhas) grupos.forEach((g, i) => { if (l[`g${i}`] != null && l[`n${i}`] >= LIM && (!pior || l[`g${i}`] < pior.v)) pior = { v: l[`g${i}`], a: l.nome, g, n: l[`n${i}`] }; });
   if (rec.data.sel === TODAS && pior) extra += ` Com ${LIM} ou mais respostas, o pior cruzamento é <strong>${esc(pior.g)}</strong> em ${esc(pior.a)} (NPS ${fmt(pior.v)}).`;
-  return { ...r, texto: r.texto + extra, factos: rec.data.sel === TODAS && pior ? [r.factos[0], { valor: fmt(pior.v), rot: `${pior.g} em ${pior.a}`, tom: pior.v < meta ? 'bad' : 'good', tip: `O ${T.um} com o NPS mais baixo ${A.numa}, entre os que têm ${LIM} ou mais respostas: ${pior.g} em ${pior.a}, NPS ${fmt(pior.v)} com ${fmt(pior.n)} respostas.` }].filter(Boolean) : r.factos };
+  return { ...r, texto: r.texto + extra, factos: rec.data.sel === TODAS && pior ? [r.factos[0], { valor: fmt(pior.v), rot: `${pior.g} em ${pior.a}`, tom: meta == null ? '' : pior.v < meta ? 'bad' : 'good', tip: `O ${T.um} com o NPS mais baixo ${A.numa}, entre os que têm ${LIM} ou mais respostas: ${pior.g} em ${pior.a}, NPS ${fmt(pior.v)} com ${fmt(pior.n)} respostas.` }].filter(Boolean) : r.factos };
 }
 
 function seletor(rec, tab) {
@@ -153,7 +153,7 @@ function tabelaCruz(rec, meta, tab) {
   const fs = rec.data.ficheiros, A = areaT(tab), T = termos(tab);
   if (fs.length < 2) return '';
   const { grupos } = cruz(rec);
-  return tabelaHtml('cruz', `NPS de cada ${T.um} por ${A.um}`, `Uma linha por ${A.um} e uma coluna por ${T.um}. Cada número é o NPS de quem escolheu esse ${T.um} ${A.nessa}. Verde: no objetivo (${meta}) ou acima. Vermelho: abaixo. Números claros: menos de ${LIM} respostas, mudam muito. Passa o rato por cima para ver as respostas.`,
+  return tabelaHtml('cruz', `NPS de cada ${T.um} por ${A.um}`, `Uma linha por ${A.um} e uma coluna por ${T.um}. Cada número é o NPS de quem escolheu esse ${T.um} ${A.nessa}.${meta == null ? '' : ` Verde: no objetivo (${meta}) ou acima. Vermelho: abaixo.`} Números claros: menos de ${LIM} respostas, mudam muito. Passa o rato por cima para ver as respostas.`,
     [{ k: 'nome', rot: A.col }, { k: 'nps', rot: 'NPS geral', r: true }, { k: 'total', rot: 'Respostas', r: true }, ...grupos.map((g, i) => ({ k: `g${i}`, rot: g, r: true }))], A.um.length > 14 ? "Procurar" : `Procurar ${A.um}`)
     .replace('class="tbl"', 'class="tbl cruz"');
 }
