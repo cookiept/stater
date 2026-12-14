@@ -1,11 +1,11 @@
 // Tipo "Text iQ": média da recomendação (0 a 10) de quem mencionou cada tema nas sugestões,
 // comparada com quem não o mencionou (linhas CHECKED / UNCHECKED do Stats iQ).
 // Serve para Topics, Causa Raiz (Text iQ), Drivers e Subtopics. Não é NPS: é a média das notas.
-import { CORES, fmt, LIMITES } from '../stats.js?v=20261214-1130';
-import { base, junta, desenhar, comBrilho, EIXO_VAL } from '../charts.js?v=20261214-1130';
-import { esc } from '../ui.js?v=20261214-1130';
-import { baseGrafico, textoDe } from '../export.js?v=20261214-1130';
-import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261214-1130';
+import { CORES, fmt, LIMITES } from '../stats.js?v=20261214-1606';
+import { base, junta, desenhar, comBrilho, EIXO_VAL } from '../charts.js?v=20261214-1606';
+import { esc } from '../ui.js?v=20261214-1606';
+import { baseGrafico, textoDe } from '../export.js?v=20261214-1606';
+import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261214-1606';
 
 const LIM = LIMITES.amostraPequena;
 const T0 = { um: 'tema', varios: 'temas', col: 'Tema' };

@@ -1,15 +1,15 @@
 // Overview do Grupo Brisa: cartões por marca, gráfico NPS vs objetivo e edição dos objetivos
-import { BRANDS, GROUP } from './brands.js?v=20261214-1130';
-import { icon } from './icons.js?v=20261214-1130';
-import { logo } from './logos.js?v=20261214-1130';
-import { esc, info, def, toast } from './ui.js?v=20261214-1130';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261214-1130';
-import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261214-1130';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261214-1130';
-import { store, meta, dataMetas, guardarMetas } from './store.js?v=20261214-1130';
-import { ativa } from './analises.js?v=20261214-1130';
-import { tileVars } from './layout.js?v=20261214-1130';
-import { menuExportar } from './painel.js?v=20261214-1130';
+import { BRANDS, GROUP } from './brands.js?v=20261214-1606';
+import { icon } from './icons.js?v=20261214-1606';
+import { logo } from './logos.js?v=20261214-1606';
+import { esc, info, def, toast } from './ui.js?v=20261214-1606';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261214-1606';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261214-1606';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261214-1606';
+import { store, meta, dataMetas, guardarMetas } from './store.js?v=20261214-1606';
+import { ativa } from './analises.js?v=20261214-1606';
+import { tileVars } from './layout.js?v=20261214-1606';
+import { menuExportar } from './painel.js?v=20261214-1606';
 
 // Janela "Objetivos de NPS". depois() corre quando se guarda.
 export function editarMetas(depois) {

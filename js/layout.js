@@ -1,10 +1,10 @@
 // Menu lateral e barra de topo
-import { BRANDS, GROUP } from './brands.js?v=20261214-1130';
-import { icon } from './icons.js?v=20261214-1130';
-import { logo } from './logos.js?v=20261214-1130';
-import { esc } from './ui.js?v=20261214-1130';
-import { formatarData } from './excel.js?v=20261214-1130';
-import { store, abertas } from './store.js?v=20261214-1130';
+import { BRANDS, GROUP } from './brands.js?v=20261214-1606';
+import { icon } from './icons.js?v=20261214-1606';
+import { logo } from './logos.js?v=20261214-1606';
+import { esc } from './ui.js?v=20261214-1606';
+import { formatarData } from './excel.js?v=20261214-1606';
+import { store, abertas } from './store.js?v=20261214-1606';
 
 export function tileVars(b) {
   return `--tile-bg:${b.colors.main};--tile-on:${b.colors.on};--tile-soft:${b.colors.lightest};--tile-ink:${b.colors.darkest}`;
@@ -19,7 +19,7 @@ export function sidebar({ brand, tab }) {
         <a class="sb-tab" href="#/${b.id}/${t.id}" ${atual && tab?.id === t.id ? 'aria-current="page"' : ''}>${icon(t.icon)}<span class="lbl" title="${esc(t.name)}">${esc(t.name)}</span>${store.get(b.id, t.id) ? '<span class="dot" title="Com dados"></span>' : ''}</a>`).join('')}</div>` : '';
     return `<div class="sb-row" style="${tileVars(b)}">
         <a class="sb-item${atual ? ' is-open' : ''}" href="#/${b.id}/${b.tabs[0].id}">
-        <span class="tile mark">${logo(b.icon)}</span><span class="nm" title="${esc(b.name)}">${esc(b.name)}</span><span class="count" title="${b.tabs.length} tabs">${b.tabs.length}</span></a>
+        <span class="sb-bg" aria-hidden="true">${logo(b.icon)}</span><span class="tile mark">${logo(b.icon)}</span><span class="nm" title="${esc(b.name)}">${esc(b.name)}</span><span class="count" title="${b.tabs.length} tabs">${b.tabs.length}</span></a>
         <button class="sb-toggle" data-toggle="${b.id}" aria-expanded="${aberta}" aria-controls="tabs-${b.id}" aria-label="${aberta ? 'Fechar' : 'Abrir'} tabs de ${esc(b.name)}">${icon('chevron')}</button>
       </div>${sub}`;
   }).join('');
@@ -28,7 +28,7 @@ export function sidebar({ brand, tab }) {
     <div>
       <div class="sb-label">Marcas</div>
       <nav class="sb-nav" aria-label="Marcas">
-        <a class="sb-item sb-ov${!brand ? ' is-open' : ''}" href="#/" style="${tileVars(GROUP)}" ${!brand ? 'aria-current="page"' : ''}><span class="tile mark">${logo('grupo')}</span><span>Overview</span></a>
+        <a class="sb-item sb-ov${!brand ? ' is-open' : ''}" href="#/" style="${tileVars(GROUP)}" ${!brand ? 'aria-current="page"' : ''}><span class="sb-bg" aria-hidden="true">${logo('grupo')}</span><span class="tile mark">${logo('grupo')}</span><span>Overview</span></a>
         ${itens}
       </nav>
     </div>

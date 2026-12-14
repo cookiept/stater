@@ -869,3 +869,12 @@ body.a-arrastar, body.a-arrastar * { cursor: grabbing !important; user-select: n
 .howto-n .ico { width: 15px; height: 15px; }
 .howto-n b { color: #1a1a1a; }
 .toast-erro { background: #b42318; font-weight: 600; }
+
+/* Menu lateral: logos sem quadrado; marca aberta com o tom claro da marca e o logo grande, cortado, de fundo */
+.sb-item { position: relative; overflow: hidden; isolation: isolate; }
+.sb-item .tile.mark, .sb-item.is-open .tile.mark { background: transparent; box-shadow: none; padding: 1px; }
+.sb-item .sb-bg { display: none; }
+.sb-item.is-open { background: var(--tile-soft); color: var(--tile-ink); box-shadow: inset 3px 0 0 var(--tile-bg); padding-top: 11px; padding-bottom: 11px; }
+.sb-item.is-open .sb-bg { display: block; position: absolute; z-index: -1; right: 6px; top: 50%; width: 92px; height: 92px; translate: 0 -50%; rotate: -12deg; opacity: .2; pointer-events: none; }
+.sb-item.is-open .sb-bg .logo { width: 100%; height: 100%; display: block; }
+.sb-item.is-open .count { position: relative; }

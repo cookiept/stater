@@ -1,20 +1,20 @@
 // Stater: rotas, desenho da página e ações (upload, apagar, exportar).
 // O resto está em módulos: store (browser), analises (tipos de análise), layout (menu e topo),
 // painel (tab de marca), overview (Grupo Brisa) e views/ (uma vista por tipo de análise).
-import { GROUP, brandById, applyTheme } from './brands.js?v=20261214-1130';
-import { logo } from './logos.js?v=20261214-1130';
-import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261214-1130';
-import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261214-1130';
-import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261214-1130';
-import { limparGraficos } from './charts.js?v=20261214-1130';
-import { exemplos } from './exemplo.js?v=20261214-1130';
-import { store, meta, abertas, guardarAbertas } from './store.js?v=20261214-1130';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261214-1130';
-import { sidebar, topbar } from './layout.js?v=20261214-1130';
-import { painel } from './painel.js?v=20261214-1130';
-import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261214-1130';
-import { ligarEscolhas } from './escolha.js?v=20261214-1130';
-import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261214-1130';
+import { GROUP, brandById, applyTheme } from './brands.js?v=20261214-1606';
+import { logo } from './logos.js?v=20261214-1606';
+import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261214-1606';
+import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261214-1606';
+import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261214-1606';
+import { limparGraficos } from './charts.js?v=20261214-1606';
+import { exemplos } from './exemplo.js?v=20261214-1606';
+import { store, meta, abertas, guardarAbertas } from './store.js?v=20261214-1606';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261214-1606';
+import { sidebar, topbar } from './layout.js?v=20261214-1606';
+import { painel } from './painel.js?v=20261214-1606';
+import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261214-1606';
+import { ligarEscolhas } from './escolha.js?v=20261214-1606';
+import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261214-1606';
 
 // ---------- Estado ----------
 // Último ficheiro recusado (aviso no painel); limpa ao mudar de página
