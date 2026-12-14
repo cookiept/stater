@@ -1,9 +1,9 @@
 // Tab "NPS": distribuição das notas 0–10 (Stats iQ Describe).
-import { resumoNps, fmt, sinal, LIMITES, CORES, corNps, corNpsClaro } from '../stats.js?v=20261214-1033';
-import { base, junta, desenhar, grad, comBrilho, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261214-1033';
-import { info, esc, def, GLOSSARIO, btnPptx, faixa } from '../ui.js?v=20261214-1033';
-import { baseGrafico, hex, textoDe } from '../export.js?v=20261214-1033';
-import { icon } from '../icons.js?v=20261214-1033';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corNps, corNpsClaro } from '../stats.js?v=20261214-1035';
+import { base, junta, desenhar, grad, comBrilho, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261214-1035';
+import { info, esc, def, GLOSSARIO, btnPptx, faixa } from '../ui.js?v=20261214-1035';
+import { baseGrafico, hex, textoDe } from '../export.js?v=20261214-1035';
+import { icon } from '../icons.js?v=20261214-1035';
 
 // ---------- Período e comparação (só com o Excel de respostas, que traz a data de cada resposta) ----------
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -60,7 +60,7 @@ function seletorPeriodo(M) {
   </div>`;
 }
 
-const estadoMeta = (nps, meta) => (meta == null ? 'Sem objetivo definido' : nps > meta ? 'Acima do objetivo' : nps === meta ? 'No objetivo' : 'Abaixo do objetivo');
+const estadoMeta = (nps, meta) => (meta == null ? 'Objetivo n/a' : nps > meta ? 'Acima do objetivo' : nps === meta ? 'No objetivo' : 'Abaixo do objetivo');
 
 export function chips(rec) {
   return { respostas: resumoNps(rec.data.contagens).total };
@@ -125,7 +125,7 @@ export function html(rec, meta) {
   const M = rec.data.mensal;
   const rc = M?.contagensComp ? resumoNps(M.contagensComp) : null;
   const delta = rc ? r.nps - rc.nps : null;
-  const detNps = `${meta == null ? 'Sem objetivo' : `Objetivo ${meta}`}${rc ? ` · <span class="delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}">${delta > 0 ? '▲' : delta < 0 ? '▼' : '='} ${delta > 0 ? '+' : ''}${fmt(delta)}</span> vs ${fmt(rc.nps)}` : ''}`;
+  const detNps = `${meta == null ? 'Objetivo n/a' : `Objetivo ${meta}`}${rc ? ` · <span class="delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}">${delta > 0 ? '▲' : delta < 0 ? '▼' : '='} ${delta > 0 ? '+' : ''}${fmt(delta)}</span> vs ${fmt(rc.nps)}` : ''}`;
   if (rc) tips.nps += ` Comparação: em ${M.rotComp} o NPS foi ${fmt(rc.nps)} (${fmt(rc.total)} respostas), por isso ${delta > 0 ? `subiu ${fmt(delta)}` : delta < 0 ? `desceu ${fmt(-delta)}` : 'ficou igual'}.`;
   return `
     ${M ? seletorPeriodo(M) : ''}
@@ -346,7 +346,7 @@ export function exportar(rec, brand, meta) {
   const pct = v => Math.round((v / r.total) * 1000) / 10;
   return {
     kpis: [
-      { rot: 'NPS', val: fmt(r.nps), det: `${meta == null ? 'Sem objetivo' : `Objetivo ${meta}`}${rec.data.mensal?.contagensComp ? ` · ${r.nps - resumoNps(rec.data.mensal.contagensComp).nps >= 0 ? '+' : ''}${fmt(r.nps - resumoNps(rec.data.mensal.contagensComp).nps)} vs ${rec.data.mensal.rotComp}` : ''}` },
+      { rot: 'NPS', val: fmt(r.nps), det: `${meta == null ? 'Objetivo n/a' : `Objetivo ${meta}`}${rec.data.mensal?.contagensComp ? ` · ${r.nps - resumoNps(rec.data.mensal.contagensComp).nps >= 0 ? '+' : ''}${fmt(r.nps - resumoNps(rec.data.mensal.contagensComp).nps)} vs ${rec.data.mensal.rotComp}` : ''}` },
       { rot: 'Respostas', val: fmt(r.total), det: 'notas de 0 a 10' },
       { rot: 'Promotores', val: `${fmt(r.pctP, 1)}%`, det: `${fmt(r.p)} pessoas` },
       { rot: 'Neutros', val: `${fmt(r.pctN, 1)}%`, det: `${fmt(r.n)} pessoas` },
@@ -371,7 +371,7 @@ export function exportar(rec, brand, meta) {
           s.addText([
             { text: 'NPS', options: { fontSize: 14, color: '767676', breakLine: true } },
             { text: fmt(r.nps), options: { fontSize: 60, bold: true, color: '1A1A1A', breakLine: true } },
-            { text: meta == null ? 'Sem objetivo' : `${r.nps >= meta ? '▲' : '▼'}  Objetivo ${meta}`, options: { fontSize: 14, color: meta == null ? '767676' : r.nps >= meta ? '10641D' : 'AD2C19' } },
+            { text: meta == null ? 'Objetivo n/a' : `${r.nps >= meta ? '▲' : '▼'}  Objetivo ${meta}`, options: { fontSize: 14, color: meta == null ? '767676' : r.nps >= meta ? '10641D' : 'AD2C19' } },
           ], { x: 8, y: 2.4, w: 4.8, h: 2.6, fontFace: b.fontFace, valign: 'middle' });
         },
       },

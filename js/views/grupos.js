@@ -1,11 +1,11 @@
 // Tipo "NPS por grupo": o NPS de cada valor de outra variável.
 // Serve para NPS por Driver, NPS x Resultado Inspeção, Segmento, NPS x CES, NPS x CSAT e Topics (resposta múltipla).
 // As palavras mudam com a tab (brands.js → termos): ex. { um: 'driver', varios: 'drivers', col: 'Driver' }.
-import { CORES, corMeta, tomMeta, enriquecerCausas, comZeros, npsDe, fmt, sinal, LIMITES } from '../stats.js?v=20261214-1033';
-import { esc } from '../ui.js?v=20261214-1033';
-import { ordemEscala } from '../excel.js?v=20261214-1033';
-import { baseGrafico, textoDe } from '../export.js?v=20261214-1033';
-import { kpi, kpis, cartao, LEGENDA_DNP, tabelaHtml, ligarTabela, alternar, ligarAlternar, ligarModo, barrasH, composicao, pptBarras, pptComposicao, pptTabela } from './comum.js?v=20261214-1033';
+import { CORES, corMeta, tomMeta, enriquecerCausas, comZeros, npsDe, fmt, sinal, LIMITES } from '../stats.js?v=20261214-1035';
+import { esc } from '../ui.js?v=20261214-1035';
+import { ordemEscala } from '../excel.js?v=20261214-1035';
+import { baseGrafico, textoDe } from '../export.js?v=20261214-1035';
+import { kpi, kpis, cartao, LEGENDA_DNP, tabelaHtml, ligarTabela, alternar, ligarAlternar, ligarModo, barrasH, composicao, pptBarras, pptComposicao, pptTabela } from './comum.js?v=20261214-1035';
 
 const LIM = LIMITES.amostraPequena;
 const T0 = { um: 'grupo', varios: 'grupos', col: 'Grupo' };
@@ -112,7 +112,7 @@ export function mount(rec, brand, meta, tab) {
     <tr class="is-zero"><td><span class="name">${esc(c.nome)}</span></td><td class="r muted">–</td>${meta == null ? '' : '<td class="r muted">–</td>'}<td class="r num">0</td><td class="r muted">–</td><td class="r muted">–</td><td class="r muted">–</td><td class="r muted num">0%</td>${temMedia ? '<td class="r muted">–</td>' : ''}</tr>` : `
     <tr class="${c.amostraPequena ? 'is-pequena' : ''}">
       <td><span class="name">${esc(c.nome)}</span></td>
-      <td class="r"><span class="badge ${tomMeta(c.nps, meta)} num" title="${meta == null ? 'Sem objetivo definido' : c.nps < meta ? `Abaixo do objetivo (${meta})` : `No objetivo (${meta}) ou acima`}">${fmt(c.nps)}</span></td>
+      <td class="r"><span class="badge ${tomMeta(c.nps, meta)} num" title="${meta == null ? 'Objetivo n/a' : c.nps < meta ? `Abaixo do objetivo (${meta})` : `No objetivo (${meta}) ou acima`}">${fmt(c.nps)}</span></td>
       ${meta == null ? '' : `<td class="r num ${c.dif < 0 ? 'neg' : 'pos'}">${sinal(c.dif)}</td>`}
       <td class="r num">${fmt(c.total)}</td>
       ${dnp(c.vD)}${dnp(c.vN)}${dnp(c.vP)}
