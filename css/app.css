@@ -896,3 +896,19 @@ body.a-arrastar, body.a-arrastar * { cursor: grabbing !important; user-select: n
 .ov-lg.p5 { width: 48px; height: 48px; left: 86%; top: 40%; rotate: 10deg; }
 .ov-lg.p6 { width: 46px; height: 46px; left: 2%; top: 56%; rotate: 4deg; opacity: .9; }
 @media (max-width: 900px) { .ov-nuvem { display: none; } .ov-hero2 { min-height: 0; padding: 24px 22px; } .ov-hero2 h1 { font-size: 26px; line-height: 32px; } }
+/* Logos soltos, sem caixa, maiores */
+.ov-lg { background: none; box-shadow: none; border-radius: 0; filter: drop-shadow(0 6px 14px rgba(16,21,42,.12)); }
+.ov-lg .logo { width: 100%; height: 100%; }
+.ov-lg.p0 { width: 120px; height: 120px; left: 38%; }
+.ov-lg.p1 { width: 76px; height: 76px; left: 10%; top: 10%; }
+.ov-lg.p2 { width: 70px; height: 70px; left: 18%; bottom: 8%; }
+.ov-lg.p3 { width: 80px; height: 80px; left: 66%; top: 6%; }
+.ov-lg.p4 { width: 74px; height: 74px; left: 68%; bottom: 8%; }
+.ov-lg.p5 { width: 64px; height: 64px; left: 86%; top: 38%; }
+/* Gradiente mais forte, com as cores do Grupo Brisa */
+.ov-hero2 { background:
+  radial-gradient(55% 110% at 0% 0%, #9fd8f5 0%, rgba(159,216,245,0) 70%),
+  radial-gradient(45% 100% at 55% 110%, #cfe07a 0%, rgba(207,224,122,0) 70%),
+  radial-gradient(45% 100% at 100% 0%, #7fcfa3 0%, rgba(127,207,163,0) 70%),
+  radial-gradient(40% 90% at 100% 100%, #ffc27a 0%, rgba(255,194,122,0) 70%),
+  linear-gradient(120deg, #d8eef9 0%, #eaf2d2 55%, #fde6c8 100%); }
