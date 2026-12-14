@@ -875,6 +875,6 @@ body.a-arrastar, body.a-arrastar * { cursor: grabbing !important; user-select: n
 .sb-item .tile.mark, .sb-item.is-open .tile.mark { background: transparent; box-shadow: none; padding: 1px; }
 .sb-item .sb-bg { display: none; }
 .sb-item.is-open { background: var(--tile-soft); color: var(--tile-ink); box-shadow: inset 3px 0 0 var(--tile-bg); padding-top: 11px; padding-bottom: 11px; }
-.sb-item.is-open .sb-bg { display: block; position: absolute; z-index: -1; right: 6px; top: 50%; width: 92px; height: 92px; translate: 0 -50%; rotate: -12deg; opacity: .2; pointer-events: none; }
+.sb-item.is-open .sb-bg { display: block; position: absolute; z-index: -1; right: 78px; top: 50%; width: 92px; height: 92px; translate: 0 -50%; rotate: -12deg; opacity: .2; pointer-events: none; }
 .sb-item.is-open .sb-bg .logo { width: 100%; height: 100%; display: block; }
 .sb-item.is-open .count { position: relative; }
