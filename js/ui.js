@@ -1,5 +1,5 @@
 // Pequenas peças de interface partilhadas.
-import { icon } from './icons.js?v=20261215-151914';
+import { icon } from './icons.js?v=20261215-164806';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -61,7 +61,8 @@ export function toast(msg, tipo = '') {
   t.className = `toast${tipo ? ` toast-${tipo}` : ''}`;
   t.setAttribute('role', 'status');
   t.innerHTML = `${tipo === 'ok' ? icon('tick') : tipo === 'erro' ? icon('alert') : ''}<span>${esc(msg)}</span>`;
-  document.body.appendChild(t);
+  // com uma janela aberta (ex.: Definições), o aviso vai para dentro dela para ficar por cima
+  (document.querySelector('dialog[open]:last-of-type') || document.body).appendChild(t);
   requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('is-in')));
   setTimeout(() => {
     t.classList.remove('is-in');

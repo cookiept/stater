@@ -1,23 +1,23 @@
 // Stater: rotas, desenho da página e ações (upload, apagar, exportar).
 // O resto está em módulos: store (browser), analises (tipos de análise), layout (menu e topo),
 // painel (tab de marca), overview (Grupo Brisa) e views/ (uma vista por tipo de análise).
-import { GROUP, brandById, applyTheme } from './brands.js?v=20261215-151914';
-import { logo } from './logos.js?v=20261215-151914';
-import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261215-151914';
-import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261215-151914';
-import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261215-151914';
-import { limparGraficos } from './charts.js?v=20261215-151914';
-import { exemplos } from './exemplo.js?v=20261215-151914';
-import { store, meta, abertas, guardarAbertas, pref, aplicarAparencia } from './store.js?v=20261215-151914';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-151914';
-import { sidebar, topbar } from './layout.js?v=20261215-151914';
-import { desenharPontos } from './pontos.js?v=20261215-151914';
-import { ligarNeve } from './neve.js?v=20261215-151914';
-import { definicoes, ligarDefinicoes } from './definicoes.js?v=20261215-151914';
-import { painel } from './painel.js?v=20261215-151914';
-import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261215-151914';
-import { ligarEscolhas } from './escolha.js?v=20261215-151914';
-import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261215-151914';
+import { GROUP, brandById, applyTheme } from './brands.js?v=20261215-164806';
+import { logo } from './logos.js?v=20261215-164806';
+import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261215-164806';
+import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261215-164806';
+import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261215-164806';
+import { limparGraficos } from './charts.js?v=20261215-164806';
+import { exemplos } from './exemplo.js?v=20261215-164806';
+import { store, meta, abertas, guardarAbertas, pref, aplicarAparencia } from './store.js?v=20261215-164806';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-164806';
+import { sidebar, topbar } from './layout.js?v=20261215-164806';
+import { desenharPontos } from './pontos.js?v=20261215-164806';
+import { ligarNeve } from './neve.js?v=20261215-164806';
+import { abrirDefinicoes } from './definicoes.js?v=20261215-164806';
+import { painel } from './painel.js?v=20261215-164806';
+import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261215-164806';
+import { ligarEscolhas } from './escolha.js?v=20261215-164806';
+import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261215-164806';
 
 // ---------- Estado ----------
 // Último ficheiro recusado (aviso no painel); limpa ao mudar de página
@@ -64,8 +64,11 @@ function render() {
   $('#topbar').innerHTML = topbar(r);
   const c = $('#content');
   if (r.def) {
-    c.innerHTML = definicoes();
-    ligarDefinicoes(render);
+    // link antigo #/definicoes: mostra a Overview e abre a janela
+    history.replaceState(null, '', '#/');
+    render();
+    abrirDefinicoes(render);
+    return;
   } else if (!r.brand) {
     c.innerHTML = overview();
     montarOverview();
@@ -168,6 +171,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
   const r = rota();
+  if (b.dataset.act === 'definicoes') { abrirDefinicoes(render); return; }
   if (b.dataset.act === 'exp-tab') exportar('tab');
   if (b.dataset.act === 'exp-pdf') imprimir();
   if (b.dataset.act === 'repor-ordem' && r.brand) { reporOrdem(r.brand.id, r.tab.id); render(); toast('Ordem original reposta.', 'ok'); return; }

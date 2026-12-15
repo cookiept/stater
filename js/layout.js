@@ -1,10 +1,10 @@
 // Menu lateral e barra de topo
-import { BRANDS, GROUP } from './brands.js?v=20261215-151914';
-import { icon } from './icons.js?v=20261215-151914';
-import { logo } from './logos.js?v=20261215-151914';
-import { esc } from './ui.js?v=20261215-151914';
-import { formatarData } from './excel.js?v=20261215-151914';
-import { store, abertas } from './store.js?v=20261215-151914';
+import { BRANDS, GROUP } from './brands.js?v=20261215-164806';
+import { icon } from './icons.js?v=20261215-164806';
+import { logo } from './logos.js?v=20261215-164806';
+import { esc } from './ui.js?v=20261215-164806';
+import { formatarData } from './excel.js?v=20261215-164806';
+import { store, abertas } from './store.js?v=20261215-164806';
 
 export function tileVars(b) {
   return `--tile-bg:${b.colors.main};--tile-on:${b.colors.on};--tile-soft:${b.colors.lightest};--tile-ink:${b.colors.darkest}`;
@@ -33,7 +33,7 @@ export function sidebar({ brand, tab, def }) {
       </nav>
     </div>
     <div class="sb-foot">
-      <a class="sb-item sb-def${def ? ' is-open' : ''}" href="#/definicoes" style="${tileVars(GROUP)}" ${def ? 'aria-current="page"' : ''}>${icon('gear')}<span>Definições</span></a>
+      <button type="button" class="sb-item sb-def" data-act="definicoes" style="${tileVars(GROUP)}" aria-haspopup="dialog">${icon('gear')}<span>Definições</span></button>
     </div>`;
 }
 

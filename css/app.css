@@ -1031,3 +1031,28 @@ html[data-compacto] .grid-2 { gap: 12px; }
 html[data-compacto] .ov-card { padding: 14px 14px 10px; }
 html[data-tema="escuro"] :is(.rs-bloco p strong, .rs-f.good b, .point.good .pv b, .dz-v) { color: color-mix(in srgb, var(--brand-light) 70%, #fff); }
 html[data-tema="escuro"] :is(.def-seg button[aria-checked="true"], .seg-toggle button[aria-pressed="true"]) { background: #3a3f47; }
+
+/* ---------- Janela de Definições (menu à esquerda, como no Notion/Figma) ---------- */
+dialog.dlg-def { max-width: none; width: min(860px, calc(100% - 32px)); height: min(560px, calc(100% - 48px)); padding: 0; display: flex; overflow: hidden; background: var(--surface); color: var(--text-primary); }
+dialog.dlg-def:not([open]) { display: none; }
+.def-nav { width: 220px; flex: none; background: var(--surface-mid); border-right: 1px solid var(--stroke); padding: 22px 12px; display: flex; flex-direction: column; gap: 2px; }
+.def-nav-tit { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-tertiary); padding: 0 10px 10px; }
+.def-nav-it { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; font-size: 14px; color: var(--text-secondary); cursor: pointer; }
+.def-nav-it .ico { width: 17px; height: 17px; color: var(--text-tertiary); stroke-width: 1.8; }
+.def-nav-it:hover { background: var(--surface-low); color: var(--text-primary); }
+.def-nav-it:focus-visible { outline: 3px solid var(--focus); outline-offset: -1px; }
+.def-nav-it.is-on { background: var(--surface); color: var(--text-primary); font-weight: 600; box-shadow: var(--shadow-1); }
+.def-nav-it.is-on .ico { color: var(--brand); }
+.def-nav-it.perigo { margin-top: auto; color: var(--detractor-ink); }
+.def-nav-it.perigo .ico { color: var(--detractor-ink); }
+.def-corpo { flex: 1; min-width: 0; padding: 22px 28px 24px; overflow-y: auto; position: relative; }
+.def-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
+.def-topo h2 { margin: 0; font-size: 20px; letter-spacing: -.3px; }
+.def-fechar { all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--text-tertiary); }
+.def-fechar:hover { background: var(--surface-low); color: var(--text-primary); }
+.def-fechar:focus-visible { outline: 3px solid var(--focus); }
+.def-intro { margin: 0 0 6px; color: var(--text-tertiary); font-size: 13px; }
+.def-corpo .def-intro + .def-linha { border-top: 0; }
+.def-perigo { display: flex; align-items: center; gap: 20px; margin-top: 12px; padding: 14px 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--detractor) 35%, transparent); background: color-mix(in srgb, var(--detractor-light) 40%, var(--surface)); }
+.sb-def { border: 0; background: none; font: inherit; color: inherit; width: 100%; text-align: left; cursor: pointer; }
+@media (max-width: 640px) { dialog.dlg-def { flex-direction: column; height: calc(100% - 32px); } .def-nav { width: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--stroke); padding: 10px; } .def-nav-tit { display: none; } .def-nav-it.perigo { margin-top: 0; } }

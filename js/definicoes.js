@@ -1,9 +1,9 @@
-// Página Definições: aparência (modo neve), exportação e dados guardados neste browser.
-import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261215-151914';
-import { icon } from './icons.js?v=20261215-151914';
-import { toast, confirmar } from './ui.js?v=20261215-151914';
-import { ligarNeve } from './neve.js?v=20261215-151914';
-import { BRANDS } from './brands.js?v=20261215-151914';
+// Definições numa janela por cima da página: aparência, neve e dados guardados neste browser.
+import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261215-164806';
+import { icon } from './icons.js?v=20261215-164806';
+import { toast, confirmar } from './ui.js?v=20261215-164806';
+import { ligarNeve } from './neve.js?v=20261215-164806';
+import { BRANDS } from './brands.js?v=20261215-164806';
 
 const interruptor = (k, titulo, texto) => `
   <label class="def-linha">
@@ -25,34 +25,68 @@ const tamanho = () => {
   return bytes > 1e6 ? `${(bytes / 1e6).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`;
 };
 
-export function definicoes() {
-  return `
-    <header class="def-head"><span class="def-ico">${icon('gear')}</span><div><h1>Definições</h1><p>Ficam guardadas só neste browser.</p></div></header>
-    <section class="card def-card">
-      <h2>${icon('gear')} Aparência</h2>
+// Secções da janela de Definições (menu à esquerda, conteúdo à direita), no estilo do Notion/Figma
+const SECCOES = [
+  { id: 'aparencia', nome: 'Aparência', ico: 'palette' },
+  { id: 'neve', nome: 'Neve', ico: 'snow' },
+  { id: 'dados', nome: 'Dados', ico: 'database' },
+  { id: 'apagar', nome: 'Apagar tudo', ico: 'trash', perigo: true },
+];
+
+function conteudo(id) {
+  if (id === 'aparencia') return `
+      <p class="def-intro">Como o Stater fica neste browser.</p>
       ${opcoes('tema', 'Tema', 'Claro, escuro ou igual ao do computador.', [['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Sistema']])}
       ${interruptor('compacto', 'Modo compacto', 'Menos espaço entre cartões e linhas de tabela mais baixas, para ver mais de uma vez.')}
-    </section>
-    <section class="card def-card">
-      <h2>${icon('snow')} Neve</h2>
-      ${interruptor('neve', 'Modo neve', 'Neve a cair por cima da plataforma. Passa o rato para a empurrar.')}
+      ${interruptor('menosAnimacao', 'Reduzir animações', 'Desliga a neve e outros movimentos. Útil em computadores mais lentos.')}`;
+  if (id === 'neve') return `
+      <p class="def-intro">Neve a cair por cima da plataforma.</p>
+      ${interruptor('neve', 'Modo neve', 'Liga ou desliga a neve. Passa o rato para a empurrar.')}
       ${opcoes('neveQtd', 'Quantidade de neve', 'Quantos flocos caem ao mesmo tempo.', [['pouca', 'Pouca'], ['media', 'Média'], ['muita', 'Muita']])}
-      ${interruptor('neveAcumula', 'Neve acumula nos cartões', 'A neve vai ficando em cima dos cartões grandes, até um limite.')}
-      ${interruptor('menosAnimacao', 'Reduzir animações', 'Desliga a neve e outros movimentos. Útil em computadores mais lentos.')}
-    </section>
-    <section class="card def-card">
-      <h2>${icon('files')} Dados neste browser</h2>
+      ${interruptor('neveAcumula', 'Neve acumula nos cartões', 'A neve vai ficando em cima dos cartões grandes, até um limite.')}`;
+  if (id === 'dados') return `
+      <p class="def-intro">Os Excels, objetivos e definições ficam guardados só neste browser.</p>
       <div class="def-linha"><span class="def-txt"><b>Guardado</b><span>${tabsComDados()} tabs com dados · ${tamanho()}.</span></span></div>
       <div class="def-linha">
         <span class="def-txt"><b>Cópia de segurança</b><span>Guarda tudo num ficheiro para passar para outro computador ou browser.</span></span>
-        <div class="def-btns"><button type="button" class="btn btn-secondary btn-sm" data-def="exportar">${icon('download')} Guardar cópia</button><button type="button" class="btn btn-secondary btn-sm" data-def="importar">${icon('upload')} Restaurar cópia</button></div>
+        <div class="def-btns"><button type="button" class="btn btn-secondary btn-sm" data-def="importar">${icon('upload')} Restaurar</button><button type="button" class="btn btn-secondary btn-sm" data-def="exportar">${icon('download')} Guardar cópia</button></div>
       </div>
-      <div class="def-linha">
-        <span class="def-txt"><b>Apagar tudo</b><span>Apaga os Excels de todas as tabs, os objetivos e as definições deste browser.</span></span>
+      <input type="file" id="def-ficheiro" accept=".json,application/json" hidden>`;
+  return `
+      <p class="def-intro">Apaga os Excels de todas as tabs, os objetivos e as definições deste browser.</p>
+      <div class="def-perigo">
+        <span class="def-txt"><b>Apagar todos os dados</b><span>Esta ação é permanente. Guarda uma cópia antes, em Dados.</span></span>
         <button type="button" class="btn btn-danger btn-sm" data-def="apagar">${icon('trash')} Apagar tudo</button>
-      </div>
-      <input type="file" id="def-ficheiro" accept=".json,application/json" hidden>
-    </section>`;
+      </div>`;
+}
+
+// Abre a janela de Definições por cima da página atual
+export function abrirDefinicoes(redesenhar, inicial = 'aparencia') {
+  document.querySelector('dialog.dlg-def')?.close();
+  const d = document.createElement('dialog');
+  d.className = 'dlg-def';
+  d.setAttribute('aria-label', 'Definições');
+  let atual = inicial;
+  const pintar = () => {
+    const s = SECCOES.find(x => x.id === atual);
+    d.innerHTML = `
+      <nav class="def-nav" aria-label="Secções das definições">
+        <span class="def-nav-tit">Definições</span>
+        ${SECCOES.map(x => `<button type="button" class="def-nav-it${x.perigo ? ' perigo' : ''}${x.id === atual ? ' is-on' : ''}" data-sec="${x.id}" ${x.id === atual ? 'aria-current="page"' : ''}>${icon(x.ico)}<span>${x.nome}</span></button>`).join('')}
+      </nav>
+      <div class="def-corpo">
+        <div class="def-topo"><h2>${s.nome}</h2><button type="button" class="def-fechar" aria-label="Fechar" data-fechar>${icon('x')}</button></div>
+        ${conteudo(atual)}
+      </div>`;
+    d.querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => { atual = b.dataset.sec; pintar(); d.querySelector(`[data-sec="${atual}"]`)?.focus(); }));
+    d.querySelector('[data-fechar]').addEventListener('click', () => d.close());
+    ligar(d, () => { redesenhar(); pintar(); });
+  };
+  pintar();
+  d.addEventListener('click', e => { if (e.target === d) d.close(); }); // clicar fora fecha
+  d.addEventListener('close', () => d.remove());
+  document.body.appendChild(d);
+  d.showModal();
 }
 
 // Apagar tudo só avança depois de escrever APAGAR (em maiúsculas)
@@ -75,8 +109,7 @@ function confirmarEscrito() {
   });
 }
 
-export function ligarDefinicoes(redesenhar) {
-  const raiz = document.getElementById('content');
+function ligar(raiz, redesenhar) {
   raiz.querySelectorAll('[data-pref]').forEach(i => i.addEventListener('change', () => {
     guardarPref(i.dataset.pref, i.checked);
     aplicarAparencia();
@@ -87,9 +120,10 @@ export function ligarDefinicoes(redesenhar) {
     guardarPref(b.dataset.prefV, b.value);
     raiz.querySelectorAll(`[data-pref-v="${b.dataset.prefV}"]`).forEach(x => x.setAttribute('aria-checked', String(x === b)));
     aplicarAparencia();
+    if (b.dataset.prefV === 'tema') redesenhar(); // os gráficos da página mudam de cores
     toast('Definição guardada.', 'ok');
   }));
-  raiz.querySelector('[data-def="exportar"]').addEventListener('click', () => {
+  raiz.querySelector('[data-def="exportar"]')?.addEventListener('click', () => {
     const tudo = Object.fromEntries(chaves().map(k => [k, localStorage.getItem(k)]));
     const blob = new Blob([JSON.stringify({ stater: 1, data: new Date().toISOString(), chaves: tudo })], { type: 'application/json' });
     const a = document.createElement('a');
@@ -100,8 +134,8 @@ export function ligarDefinicoes(redesenhar) {
     toast('Cópia guardada.', 'ok');
   });
   const ficheiro = raiz.querySelector('#def-ficheiro');
-  raiz.querySelector('[data-def="importar"]').addEventListener('click', () => ficheiro.click());
-  ficheiro.addEventListener('change', async () => {
+  raiz.querySelector('[data-def="importar"]')?.addEventListener('click', () => ficheiro.click());
+  ficheiro?.addEventListener('change', async () => {
     const f = ficheiro.files[0];
     ficheiro.value = '';
     if (!f) return;
@@ -118,7 +152,7 @@ export function ligarDefinicoes(redesenhar) {
       toast('Este ficheiro não é uma cópia do Stater.', 'erro');
     }
   });
-  raiz.querySelector('[data-def="apagar"]').addEventListener('click', async () => {
+  raiz.querySelector('[data-def="apagar"]')?.addEventListener('click', async () => {
     if (!await confirmarEscrito()) return;
     chaves().forEach(k => localStorage.removeItem(k));
     ligarNeve();
