@@ -1,10 +1,10 @@
 // Menu lateral e barra de topo
-import { BRANDS, GROUP } from './brands.js?v=20261215-1157';
-import { icon } from './icons.js?v=20261215-1157';
-import { logo } from './logos.js?v=20261215-1157';
-import { esc } from './ui.js?v=20261215-1157';
-import { formatarData } from './excel.js?v=20261215-1157';
-import { store, abertas } from './store.js?v=20261215-1157';
+import { BRANDS, GROUP } from './brands.js?v=20261215-1158';
+import { icon } from './icons.js?v=20261215-1158';
+import { logo } from './logos.js?v=20261215-1158';
+import { esc } from './ui.js?v=20261215-1158';
+import { formatarData } from './excel.js?v=20261215-1158';
+import { store, abertas } from './store.js?v=20261215-1158';
 
 export function tileVars(b) {
   return `--tile-bg:${b.colors.main};--tile-on:${b.colors.on};--tile-soft:${b.colors.lightest};--tile-ink:${b.colors.darkest}`;
@@ -24,7 +24,7 @@ export function sidebar({ brand, tab, def }) {
       </div>${sub}`;
   }).join('');
   return `
-    <div class="sb-head"><span class="sb-logo-box"><img class="sb-logo-nome" src="assets/stater-logo.svg?v=2" alt="Stater" width="148" height="30"><img class="gorro" src="assets/gorro.svg" alt="" width="40" height="34"></span></div>
+    <div class="sb-head"><span class="sb-logo-box"><img class="sb-logo-nome" src="assets/stater-logo.svg?v=2" alt="Stater" width="148" height="30"></span></div>
     <div>
       <div class="sb-label">Marcas</div>
       <nav class="sb-nav" aria-label="Marcas">
