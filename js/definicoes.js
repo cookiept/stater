@@ -1,9 +1,9 @@
 // Página Definições: aparência (modo neve), exportação e dados guardados neste browser.
-import { pref, guardarPref } from './store.js?v=20261215-1104';
-import { icon } from './icons.js?v=20261215-1104';
-import { toast, confirmar } from './ui.js?v=20261215-1104';
-import { ligarNeve } from './neve.js?v=20261215-1104';
-import { BRANDS } from './brands.js?v=20261215-1104';
+import { pref, guardarPref } from './store.js?v=20261215-1105';
+import { icon } from './icons.js?v=20261215-1105';
+import { toast, confirmar } from './ui.js?v=20261215-1105';
+import { ligarNeve } from './neve.js?v=20261215-1105';
+import { BRANDS } from './brands.js?v=20261215-1105';
 
 const interruptor = (k, titulo, texto) => `
   <label class="def-linha">
@@ -55,6 +55,25 @@ export function definicoes() {
     </section>`;
 }
 
+// Apagar tudo só avança depois de escrever APAGAR (em maiúsculas)
+function confirmarEscrito() {
+  return new Promise(resolve => {
+    const d = document.createElement('dialog');
+    d.innerHTML = `<h3>Apagar tudo?</h3>
+      <p>Saem os Excels de todas as tabs, os objetivos e as definições deste browser. Não dá para desfazer.</p>
+      <label class="def-conf">Para confirmar, escreve <b>APAGAR</b> em maiúsculas:<input type="text" autocomplete="off" spellcheck="false" aria-label="Escreve APAGAR para confirmar"></label>
+      <div class="row"><button class="btn btn-secondary" value="no">Cancelar</button><button class="btn btn-danger" value="yes" disabled>Apagar tudo</button></div>`;
+    document.body.appendChild(d);
+    const campo = d.querySelector('input'), ok = d.querySelector('[value="yes"]');
+    campo.addEventListener('input', () => { ok.disabled = campo.value.trim() !== 'APAGAR'; });
+    campo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!ok.disabled) d.close('yes'); } });
+    d.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) d.close(b.value); });
+    d.addEventListener('close', () => { resolve(d.returnValue === 'yes'); d.remove(); });
+    d.showModal();
+    campo.focus();
+  });
+}
+
 export function ligarDefinicoes(redesenhar) {
   const raiz = document.getElementById('content');
   raiz.querySelectorAll('[data-pref]').forEach(i => i.addEventListener('change', () => {
@@ -97,7 +116,7 @@ export function ligarDefinicoes(redesenhar) {
     }
   });
   raiz.querySelector('[data-def="apagar"]').addEventListener('click', async () => {
-    if (!await confirmar('Apagar tudo?', 'Saem os Excels de todas as tabs, os objetivos e as definições. Não dá para desfazer.', 'Apagar tudo')) return;
+    if (!await confirmarEscrito()) return;
     chaves().forEach(k => localStorage.removeItem(k));
     ligarNeve();
     toast('Dados apagados.');
