@@ -1,5 +1,5 @@
 // Tudo o que o Stater guarda no browser (localStorage). Nada sai do computador.
-import { brandById } from './brands.js?v=20261215-1036';
+import { brandById } from './brands.js?v=20261215-1041';
 
 const chave = (b, t) => `stater:v1:${b}:${t}`;
 
@@ -37,3 +37,8 @@ export const guardarAbertas = () => { try { localStorage.setItem(CHAVE_ABERTAS, 
 const chaveOrdem = (b, t) => `stater:v1:ui:ordem:${b}:${t}`;
 export const ordem = (b, t) => { try { return JSON.parse(localStorage.getItem(chaveOrdem(b, t))) || []; } catch { return []; } };
 export const guardarOrdem = (b, t, lista) => { try { if (lista) localStorage.setItem(chaveOrdem(b, t), JSON.stringify(lista)); else localStorage.removeItem(chaveOrdem(b, t)); } catch { /* sem espaço */ } };
+
+// Definições (página Definições). Valores guardados como JSON.
+const PREF_PADRAO = { neve: true, neveQtd: 'media', neveAcumula: true, menosAnimacao: false, pptCapa: true, pptFim: true };
+export const pref = k => { try { const v = localStorage.getItem(`stater:v1:pref:${k}`); return v == null ? PREF_PADRAO[k] : JSON.parse(v); } catch { return PREF_PADRAO[k]; } };
+export const guardarPref = (k, v) => { try { localStorage.setItem(`stater:v1:pref:${k}`, JSON.stringify(v)); } catch { /* sem espaço */ } };

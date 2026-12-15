@@ -1,27 +1,30 @@
 // Stater: rotas, desenho da página e ações (upload, apagar, exportar).
 // O resto está em módulos: store (browser), analises (tipos de análise), layout (menu e topo),
 // painel (tab de marca), overview (Grupo Brisa) e views/ (uma vista por tipo de análise).
-import { GROUP, brandById, applyTheme } from './brands.js?v=20261215-1036';
-import { logo } from './logos.js?v=20261215-1036';
-import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261215-1036';
-import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261215-1036';
-import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261215-1036';
-import { limparGraficos } from './charts.js?v=20261215-1036';
-import { exemplos } from './exemplo.js?v=20261215-1036';
-import { store, meta, abertas, guardarAbertas } from './store.js?v=20261215-1036';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-1036';
-import { sidebar, topbar } from './layout.js?v=20261215-1036';
-import { desenharPontos } from './pontos.js?v=20261215-1036';
-import { painel } from './painel.js?v=20261215-1036';
-import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261215-1036';
-import { ligarEscolhas } from './escolha.js?v=20261215-1036';
-import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261215-1036';
+import { GROUP, brandById, applyTheme } from './brands.js?v=20261215-1041';
+import { logo } from './logos.js?v=20261215-1041';
+import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261215-1041';
+import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261215-1041';
+import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261215-1041';
+import { limparGraficos } from './charts.js?v=20261215-1041';
+import { exemplos } from './exemplo.js?v=20261215-1041';
+import { store, meta, abertas, guardarAbertas } from './store.js?v=20261215-1041';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-1041';
+import { sidebar, topbar } from './layout.js?v=20261215-1041';
+import { desenharPontos } from './pontos.js?v=20261215-1041';
+import { ligarNeve } from './neve.js?v=20261215-1041';
+import { definicoes, ligarDefinicoes } from './definicoes.js?v=20261215-1041';
+import { painel } from './painel.js?v=20261215-1041';
+import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261215-1041';
+import { ligarEscolhas } from './escolha.js?v=20261215-1041';
+import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261215-1041';
 
 // ---------- Estado ----------
 // Último ficheiro recusado (aviso no painel); limpa ao mudar de página
 let erro = null;
 const rota = () => {
   const [, b, t] = location.hash.replace(/^#\/?/, '#/').split('/');
+  if (b === 'definicoes') return { brand: null, tab: null, def: true };
   const brand = brandById(b);
   if (!brand) return { brand: null, tab: null };
   const tab = brand.tabs.find(x => x.id === t) || brand.tabs[0];
@@ -56,11 +59,14 @@ function render() {
   const r = rota();
   const tema = r.brand || GROUP;
   applyTheme(document.documentElement, tema);
-  document.title = r.brand ? `${r.tab.name} · ${r.brand.name} · Stater` : 'Overview · Stater';
+  document.title = r.def ? 'Definições · Stater' : r.brand ? `${r.tab.name} · ${r.brand.name} · Stater` : 'Overview · Stater';
   $('#sidebar').innerHTML = sidebar(r);
   $('#topbar').innerHTML = topbar(r);
   const c = $('#content');
-  if (!r.brand) {
+  if (r.def) {
+    c.innerHTML = definicoes();
+    ligarDefinicoes(render);
+  } else if (!r.brand) {
     c.innerHTML = overview();
     montarOverview();
   } else {
@@ -201,6 +207,7 @@ $('#file').addEventListener('change', e => { carregar(e.target.files); e.target.
 addEventListener('hashchange', () => { erro = null; render(); window.scrollTo({ top: 0 }); });
 ligarTooltips();
 render();
+ligarNeve();
 ligarEscolhas();
 
 // Nuvem de pontos do cabeçalho da marca (redesenha quando a janela muda de tamanho)
