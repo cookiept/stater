@@ -1,5 +1,5 @@
 // Tudo o que o Stater guarda no browser (localStorage). Nada sai do computador.
-import { brandById } from './brands.js?v=20261215-165814';
+import { brandById } from './brands.js?v=20261215-170346';
 
 const chave = (b, t) => `stater:v1:${b}:${t}`;
 

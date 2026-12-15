@@ -1,6 +1,6 @@
 // Modo neve: flocos a cair por cima da página, que se acumulam em cima dos cartões grandes
 // (com limite) e que o rato empurra. Tudo num canvas por cima de tudo, sem apanhar cliques.
-import { pref } from './store.js?v=20261215-165814';
+import { pref } from './store.js?v=20261215-170346';
 
 const ALVOS = '.brand-head, .ov-hero2, .ov-card, .panel, .card, .kpi';
 const COL = 4;            // largura de cada coluna de neve acumulada (px)
@@ -95,54 +95,32 @@ function abanar(s) {
     if (h[i] <= 0) continue;
     const tirar = h[i] < 1.5 ? h[i] : h[i] * parte;
     h[i] -= tirar;
-    if (Math.random() < tirar * 0.06) {
-      const x = s.x + i * COL + COL / 2, y = s.y + curva(s, i * COL + COL / 2) - h[i] - 1;
-      flocos.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: -20 - Math.random() * 40, r: 1 + Math.random() * 1.6, ph: Math.random() * 6.28, grao: true });
-    }
   }
 }
 
-// O rato empurra a neve acumulada como uma pá: a neve desliza para o lado para onde o rato vai,
-// amontoa-se à frente dele e, se passar da borda do cartão, cai. Só um pouco salta em grãos.
+// O rato empurra a neve acumulada como uma pá: a neve desliza no próprio monte para o lado para onde
+// o rato vai e amontoa-se à frente dele. Sem partículas: o que passa da borda do cartão desaparece.
 function soprarMonte(s) {
   if (rato.x < s.x - 10 || rato.x > s.x + s.w + 10) return;
-  const h = s.m.h, n = h.length, forca = Math.hypot(rato.vx, rato.vy);
-  if (forca < 30) return; // rato parado não mexe na neve
-  const dir = Math.abs(rato.vx) > 20 ? Math.sign(rato.vx) : 0;
-  const iRato = Math.floor((rato.x - s.x) / COL);
-  const raio = 4; // colunas tocadas pelo rato
-  for (let i = Math.max(0, iRato - raio); i <= Math.min(n - 1, iRato + raio); i++) {
-    if (h[i] < 0.3) continue;
-    const cx = s.x + i * COL + COL / 2, topo = s.y + curva(s, i * COL + COL / 2) - h[i];
-    // só toca na neve se o rato passar mesmo por ela (até 8px acima do monte)
-    if (rato.y < topo - 8 || rato.y > s.y + 6) continue;
-    const tirar = h[i] * Math.min(0.8, 0.25 + forca / 2500);
-    h[i] -= tirar;
-    if (h[i] < 0.6) h[i] = 0;
-    if (dir) {
-      // empurra para a frente do rato (mais longe quanto mais rápido)
-      let j = i + dir * (raio + 1 + Math.round(Math.min(4, forca / 600)));
-      if (j < 0 || j >= n) { cair(s, i, tirar, dir); continue; }
-      let resto = tirar;
-      for (let k = 0; k < 4 && resto > 0; k++, j += dir) {
-        if (j < 0 || j >= n) { cair(s, i, resto, dir); resto = 0; break; }
-        const cabe = Math.max(0, limite(s, j) - h[j]), q = Math.min(cabe, resto);
-        h[j] += q; resto -= q;
-      }
-      if (resto > 0) cair(s, i, resto, dir);
-    } else cair(s, i, tirar, 0);
-    // um pouco de pó levanta-se (poucos grãos, para não parecer fumo)
-    if (forca > 400 && Math.random() < 0.12) grao(cx, topo - 1, rato.vx * 0.25 + (Math.random() - 0.5) * 30, -30 - Math.random() * 50);
+  const h = s.m.h, n = h.length;
+  if (Math.abs(rato.vx) < 40) return; // só o movimento para o lado empurra
+  const dir = Math.sign(rato.vx), iRato = Math.floor((rato.x - s.x) / COL), raio = 3;
+  // percorre da frente para trás, para a neve não "saltar" por cima do rato
+  for (let o = raio; o >= -raio; o--) {
+    const i = iRato + o * dir;
+    if (i < 0 || i >= n || h[i] < 0.3) continue;
+    const topo = s.y + curva(s, i * COL + COL / 2) - h[i];
+    if (rato.y < topo - 10 || rato.y > s.y + 8) continue; // o rato tem de passar mesmo pela neve
+    let resto = h[i] * 0.7;
+    h[i] -= resto;
+    if (h[i] < 0.6) { resto += h[i]; h[i] = 0; }
+    for (let j = iRato + (raio + 1) * dir; resto > 0.01 && j >= 0 && j < n; j += dir) {
+      const q = Math.min(Math.max(0, limite(s, j) - h[j]), resto);
+      h[j] += q; resto -= q;
+    }
+    // o que não coube (chegou à borda) cai do cartão: desaparece
   }
 }
-// Neve que sai do cartão: cai em grãos pela borda
-function cair(s, i, qtd, dir) {
-  const borda = dir > 0 ? s.x + s.w : dir < 0 ? s.x : s.x + i * COL;
-  const y = s.y + curva(s, i * COL) - 2;
-  const nGraos = Math.min(3, Math.ceil(qtd / 3));
-  for (let k = 0; k < nGraos; k++) grao(borda + dir * 2, y, dir * (20 + Math.random() * 40) + rato.vx * 0.15, -10 - Math.random() * 30);
-}
-const grao = (x, y, vx, vy) => { if (flocos.length < 700) flocos.push({ x, y, vx, vy, r: 0.9 + Math.random() * 1.3, ph: 0, grao: true }); };
 
 function passo(agora) {
   raf = requestAnimationFrame(passo);
