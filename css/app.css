@@ -1080,3 +1080,21 @@ dialog.dlg-def::backdrop { background: rgba(20, 29, 38, .4); backdrop-filter: bl
 @keyframes cg-gira { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
 .cg-txt { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-tertiary); }
 @media (prefers-reduced-motion: reduce) { .cg-orbita { animation-duration: calc(var(--t) * 3); } }
+
+/* Barra do topo da tab (opção B): informação numa caixa com divisórias, ações noutra; dicas ao passar o rato */
+.barra-seg { display: inline-flex; align-items: stretch; border-radius: 10px; background: var(--surface); border: 1px solid var(--stroke-strong); }
+.barra-seg > * + * { border-left: 1px solid var(--stroke); }
+.barra-info { margin-right: auto; }
+.chips .barra-info { margin-right: 0; }
+.chips .barra-acoes { margin-left: auto; }
+.bs-it { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; font-size: 14px; white-space: nowrap; cursor: help; border-radius: 0; }
+.bs-it:first-child { border-radius: 9px 0 0 9px; } .bs-it:last-child { border-radius: 0 9px 9px 0; }
+.bs-it:hover { background: var(--surface-mid); }
+.bs-it:focus-visible { outline: 3px solid var(--focus); outline-offset: -1px; }
+.bs-rot { color: var(--text-tertiary); }
+.bs-it b { color: var(--text-primary); font-weight: 600; }
+.barra-acoes .menu-exp > summary.btn { height: 32px; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 0 14px; font-size: 14px; }
+.barra-acoes .menu-exp:first-child > summary.btn { border-radius: 9px 0 0 9px; }
+.barra-acoes .menu-exp:last-child > summary.btn { border-radius: 0 9px 9px 0; }
+.barra-acoes .menu-exp > summary.btn:hover, .barra-acoes .menu-exp[open] > summary.btn { background: var(--surface-mid); box-shadow: none; }
+.barra-acoes .menu-exp > summary.btn:focus-visible { outline: 3px solid var(--focus); outline-offset: -1px; }

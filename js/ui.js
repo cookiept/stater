@@ -1,5 +1,5 @@
 // Pequenas peças de interface partilhadas.
-import { icon } from './icons.js?v=20261215-171904';
+import { icon } from './icons.js?v=20261215-172406';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -50,6 +50,7 @@ export function ligarTooltips() {
   document.addEventListener('mouseout', e => { if (e.target.closest('[data-tip]')) esconder(); });
   document.addEventListener('focusin', e => { const b = e.target.closest('[data-tip]'); if (b) mostrar(b); });
   document.addEventListener('focusout', esconder);
+  document.addEventListener('click', esconder);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') esconder(); });
   addEventListener('scroll', esconder, true);
 }
