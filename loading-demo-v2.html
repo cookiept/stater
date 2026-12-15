@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ecrã de carregamento: variantes</title>
+<style>
+:root { --bg:#f6f7f9; --card:#fff; --tx:#10152a; --tx2:#5b6170; --line:#e6e8ee; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--tx); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding:32px 16px; }
+h1 { font-size:24px; margin:0 0 6px; letter-spacing:-.02em; }
+p.sub { margin:0 0 24px; color:var(--tx2); }
+.grelha { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; max-width:1100px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; display:flex; flex-direction:column; gap:12px; }
+.palco { height:260px; border-radius:14px; background:radial-gradient(circle at 50% 45%, #fff 0, #f1f4f8 70%); display:grid; place-items:center; position:relative; overflow:hidden; }
+.palco .txt, .ecra .txt { font-size:13px; color:var(--tx2); letter-spacing:.02em; }
+.palco .txt { position:absolute; bottom:18px; left:0; right:0; text-align:center; }
+.card h2 { margin:0; font-size:17px; }
+.card p { margin:0; color:var(--tx2); font-size:14px; }
+button { align-self:flex-start; font:inherit; font-size:13px; border:1px solid var(--line); background:#fff; border-radius:10px; padding:6px 12px; cursor:pointer; }
+button:hover { background:#f6f7f9; }
+.lg { width:110px; height:110px; overflow:visible; }
+.pts { width:180px; height:180px; }
+
+/* 2: Líquido. As peças separam-se como gotas, dão a volta e voltam a fundir-se */
+.goo .tudo, .goo .p { transform-box: view-box; transform-origin: 14.54px 17.17px; }
+.goo .tudo { animation: g-roda 2.8s cubic-bezier(.7,0,.3,1) infinite; }
+.goo .p { animation: g-sai 2.8s cubic-bezier(.7,0,.3,1) infinite; animation-delay: calc(var(--i) * .06s); }
+.goo .gota { transform-box: view-box; transform-origin: 14.54px 17.17px; animation: g-gota 2.8s cubic-bezier(.7,0,.3,1) infinite; }
+@keyframes g-roda { 0%,12% { rotate:0deg; } 80%,100% { rotate:360deg; } }
+@keyframes g-sai { 0%,8% { translate:0 0; scale:1; } 40%,55% { translate:calc(var(--dx)*4.2px) calc(var(--dy)*4.2px); scale:.78; } 88%,100% { translate:0 0; scale:1; } }
+@keyframes g-gota { 0%,15% { scale:0; } 40%,55% { scale:1; } 80%,100% { scale:0; } }
+
+/* 3: Desenho. O contorno de cada peça desenha-se, enche-se de cor e apaga-se */
+.des .d { fill: var(--c); fill-opacity:0; stroke: var(--c); stroke-width:.35; stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:1; animation: d-traco 2.6s ease-in-out infinite, d-cor 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * .15s); }
+@keyframes d-traco { 0% { stroke-dashoffset:1; } 40%,78% { stroke-dashoffset:0; opacity:1; } 92%,100% { stroke-dashoffset:0; opacity:0; } }
+@keyframes d-cor { 0%,35% { fill-opacity:0; } 55%,78% { fill-opacity:1; } 100% { fill-opacity:0; } }
+
+.ecra { position:fixed; inset:0; background:rgba(255,255,255,.85); backdrop-filter: blur(6px); display:none; place-items:center; z-index:10; cursor:pointer; }
+.ecra.on { display:grid; }
+.ecra .caixa { display:flex; flex-direction:column; align-items:center; gap:18px; }
+</style>
+</head>
+<body>
+<h1>Ecrã de carregamento</h1>
+<p class="sub">3 novas variantes com o logo do grupo. "Ver em ecrã inteiro" mostra-o por cima da página (clica para fechar).</p>
+<div class="grelha">
+  <div class="card"><div class="palco"><canvas class="pts" data-pontos></canvas><span class="txt">A carregar…</span></div>
+    <h2>1 · Constelação</h2>
+    <p>O logo é feito de pontos (como no cabeçalho das marcas). Os pontos espalham-se num redemoinho e voltam a formar o logo.</p>
+    <button data-v="1">Ver em ecrã inteiro</button></div>
+  <div class="card"><div class="palco"><svg class="lg goo" viewBox="4.27 6.9 20.54 20.54" aria-hidden="true"><defs><filter id="goo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation=".9" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs><g filter="url(#goo)"><g class="tudo"><g class="p" style="--dx:-0.981;--dy:0.196;--i:0"><g transform="matrix(1 0 0 1 4.671501217252455 12.157238319516182)"><path fill="#b2bb1e" d="M1.366 0C0.492 1.478 0 3.189 0 5.023C0 7.911 1.229 10.512 3.21 12.318C6.311 10.731 8.387 7.843 8.387 6.009C8.387 4.175 4.958 1.642 1.38 0.014L1.366 0Z"/></g></g><g class="p" style="--dx:-0.300;--dy:-0.954;--i:1"><g transform="matrix(1 0 0 1 7.280438285174341 7.298285895486856)"><path fill="#f49a1e" d="M7.267 0C4.385 0 1.803 1.232 0 3.203C2.431 5.94 5.464 8.048 6.543 7.336C7.28 6.857 9.466 4.038 10.531 0.561C9.507 0.205 8.414 0.014 7.28 0.014L7.267 0Z"/></g></g><g class="p" style="--dx:0.483;--dy:0.876;--i:2"><g transform="matrix(1 0 0 1 11.105059485735865 18.76815254986286)"><path fill="#00b2dc" d="M2.459 2.997C1.762 3.832 0.546 5.625 0 7.665C1.079 8.062 2.24 8.281 3.442 8.281C8.346 8.281 12.416 4.695 13.181 0C8.51 0.151 4.193 0.903 2.459 2.984L2.459 2.997Z"/></g></g><g class="p" style="--dx:0.805;--dy:-0.593;--i:3"><g transform="matrix(1 0 0 1 15.330232005419703 8.62594385445118)"><path fill="#00853f" d="M4.175 0C1.129 3.654 -0.66 7.856 0.228 8.924C1.02 9.868 5.022 9.704 9.079 8.048C8.901 4.613 6.976 1.629 4.175 0Z"/></g></g><circle class="gota" cx="14.54" cy="17.17" r="1.3" fill="#00b2dc"/></g></g></svg><span class="txt">A carregar…</span></div>
+    <h2>2 · Líquido</h2>
+    <p>As peças soltam-se como gotas, esticam-se umas às outras, dão uma volta e voltam a fundir-se no logo.</p>
+    <button data-v="2">Ver em ecrã inteiro</button></div>
+  <div class="card"><div class="palco"><svg class="lg des" viewBox="4.27 6.9 20.54 20.54" aria-hidden="true"><g transform="matrix(1 0 0 1 4.671501217252455 12.157238319516182)"><path class="d" style="--i:0;--c:#b2bb1e" pathLength="1" d="M1.366 0C0.492 1.478 0 3.189 0 5.023C0 7.911 1.229 10.512 3.21 12.318C6.311 10.731 8.387 7.843 8.387 6.009C8.387 4.175 4.958 1.642 1.38 0.014L1.366 0Z"/></g><g transform="matrix(1 0 0 1 7.280438285174341 7.298285895486856)"><path class="d" style="--i:1;--c:#f49a1e" pathLength="1" d="M7.267 0C4.385 0 1.803 1.232 0 3.203C2.431 5.94 5.464 8.048 6.543 7.336C7.28 6.857 9.466 4.038 10.531 0.561C9.507 0.205 8.414 0.014 7.28 0.014L7.267 0Z"/></g><g transform="matrix(1 0 0 1 11.105059485735865 18.76815254986286)"><path class="d" style="--i:2;--c:#00b2dc" pathLength="1" d="M2.459 2.997C1.762 3.832 0.546 5.625 0 7.665C1.079 8.062 2.24 8.281 3.442 8.281C8.346 8.281 12.416 4.695 13.181 0C8.51 0.151 4.193 0.903 2.459 2.984L2.459 2.997Z"/></g><g transform="matrix(1 0 0 1 15.330232005419703 8.62594385445118)"><path class="d" style="--i:3;--c:#00853f" pathLength="1" d="M4.175 0C1.129 3.654 -0.66 7.856 0.228 8.924C1.02 9.868 5.022 9.704 9.079 8.048C8.901 4.613 6.976 1.629 4.175 0Z"/></g></svg><span class="txt">A carregar…</span></div>
+    <h2>3 · Desenho</h2>
+    <p>O contorno de cada peça desenha-se à mão, enche-se de cor e apaga-se, peça a peça. Mais calmo e elegante.</p>
+    <button data-v="3">Ver em ecrã inteiro</button></div>
+</div>
+<div class="ecra" id="ecra"><div class="caixa"><span id="slot"></span><span class="txt">A ler os ficheiros…</span></div></div>
+<script>
+const LOGO = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\" viewBox=\"4.27 6.9 20.54 20.54\"><path transform=\"matrix(1 0 0 1 4.671501217252455 12.157238319516182)\" fill=\"#b2bb1e\" d=\"M1.366 0C0.492 1.478 0 3.189 0 5.023C0 7.911 1.229 10.512 3.21 12.318C6.311 10.731 8.387 7.843 8.387 6.009C8.387 4.175 4.958 1.642 1.38 0.014L1.366 0Z\"/><path transform=\"matrix(1 0 0 1 7.280438285174341 7.298285895486856)\" fill=\"#f49a1e\" d=\"M7.267 0C4.385 0 1.803 1.232 0 3.203C2.431 5.94 5.464 8.048 6.543 7.336C7.28 6.857 9.466 4.038 10.531 0.561C9.507 0.205 8.414 0.014 7.28 0.014L7.267 0Z\"/><path transform=\"matrix(1 0 0 1 11.105059485735865 18.76815254986286)\" fill=\"#00b2dc\" d=\"M2.459 2.997C1.762 3.832 0.546 5.625 0 7.665C1.079 8.062 2.24 8.281 3.442 8.281C8.346 8.281 12.416 4.695 13.181 0C8.51 0.151 4.193 0.903 2.459 2.984L2.459 2.997Z\"/><path transform=\"matrix(1 0 0 1 15.330232005419703 8.62594385445118)\" fill=\"#00853f\" d=\"M4.175 0C1.129 3.654 -0.66 7.856 0.228 8.924C1.02 9.868 5.022 9.704 9.079 8.048C8.901 4.613 6.976 1.629 4.175 0Z\"/></svg>");
+// 1: pontos que formam o logo
+function constelacao(cv) {
+  const S = 180, dpr = devicePixelRatio || 1;
+  cv.width = S * dpr; cv.height = S * dpr; const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  const img = new Image();
+  img.onload = () => {
+    const o = document.createElement('canvas'); o.width = o.height = 120; const oc = o.getContext('2d');
+    oc.drawImage(img, 0, 0, 120, 120);
+    const px = oc.getImageData(0, 0, 120, 120).data, pts = [];
+    for (let y = 2; y < 120; y += 5) for (let x = 2; x < 120; x += 5) {
+      const k = (y * 120 + x) * 4; if (px[k + 3] < 160) continue;
+      const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 40;
+      pts.push({ x: x + 30, y: y + 30, c: `rgb(${px[k]},${px[k+1]},${px[k+2]})`, a, r, s: .6 + Math.random() * .8, d: Math.random() * .25 });
+    }
+    const T = 3200, ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+    const passo = agora => {
+      const t = (agora % T) / T;
+      c.clearRect(0, 0, S, S);
+      for (const p of pts) {
+        // 0-.2 formado, .2-.5 espalha em redemoinho, .5-.6 no ar, .6-.95 volta, .95-1 formado
+        let k = 0, tt = t - p.d * .3;
+        if (tt > .2 && tt < .5) k = ease((tt - .2) / .3); else if (tt >= .5 && tt < .6) k = 1; else if (tt >= .6 && tt < .95) k = 1 - ease((tt - .6) / .35);
+        const ang = p.a + k * 2.2, ox = 90 + Math.cos(ang) * p.r, oy = 90 + Math.sin(ang) * p.r;
+        const x = p.x + (ox - p.x) * k, y = p.y + (oy - p.y) * k;
+        c.globalAlpha = 1 - k * .45; c.fillStyle = p.c;
+        c.beginPath(); c.arc(x, y, (1.9 - k * .7) * p.s + .6, 0, 6.29); c.fill();
+      }
+      requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  };
+  img.src = LOGO;
+}
+document.querySelectorAll('[data-pontos]').forEach(constelacao);
+const ecra = document.getElementById('ecra'), slot = document.getElementById('slot');
+document.querySelectorAll('button[data-v]').forEach(b => b.onclick = () => {
+  const el = b.closest('.card').querySelector('.palco').firstElementChild;
+  if (el.tagName === 'CANVAS') { slot.innerHTML = '<canvas class="pts" style="width:240px;height:240px"></canvas>'; constelacao(slot.firstChild); }
+  else { slot.innerHTML = el.outerHTML.replace('id="goo"', 'id="goo2"').replace('url(#goo)', 'url(#goo2)'); slot.firstChild.style.width = slot.firstChild.style.height = '140px'; }
+  ecra.classList.add('on'); });
+ecra.onclick = () => { ecra.classList.remove('on'); slot.innerHTML = ''; };
+</script>
+</body>
+</html>

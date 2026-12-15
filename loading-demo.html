@@ -1,106 +1,102 @@
 <!doctype html>
-<html lang="pt">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ecrã de carregamento: variantes</title>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ecrã de carregamento: 5 animações</title>
 <style>
 :root { --bg:#f6f7f9; --card:#fff; --tx:#10152a; --tx2:#5b6170; --line:#e6e8ee; }
-* { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--tx); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding:32px 16px; }
-h1 { font-size:24px; margin:0 0 6px; letter-spacing:-.02em; }
-p.sub { margin:0 0 24px; color:var(--tx2); }
-.grelha { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; max-width:1100px; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; display:flex; flex-direction:column; gap:12px; }
-.palco { height:260px; border-radius:14px; background:radial-gradient(circle at 50% 45%, #fff 0, #f1f4f8 70%); display:grid; place-items:center; position:relative; overflow:hidden; }
-.palco .txt, .ecra .txt { font-size:13px; color:var(--tx2); letter-spacing:.02em; }
-.palco .txt { position:absolute; bottom:18px; left:0; right:0; text-align:center; }
-.card h2 { margin:0; font-size:17px; }
-.card p { margin:0; color:var(--tx2); font-size:14px; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--tx); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; padding:32px 16px; }
+h1 { font-size:24px; margin:0 0 6px; letter-spacing:-.02em; } p.sub { margin:0 0 24px; color:var(--tx2); }
+.grelha { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; max-width:1200px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; display:flex; flex-direction:column; gap:10px; }
+.palco { height:260px; border-radius:14px; background:radial-gradient(circle at 50% 45%,#fff 0,#f1f4f8 70%); display:grid; place-items:center; position:relative; overflow:hidden; }
+.txt { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-size:13px; color:var(--tx2); }
+.card h2 { margin:0; font-size:17px; } .card p { margin:0; color:var(--tx2); font-size:14px; }
 button { align-self:flex-start; font:inherit; font-size:13px; border:1px solid var(--line); background:#fff; border-radius:10px; padding:6px 12px; cursor:pointer; }
-button:hover { background:#f6f7f9; }
 .lg { width:110px; height:110px; overflow:visible; }
-.pts { width:180px; height:180px; }
+.ecra { position:fixed; inset:0; background:rgba(255,255,255,.8); backdrop-filter:blur(8px); display:none; place-items:center; z-index:10; cursor:pointer; }
+.ecra.on { display:grid; } .ecra .palco { background:none; width:420px; height:420px; } .ecra .lg { transform:scale(1.4); }
 
-/* 2: Líquido. As peças separam-se como gotas, dão a volta e voltam a fundir-se */
-.goo .tudo, .goo .p { transform-box: view-box; transform-origin: 14.54px 17.17px; }
-.goo .tudo { animation: g-roda 2.8s cubic-bezier(.7,0,.3,1) infinite; }
-.goo .p { animation: g-sai 2.8s cubic-bezier(.7,0,.3,1) infinite; animation-delay: calc(var(--i) * .06s); }
-.goo .gota { transform-box: view-box; transform-origin: 14.54px 17.17px; animation: g-gota 2.8s cubic-bezier(.7,0,.3,1) infinite; }
-@keyframes g-roda { 0%,12% { rotate:0deg; } 80%,100% { rotate:360deg; } }
-@keyframes g-sai { 0%,8% { translate:0 0; scale:1; } 40%,55% { translate:calc(var(--dx)*4.2px) calc(var(--dy)*4.2px); scale:.78; } 88%,100% { translate:0 0; scale:1; } }
-@keyframes g-gota { 0%,15% { scale:0; } 40%,55% { scale:1; } 80%,100% { scale:0; } }
+/* 1 Flor: as pétalas abrem do centro a rodar, com um pequeno ressalto, e voltam a fechar */
+.flor .tudo, .flor .p { transform-box:view-box; transform-origin:14.54px 17.17px; }
+.flor .tudo { animation:f-gira 3s linear infinite; }
+.flor .p { animation:f-abre 3s cubic-bezier(.3,1.4,.5,1) infinite; animation-delay:calc(var(--o) * .09s); }
+@keyframes f-gira { to { rotate:90deg; } }
+@keyframes f-abre { 0% { scale:0; rotate:-140deg; opacity:0; } 28% { scale:1; rotate:0deg; opacity:1; } 72% { scale:1; rotate:0deg; opacity:1; } 92%,100% { scale:0; rotate:140deg; opacity:0; } }
 
-/* 3: Desenho. O contorno de cada peça desenha-se, enche-se de cor e apaga-se */
-.des .d { fill: var(--c); fill-opacity:0; stroke: var(--c); stroke-width:.35; stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:1; animation: d-traco 2.6s ease-in-out infinite, d-cor 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * .15s); }
-@keyframes d-traco { 0% { stroke-dashoffset:1; } 40%,78% { stroke-dashoffset:0; opacity:1; } 92%,100% { stroke-dashoffset:0; opacity:0; } }
-@keyframes d-cor { 0%,35% { fill-opacity:0; } 55%,78% { fill-opacity:1; } 100% { fill-opacity:0; } }
+/* 2 Origami: cada peça vira em 3D, como uma carta, uma a seguir à outra */
+.ori { position:relative; perspective:320px; }
+.ori svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; animation:o-vira 2.6s cubic-bezier(.65,0,.35,1) infinite; animation-delay:calc(var(--o) * .16s); }
+@keyframes o-vira { 0%,15% { transform:rotateY(0) rotateX(0); filter:brightness(1); } 40% { transform:rotateY(90deg) rotateX(20deg); filter:brightness(.7); } 65%,100% { transform:rotateY(360deg) rotateX(0); filter:brightness(1); } }
 
-.ecra { position:fixed; inset:0; background:rgba(255,255,255,.85); backdrop-filter: blur(6px); display:none; place-items:center; z-index:10; cursor:pointer; }
-.ecra.on { display:grid; }
-.ecra .caixa { display:flex; flex-direction:column; align-items:center; gap:18px; }
-</style>
-</head>
-<body>
+/* 4 Tinta: cada peça enche-se de cor como um copo, com uma onda, e depois esvazia */
+.tinta .nivel { transform-box:view-box; animation:t-enche 3.2s cubic-bezier(.45,0,.3,1) infinite; animation-delay:calc(var(--o) * .25s); }
+.tinta .onda { animation:t-onda 1s linear infinite; }
+@keyframes t-enche { 0%,5% { transform:translateY(var(--y0)); } 45%,75% { transform:translateY(var(--y1)); } 95%,100% { transform:translateY(var(--y0)); } }
+@keyframes t-onda { from { transform:translateX(0); } to { transform:translateX(6px); } }
+
+/* 5 Ondas: o logo bate como um coração e cada batida solta uma onda na cor de uma peça */
+.ondas .bate, .ondas .r { transform-box:view-box; transform-origin:14.54px 17.17px; }
+.ondas .bate { animation:w-bate 1.6s ease-in-out infinite; }
+.ondas .r { opacity:0; animation:w-onda 3.2s cubic-bezier(.2,.6,.3,1) infinite; animation-delay:calc(var(--o) * .8s); }
+@keyframes w-bate { 0%,100% { scale:1; } 12% { scale:1.09; } 24% { scale:.98; } 34% { scale:1.05; } 50% { scale:1; } }
+@keyframes w-onda { 0% { scale:.95; opacity:.9; stroke-width:.9; } 60% { scale:2.1; opacity:0; stroke-width:.2; } 100% { scale:2.1; opacity:0; } }
+
+/* 3 Órbita: anel que se ilumina quando as peças voltam */
+.orb .anel { stroke:#14789c; opacity:0; transform-box:view-box; transform-origin:14.54px 17.17px; }
+@media (prefers-reduced-motion: reduce) { .lg * { animation-duration:6s !important; } }
+</style></head><body>
 <h1>Ecrã de carregamento</h1>
-<p class="sub">3 novas variantes com o logo do grupo. "Ver em ecrã inteiro" mostra-o por cima da página (clica para fechar).</p>
+<p class="sub">5 animações novas com o logo do grupo. "Ver em ecrã inteiro" mostra-a por cima da página (clica para fechar).</p>
 <div class="grelha">
-  <div class="card"><div class="palco"><canvas class="pts" data-pontos></canvas><span class="txt">A carregar…</span></div>
-    <h2>1 · Constelação</h2>
-    <p>O logo é feito de pontos (como no cabeçalho das marcas). Os pontos espalham-se num redemoinho e voltam a formar o logo.</p>
-    <button data-v="1">Ver em ecrã inteiro</button></div>
-  <div class="card"><div class="palco"><svg class="lg goo" viewBox="4.27 6.9 20.54 20.54" aria-hidden="true"><defs><filter id="goo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation=".9" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs><g filter="url(#goo)"><g class="tudo"><g class="p" style="--dx:-0.981;--dy:0.196;--i:0"><g transform="matrix(1 0 0 1 4.671501217252455 12.157238319516182)"><path fill="#b2bb1e" d="M1.366 0C0.492 1.478 0 3.189 0 5.023C0 7.911 1.229 10.512 3.21 12.318C6.311 10.731 8.387 7.843 8.387 6.009C8.387 4.175 4.958 1.642 1.38 0.014L1.366 0Z"/></g></g><g class="p" style="--dx:-0.300;--dy:-0.954;--i:1"><g transform="matrix(1 0 0 1 7.280438285174341 7.298285895486856)"><path fill="#f49a1e" d="M7.267 0C4.385 0 1.803 1.232 0 3.203C2.431 5.94 5.464 8.048 6.543 7.336C7.28 6.857 9.466 4.038 10.531 0.561C9.507 0.205 8.414 0.014 7.28 0.014L7.267 0Z"/></g></g><g class="p" style="--dx:0.483;--dy:0.876;--i:2"><g transform="matrix(1 0 0 1 11.105059485735865 18.76815254986286)"><path fill="#00b2dc" d="M2.459 2.997C1.762 3.832 0.546 5.625 0 7.665C1.079 8.062 2.24 8.281 3.442 8.281C8.346 8.281 12.416 4.695 13.181 0C8.51 0.151 4.193 0.903 2.459 2.984L2.459 2.997Z"/></g></g><g class="p" style="--dx:0.805;--dy:-0.593;--i:3"><g transform="matrix(1 0 0 1 15.330232005419703 8.62594385445118)"><path fill="#00853f" d="M4.175 0C1.129 3.654 -0.66 7.856 0.228 8.924C1.02 9.868 5.022 9.704 9.079 8.048C8.901 4.613 6.976 1.629 4.175 0Z"/></g></g><circle class="gota" cx="14.54" cy="17.17" r="1.3" fill="#00b2dc"/></g></g></svg><span class="txt">A carregar…</span></div>
-    <h2>2 · Líquido</h2>
-    <p>As peças soltam-se como gotas, esticam-se umas às outras, dão uma volta e voltam a fundir-se no logo.</p>
-    <button data-v="2">Ver em ecrã inteiro</button></div>
-  <div class="card"><div class="palco"><svg class="lg des" viewBox="4.27 6.9 20.54 20.54" aria-hidden="true"><g transform="matrix(1 0 0 1 4.671501217252455 12.157238319516182)"><path class="d" style="--i:0;--c:#b2bb1e" pathLength="1" d="M1.366 0C0.492 1.478 0 3.189 0 5.023C0 7.911 1.229 10.512 3.21 12.318C6.311 10.731 8.387 7.843 8.387 6.009C8.387 4.175 4.958 1.642 1.38 0.014L1.366 0Z"/></g><g transform="matrix(1 0 0 1 7.280438285174341 7.298285895486856)"><path class="d" style="--i:1;--c:#f49a1e" pathLength="1" d="M7.267 0C4.385 0 1.803 1.232 0 3.203C2.431 5.94 5.464 8.048 6.543 7.336C7.28 6.857 9.466 4.038 10.531 0.561C9.507 0.205 8.414 0.014 7.28 0.014L7.267 0Z"/></g><g transform="matrix(1 0 0 1 11.105059485735865 18.76815254986286)"><path class="d" style="--i:2;--c:#00b2dc" pathLength="1" d="M2.459 2.997C1.762 3.832 0.546 5.625 0 7.665C1.079 8.062 2.24 8.281 3.442 8.281C8.346 8.281 12.416 4.695 13.181 0C8.51 0.151 4.193 0.903 2.459 2.984L2.459 2.997Z"/></g><g transform="matrix(1 0 0 1 15.330232005419703 8.62594385445118)"><path class="d" style="--i:3;--c:#00853f" pathLength="1" d="M4.175 0C1.129 3.654 -0.66 7.856 0.228 8.924C1.02 9.868 5.022 9.704 9.079 8.048C8.901 4.613 6.976 1.629 4.175 0Z"/></g></svg><span class="txt">A carregar…</span></div>
-    <h2>3 · Desenho</h2>
-    <p>O contorno de cada peça desenha-se à mão, enche-se de cor e apaga-se, peça a peça. Mais calmo e elegante.</p>
-    <button data-v="3">Ver em ecrã inteiro</button></div>
+  <div class="card"><div class="palco"><svg class="lg flor" viewBox="4.27 6.9 20.54 20.54"><g class="tudo"><g class="p" style="--o:3"><g transform="matrix(1 0 0 1 4.671501217252455 12.157238319516182)"><path fill="#b2bb1e" d="M1.366 0C0.492 1.478 0 3.189 0 5.023C0 7.911 1.229 10.512 3.21 12.318C6.311 10.731 8.387 7.843 8.387 6.009C8.387 4.175 4.958 1.642 1.38 0.014L1.366 0Z" /></g></g><g class="p" style="--o:0"><g transform="matrix(1 0 0 1 7.280438285174341 7.298285895486856)"><path fill="#f49a1e" d="M7.267 0C4.385 0 1.803 1.232 0 3.203C2.431 5.94 5.464 8.048 6.543 7.336C7.28 6.857 9.466 4.038 10.531 0.561C9.507 0.205 8.414 0.014 7.28 0.014L7.267 0Z" /></g></g><g class="p" style="--o:2"><g transform="matrix(1 0 0 1 11.105059485735865 18.76815254986286)"><path fill="#00b2dc" d="M2.459 2.997C1.762 3.832 0.546 5.625 0 7.665C1.079 8.062 2.24 8.281 3.442 8.281C8.346 8.281 12.416 4.695 13.181 0C8.51 0.151 4.193 0.903 2.459 2.984L2.459 2.997Z" /></g></g><g class="p" style="--o:1"><g transform="matrix(1 0 0 1 15.330232005419703 8.62594385445118)"><path fill="#00853f" d="M4.175 0C1.129 3.654 -0.66 7.856 0.228 8.924C1.02 9.868 5.022 9.704 9.079 8.048C8.901 4.613 6.976 1.629 4.175 0Z" /></g></g></g></svg><span class="txt">A carregar…</span></div>
+    <h2>1 · Flor</h2><p>As 4 pétalas abrem a partir do centro a rodar, com um pequeno ressalto, e voltam a fechar. Suave e muito "marca".</p><button data-v>Ver em ecrã inteiro</button></div>
+  <div class="card"><div class="palco"><div class="lg ori"><svg viewBox="4.27 6.9 20.54 20.54" style="--o:3;transform-origin:22.5% 55.5%"><g transform="matrix(1 0 0 1 4.671501217252455 12.157238319516182)"><path fill="#b2bb1e" d="M1.366 0C0.492 1.478 0 3.189 0 5.023C0 7.911 1.229 10.512 3.21 12.318C6.311 10.731 8.387 7.843 8.387 6.009C8.387 4.175 4.958 1.642 1.38 0.014L1.366 0Z" /></g></svg><svg viewBox="4.27 6.9 20.54 20.54" style="--o:0;transform-origin:40.6% 20.0%"><g transform="matrix(1 0 0 1 7.280438285174341 7.298285895486856)"><path fill="#f49a1e" d="M7.267 0C4.385 0 1.803 1.232 0 3.203C2.431 5.94 5.464 8.048 6.543 7.336C7.28 6.857 9.466 4.038 10.531 0.561C9.507 0.205 8.414 0.014 7.28 0.014L7.267 0Z" /></g></svg><svg viewBox="4.27 6.9 20.54 20.54" style="--o:2;transform-origin:65.4% 77.9%"><g transform="matrix(1 0 0 1 11.105059485735865 18.76815254986286)"><path fill="#00b2dc" d="M2.459 2.997C1.762 3.832 0.546 5.625 0 7.665C1.079 8.062 2.24 8.281 3.442 8.281C8.346 8.281 12.416 4.695 13.181 0C8.51 0.151 4.193 0.903 2.459 2.984L2.459 2.997Z" /></g></svg><svg viewBox="4.27 6.9 20.54 20.54" style="--o:1;transform-origin:75.6% 31.2%"><g transform="matrix(1 0 0 1 15.330232005419703 8.62594385445118)"><path fill="#00853f" d="M4.175 0C1.129 3.654 -0.66 7.856 0.228 8.924C1.02 9.868 5.022 9.704 9.079 8.048C8.901 4.613 6.976 1.629 4.175 0Z" /></g></svg></div><span class="txt">A carregar…</span></div>
+    <h2>2 · Origami</h2><p>Cada peça vira em 3D como uma carta, uma a seguir à outra, no sentido dos ponteiros do relógio.</p><button data-v>Ver em ecrã inteiro</button></div>
+  <div class="card"><div class="palco"><svg class="lg orb" viewBox="4.27 6.9 20.54 20.54" style="overflow:visible"><circle class="anel" cx="14.54" cy="17.17" r="10" fill="none" stroke-width=".4"/><g class="p" data-k="0"><g transform="matrix(1 0 0 1 4.671501217252455 12.157238319516182)"><path fill="#b2bb1e" d="M1.366 0C0.492 1.478 0 3.189 0 5.023C0 7.911 1.229 10.512 3.21 12.318C6.311 10.731 8.387 7.843 8.387 6.009C8.387 4.175 4.958 1.642 1.38 0.014L1.366 0Z" /></g></g><g class="p" data-k="1"><g transform="matrix(1 0 0 1 7.280438285174341 7.298285895486856)"><path fill="#f49a1e" d="M7.267 0C4.385 0 1.803 1.232 0 3.203C2.431 5.94 5.464 8.048 6.543 7.336C7.28 6.857 9.466 4.038 10.531 0.561C9.507 0.205 8.414 0.014 7.28 0.014L7.267 0Z" /></g></g><g class="p" data-k="2"><g transform="matrix(1 0 0 1 11.105059485735865 18.76815254986286)"><path fill="#00b2dc" d="M2.459 2.997C1.762 3.832 0.546 5.625 0 7.665C1.079 8.062 2.24 8.281 3.442 8.281C8.346 8.281 12.416 4.695 13.181 0C8.51 0.151 4.193 0.903 2.459 2.984L2.459 2.997Z" /></g></g><g class="p" data-k="3"><g transform="matrix(1 0 0 1 15.330232005419703 8.62594385445118)"><path fill="#00853f" d="M4.175 0C1.129 3.654 -0.66 7.856 0.228 8.924C1.02 9.868 5.022 9.704 9.079 8.048C8.901 4.613 6.976 1.629 4.175 0Z" /></g></g></svg><span class="txt">A carregar…</span></div>
+    <h2>3 · Órbita</h2><p>As peças saem em órbita à volta do centro, com profundidade (mais perto, maiores), e encaixam de volta com um estalo e um anel de luz.</p><button data-v>Ver em ecrã inteiro</button></div>
+  <div class="card"><div class="palco"><svg class="lg tinta" viewBox="4.27 6.9 20.54 20.54"><defs><clipPath id="cl0"><path transform="matrix(1 0 0 1 4.671501217252455 12.157238319516182)" d="M1.366 0C0.492 1.478 0 3.189 0 5.023C0 7.911 1.229 10.512 3.21 12.318C6.311 10.731 8.387 7.843 8.387 6.009C8.387 4.175 4.958 1.642 1.38 0.014L1.366 0Z"/></clipPath><clipPath id="cl1"><path transform="matrix(1 0 0 1 7.280438285174341 7.298285895486856)" d="M7.267 0C4.385 0 1.803 1.232 0 3.203C2.431 5.94 5.464 8.048 6.543 7.336C7.28 6.857 9.466 4.038 10.531 0.561C9.507 0.205 8.414 0.014 7.28 0.014L7.267 0Z"/></clipPath><clipPath id="cl2"><path transform="matrix(1 0 0 1 11.105059485735865 18.76815254986286)" d="M2.459 2.997C1.762 3.832 0.546 5.625 0 7.665C1.079 8.062 2.24 8.281 3.442 8.281C8.346 8.281 12.416 4.695 13.181 0C8.51 0.151 4.193 0.903 2.459 2.984L2.459 2.997Z"/></clipPath><clipPath id="cl3"><path transform="matrix(1 0 0 1 15.330232005419703 8.62594385445118)" d="M4.175 0C1.129 3.654 -0.66 7.856 0.228 8.924C1.02 9.868 5.022 9.704 9.079 8.048C8.901 4.613 6.976 1.629 4.175 0Z"/></clipPath></defs><g clip-path="url(#cl0)"><g transform="matrix(1 0 0 1 4.671501217252455 12.157238319516182)"><path d="M1.366 0C0.492 1.478 0 3.189 0 5.023C0 7.911 1.229 10.512 3.21 12.318C6.311 10.731 8.387 7.843 8.387 6.009C8.387 4.175 4.958 1.642 1.38 0.014L1.366 0Z" fill="#b2bb1e" opacity=".16"/></g><g class="nivel" style="--o:3;--y0:25.200000000000003px;--y1:11.0px"><path class="onda" fill="#b2bb1e" d="M-20 0 q1.5 -.9 3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 V20 H-20Z"/></g></g><g clip-path="url(#cl1)"><g transform="matrix(1 0 0 1 7.280438285174341 7.298285895486856)"><path d="M7.267 0C4.385 0 1.803 1.232 0 3.203C2.431 5.94 5.464 8.048 6.543 7.336C7.28 6.857 9.466 4.038 10.531 0.561C9.507 0.205 8.414 0.014 7.28 0.014L7.267 0Z" fill="#f49a1e" opacity=".16"/></g><g class="nivel" style="--o:0;--y0:16.1px;--y1:6.1px"><path class="onda" fill="#f49a1e" d="M-20 0 q1.5 -.9 3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 V20 H-20Z"/></g></g><g clip-path="url(#cl2)"><g transform="matrix(1 0 0 1 11.105059485735865 18.76815254986286)"><path d="M2.459 2.997C1.762 3.832 0.546 5.625 0 7.665C1.079 8.062 2.24 8.281 3.442 8.281C8.346 8.281 12.416 4.695 13.181 0C8.51 0.151 4.193 0.903 2.459 2.984L2.459 2.997Z" fill="#00b2dc" opacity=".16"/></g><g class="nivel" style="--o:2;--y0:27.700000000000003px;--y1:17.6px"><path class="onda" fill="#00b2dc" d="M-20 0 q1.5 -.9 3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 V20 H-20Z"/></g></g><g clip-path="url(#cl3)"><g transform="matrix(1 0 0 1 15.330232005419703 8.62594385445118)"><path d="M4.175 0C1.129 3.654 -0.66 7.856 0.228 8.924C1.02 9.868 5.022 9.704 9.079 8.048C8.901 4.613 6.976 1.629 4.175 0Z" fill="#00853f" opacity=".16"/></g><g class="nivel" style="--o:1;--y0:19.0px;--y1:7.3999999999999995px"><path class="onda" fill="#00853f" d="M-20 0 q1.5 -.9 3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 t3 0 V20 H-20Z"/></g></g></svg><span class="txt">A carregar…</span></div>
+    <h2>4 · Tinta</h2><p>Cada peça enche-se de cor como um copo, com uma onda a mexer, e depois esvazia. Lê-se mesmo como "a carregar".</p><button data-v>Ver em ecrã inteiro</button></div>
+  <div class="card"><div class="palco"><svg class="lg ondas" viewBox="4.27 6.9 20.54 20.54" style="overflow:visible"><circle class="r" style="--o:0" cx="14.54" cy="17.17" r="9.6" fill="none" stroke="#f49a1e" stroke-width=".5"/><circle class="r" style="--o:1" cx="14.54" cy="17.17" r="9.6" fill="none" stroke="#00853f" stroke-width=".5"/><circle class="r" style="--o:2" cx="14.54" cy="17.17" r="9.6" fill="none" stroke="#00b2dc" stroke-width=".5"/><circle class="r" style="--o:3" cx="14.54" cy="17.17" r="9.6" fill="none" stroke="#b2bb1e" stroke-width=".5"/><g class="bate"><g transform="matrix(1 0 0 1 4.671501217252455 12.157238319516182)"><path fill="#b2bb1e" d="M1.366 0C0.492 1.478 0 3.189 0 5.023C0 7.911 1.229 10.512 3.21 12.318C6.311 10.731 8.387 7.843 8.387 6.009C8.387 4.175 4.958 1.642 1.38 0.014L1.366 0Z" /></g><g transform="matrix(1 0 0 1 7.280438285174341 7.298285895486856)"><path fill="#f49a1e" d="M7.267 0C4.385 0 1.803 1.232 0 3.203C2.431 5.94 5.464 8.048 6.543 7.336C7.28 6.857 9.466 4.038 10.531 0.561C9.507 0.205 8.414 0.014 7.28 0.014L7.267 0Z" /></g><g transform="matrix(1 0 0 1 11.105059485735865 18.76815254986286)"><path fill="#00b2dc" d="M2.459 2.997C1.762 3.832 0.546 5.625 0 7.665C1.079 8.062 2.24 8.281 3.442 8.281C8.346 8.281 12.416 4.695 13.181 0C8.51 0.151 4.193 0.903 2.459 2.984L2.459 2.997Z" /></g><g transform="matrix(1 0 0 1 15.330232005419703 8.62594385445118)"><path fill="#00853f" d="M4.175 0C1.129 3.654 -0.66 7.856 0.228 8.924C1.02 9.868 5.022 9.704 9.079 8.048C8.901 4.613 6.976 1.629 4.175 0Z" /></g></g></svg><span class="txt">A carregar…</span></div>
+    <h2>5 · Batimento</h2><p>O logo bate como um coração e cada batida solta uma onda na cor de uma das peças. "Dar voz aos dados".</p><button data-v>Ver em ecrã inteiro</button></div>
 </div>
-<div class="ecra" id="ecra"><div class="caixa"><span id="slot"></span><span class="txt">A ler os ficheiros…</span></div></div>
+<div class="ecra" id="ecra"><div class="palco" id="slot"></div></div>
 <script>
-const LOGO = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\" viewBox=\"4.27 6.9 20.54 20.54\"><path transform=\"matrix(1 0 0 1 4.671501217252455 12.157238319516182)\" fill=\"#b2bb1e\" d=\"M1.366 0C0.492 1.478 0 3.189 0 5.023C0 7.911 1.229 10.512 3.21 12.318C6.311 10.731 8.387 7.843 8.387 6.009C8.387 4.175 4.958 1.642 1.38 0.014L1.366 0Z\"/><path transform=\"matrix(1 0 0 1 7.280438285174341 7.298285895486856)\" fill=\"#f49a1e\" d=\"M7.267 0C4.385 0 1.803 1.232 0 3.203C2.431 5.94 5.464 8.048 6.543 7.336C7.28 6.857 9.466 4.038 10.531 0.561C9.507 0.205 8.414 0.014 7.28 0.014L7.267 0Z\"/><path transform=\"matrix(1 0 0 1 11.105059485735865 18.76815254986286)\" fill=\"#00b2dc\" d=\"M2.459 2.997C1.762 3.832 0.546 5.625 0 7.665C1.079 8.062 2.24 8.281 3.442 8.281C8.346 8.281 12.416 4.695 13.181 0C8.51 0.151 4.193 0.903 2.459 2.984L2.459 2.997Z\"/><path transform=\"matrix(1 0 0 1 15.330232005419703 8.62594385445118)\" fill=\"#00853f\" d=\"M4.175 0C1.129 3.654 -0.66 7.856 0.228 8.924C1.02 9.868 5.022 9.704 9.079 8.048C8.901 4.613 6.976 1.629 4.175 0Z\"/></svg>");
-// 1: pontos que formam o logo
-function constelacao(cv) {
-  const S = 180, dpr = devicePixelRatio || 1;
-  cv.width = S * dpr; cv.height = S * dpr; const c = cv.getContext('2d'); c.scale(dpr, dpr);
-  const img = new Image();
-  img.onload = () => {
-    const o = document.createElement('canvas'); o.width = o.height = 120; const oc = o.getContext('2d');
-    oc.drawImage(img, 0, 0, 120, 120);
-    const px = oc.getImageData(0, 0, 120, 120).data, pts = [];
-    for (let y = 2; y < 120; y += 5) for (let x = 2; x < 120; x += 5) {
-      const k = (y * 120 + x) * 4; if (px[k + 3] < 160) continue;
-      const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 40;
-      pts.push({ x: x + 30, y: y + 30, c: `rgb(${px[k]},${px[k+1]},${px[k+2]})`, a, r, s: .6 + Math.random() * .8, d: Math.random() * .25 });
-    }
-    const T = 3200, ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
-    const passo = agora => {
-      const t = (agora % T) / T;
-      c.clearRect(0, 0, S, S);
-      for (const p of pts) {
-        // 0-.2 formado, .2-.5 espalha em redemoinho, .5-.6 no ar, .6-.95 volta, .95-1 formado
-        let k = 0, tt = t - p.d * .3;
-        if (tt > .2 && tt < .5) k = ease((tt - .2) / .3); else if (tt >= .5 && tt < .6) k = 1; else if (tt >= .6 && tt < .95) k = 1 - ease((tt - .6) / .35);
-        const ang = p.a + k * 2.2, ox = 90 + Math.cos(ang) * p.r, oy = 90 + Math.sin(ang) * p.r;
-        const x = p.x + (ox - p.x) * k, y = p.y + (oy - p.y) * k;
-        c.globalAlpha = 1 - k * .45; c.fillStyle = p.c;
-        c.beginPath(); c.arc(x, y, (1.9 - k * .7) * p.s + .6, 0, 6.29); c.fill();
-      }
-      requestAnimationFrame(passo);
-    };
+// 3 Órbita: as peças andam numa elipse inclinada (efeito 3D) e voltam ao sítio com ressalto
+const CX = 14.54, CY = 17.17, CENT = [[8.9, 18.3], [12.6, 11], [17.7, 22.9], [19.8, 13.3]];
+function orbita(svg) {
+  const ps = [...svg.querySelectorAll('.p')], anel = svg.querySelector('.anel'), T = 3200;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const back = t => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  const passo = agora => {
+    if (!svg.isConnected) return;
+    const t = (agora % T) / T;
+    ps.forEach((p, i) => {
+      const k = +p.dataset.k, [px, py] = CENT[k];
+      const a0 = Math.atan2(py - CY, px - CX), giro = Math.PI * 2 * 1.25;
+      let m = 0, ang = a0;
+      if (t > .1 && t < .3) m = ease((t - .1) / .2);
+      else if (t >= .3 && t < .7) m = 1;
+      else if (t >= .7 && t < .9) m = 1 - back((t - .7) / .2);
+      if (t > .1 && t < .9) ang = a0 + giro * ease((t - .1) / .8);
+      const rx = 8.5, ry = 3.2, z = Math.sin(ang);
+      const ox = CX + Math.cos(ang) * rx, oy = CY + Math.sin(ang) * ry - 1;
+      const dx = (ox - px) * m, dy = (oy - py) * m, s = 1 - m * (0.45 - 0.25 * z);
+      p.setAttribute('transform', `translate(${dx} ${dy}) translate(${px} ${py}) scale(${s}) translate(${-px} ${-py})`);
+      p.style.opacity = 1 - m * (0.25 - 0.25 * z);
+    });
+    // anel de luz quando encaixam
+    const ta = (t - .86) / .14;
+    if (ta > 0 && ta < 1) { anel.style.opacity = (1 - ta) * .8; anel.setAttribute('r', 9 + ta * 6); } else anel.style.opacity = 0;
     requestAnimationFrame(passo);
   };
-  img.src = LOGO;
+  requestAnimationFrame(passo);
 }
-document.querySelectorAll('[data-pontos]').forEach(constelacao);
+document.querySelectorAll('.orb').forEach(orbita);
 const ecra = document.getElementById('ecra'), slot = document.getElementById('slot');
 document.querySelectorAll('button[data-v]').forEach(b => b.onclick = () => {
-  const el = b.closest('.card').querySelector('.palco').firstElementChild;
-  if (el.tagName === 'CANVAS') { slot.innerHTML = '<canvas class="pts" style="width:240px;height:240px"></canvas>'; constelacao(slot.firstChild); }
-  else { slot.innerHTML = el.outerHTML.replace('id="goo"', 'id="goo2"').replace('url(#goo)', 'url(#goo2)'); slot.firstChild.style.width = slot.firstChild.style.height = '140px'; }
+  const el = b.closest('.card').querySelector('.palco > .lg');
+  slot.innerHTML = el.outerHTML.replace(/id="cl(\d)"/g, 'id="clx$1"').replace(/url\(#cl(\d)\)/g, 'url(#clx$1)');
+  if (slot.querySelector('.orb')) orbita(slot.querySelector('.orb'));
   ecra.classList.add('on'); });
 ecra.onclick = () => { ecra.classList.remove('on'); slot.innerHTML = ''; };
-</script>
-</body>
-</html>
+</script></body></html>
