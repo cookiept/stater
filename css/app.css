@@ -924,9 +924,9 @@ body.a-arrastar, body.a-arrastar * { cursor: grabbing !important; user-select: n
 
 /* Cabeçalho da marca: só o logo, grande, com brilho e pontos a sair dele */
 .brand-head.pontos { min-height: 132px; padding: 0 36px; display: flex; align-items: center; gap: 18px; }
-.brand-head.pontos .bh-logo { width: 56px; height: 56px; flex: none; }
+.brand-head.pontos .bh-logo { width: 72px; height: 72px; flex: none; }
 .brand-head.pontos h1 { position: relative; }
-@media (max-width: 700px) { .brand-head.pontos { min-height: 104px; padding: 0 22px; gap: 14px; } .brand-head.pontos .bh-logo { width: 42px; height: 42px; } }
+@media (max-width: 700px) { .brand-head.pontos { min-height: 104px; padding: 0 22px; gap: 14px; } .brand-head.pontos .bh-logo { width: 52px; height: 52px; } }
 
 /* Modo neve */
 canvas.neve { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }
