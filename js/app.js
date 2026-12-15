@@ -1,23 +1,24 @@
 // Stater: rotas, desenho da página e ações (upload, apagar, exportar).
 // O resto está em módulos: store (browser), analises (tipos de análise), layout (menu e topo),
 // painel (tab de marca), overview (Grupo Brisa) e views/ (uma vista por tipo de análise).
-import { GROUP, brandById, applyTheme } from './brands.js?v=20261215-170346';
-import { logo } from './logos.js?v=20261215-170346';
-import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261215-170346';
-import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261215-170346';
-import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261215-170346';
-import { limparGraficos } from './charts.js?v=20261215-170346';
-import { exemplos } from './exemplo.js?v=20261215-170346';
-import { store, meta, abertas, guardarAbertas, pref, aplicarAparencia } from './store.js?v=20261215-170346';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-170346';
-import { sidebar, topbar } from './layout.js?v=20261215-170346';
-import { desenharPontos } from './pontos.js?v=20261215-170346';
-import { ligarNeve } from './neve.js?v=20261215-170346';
-import { abrirDefinicoes } from './definicoes.js?v=20261215-170346';
-import { painel } from './painel.js?v=20261215-170346';
-import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261215-170346';
-import { ligarEscolhas } from './escolha.js?v=20261215-170346';
-import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261215-170346';
+import { GROUP, brandById, applyTheme } from './brands.js?v=20261215-170452';
+import { logo } from './logos.js?v=20261215-170452';
+import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261215-170452';
+import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261215-170452';
+import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261215-170452';
+import { limparGraficos } from './charts.js?v=20261215-170452';
+import { exemplos } from './exemplo.js?v=20261215-170452';
+import { store, meta, abertas, guardarAbertas, pref, aplicarAparencia } from './store.js?v=20261215-170452';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-170452';
+import { sidebar, topbar } from './layout.js?v=20261215-170452';
+import { desenharPontos } from './pontos.js?v=20261215-170452';
+import { ligarNeve } from './neve.js?v=20261215-170452';
+import { mostrarCarregamento, esconderCarregamento } from './carregamento.js?v=20261215-170452';
+import { abrirDefinicoes } from './definicoes.js?v=20261215-170452';
+import { painel } from './painel.js?v=20261215-170452';
+import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261215-170452';
+import { ligarEscolhas } from './escolha.js?v=20261215-170452';
+import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261215-170452';
 
 // ---------- Estado ----------
 // Último ficheiro recusado (aviso no painel); limpa ao mudar de página
@@ -35,7 +36,7 @@ const rota = () => {
 async function exportar(oque, id) {
   const r = rota();
   try {
-    toast('A preparar o PowerPoint…');
+    await mostrarCarregamento('A preparar o PowerPoint…');
     if (!r.brand) {
       await exportarOverview(GROUP, dadosOverview());
     } else {
@@ -45,8 +46,10 @@ async function exportar(oque, id) {
       if (oque === 'grafico') await exportarGrafico(r.brand, r.tab, e, id, sub);
       else await exportarTab(r.brand, r.tab, e, sub);
     }
+    await esconderCarregamento();
     toast('PowerPoint descarregado com sucesso.', 'ok');
   } catch (err) {
+    await esconderCarregamento();
     toast(err.message || 'Não consegui exportar.');
   }
 }
@@ -108,6 +111,7 @@ async function carregar(files) {
   if (!A.view.multi) files = files.slice(0, 1);
   erro = null;
   let ok = 0, aMais = 0;
+  await mostrarCarregamento(files.length > 1 ? `A ler ${files.length} ficheiros…` : 'A ler o ficheiro…');
   for (const file of files) {
     let rows = null;
     try {
@@ -125,6 +129,7 @@ async function carregar(files) {
       if (e.name === 'QuotaExceededError') erro = { msg: 'A memória do browser para o Stater está cheia. Apaga dados de outras tabs e tenta de novo.' };
     }
   }
+  await esconderCarregamento();
   if (ok) toast(ok === 1 ? `${files.length === 1 ? files[0].name : '1 ficheiro'} carregado com sucesso.` : `${ok} ficheiros carregados com sucesso.`, 'ok');
   if (aMais) toast(`Submeteu ${aMais} ${aMais === 1 ? 'ficheiro' : 'ficheiros'} a mais. Esta tab só leva ${r.tab.excels} Excels${ok ? `; ${ok === 1 ? 'entrou 1' : `entraram ${ok}`}` : ''}.`, 'erro');
   render();

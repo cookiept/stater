@@ -1057,3 +1057,18 @@ dialog.dlg-def:not([open]) { display: none; }
 .sb-def { border: 0; background: none; font: inherit; color: inherit; width: 100%; text-align: left; cursor: pointer; }
 @media (max-width: 640px) { dialog.dlg-def { flex-direction: column; height: calc(100% - 32px); } .def-nav { width: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--stroke); padding: 10px; } .def-nav-tit { display: none; } .def-nav-it.perigo { margin-top: 0; } }
 dialog.dlg-def::backdrop { background: rgba(20, 29, 38, .4); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* ---------- Ecrã de carregamento (rotunda) ---------- */
+.carregamento { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: color-mix(in srgb, var(--bg-main) 78%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transition: opacity .2s; }
+.carregamento.is-in { opacity: 1; }
+.cg-caixa { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.cg-rotunda { position: relative; width: 150px; height: 150px; }
+.cg-anel { position: absolute; inset: 0; border-radius: 50%; border: 13px solid var(--stroke); }
+.cg-anel::after { content: ""; position: absolute; inset: -7.5px; border-radius: 50%; border: 1.5px dashed var(--surface); }
+.cg-logo { position: absolute; inset: 21px; display: block; }
+.cg-logo svg { width: 100%; height: 100%; display: block; }
+.cg-orbita { position: absolute; inset: 0; rotate: var(--a); animation: cg-gira var(--t) linear infinite; }
+.cg-orbita i { position: absolute; left: 50%; top: 6.5px; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+@keyframes cg-gira { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+.cg-txt { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-tertiary); }
+@media (prefers-reduced-motion: reduce) { .cg-orbita { animation-duration: calc(var(--t) * 3); } }
