@@ -1,9 +1,9 @@
 // Definições numa janela por cima da página: aparência, neve e dados guardados neste browser.
-import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261215-165531';
-import { icon } from './icons.js?v=20261215-165531';
-import { toast, confirmar } from './ui.js?v=20261215-165531';
-import { ligarNeve } from './neve.js?v=20261215-165531';
-import { BRANDS } from './brands.js?v=20261215-165531';
+import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261215-165700';
+import { icon } from './icons.js?v=20261215-165700';
+import { toast, confirmar } from './ui.js?v=20261215-165700';
+import { ligarNeve } from './neve.js?v=20261215-165700';
+import { BRANDS } from './brands.js?v=20261215-165700';
 
 const interruptor = (k, titulo, texto) => `
   <label class="def-linha">
@@ -42,7 +42,6 @@ function conteudo(id) {
   if (id === 'neve') return `
       <p class="def-intro">Neve a cair por cima da plataforma.</p>
       ${interruptor('neve', 'Modo neve', 'Liga ou desliga a neve. Passa o rato para a empurrar.')}
-      ${opcoes('neveQtd', 'Quantidade de neve', 'Quantos flocos caem ao mesmo tempo.', [['pouca', 'Pouca'], ['media', 'Média'], ['muita', 'Muita']])}
       ${interruptor('neveAcumula', 'Neve acumula nos cartões', 'A neve vai ficando em cima dos cartões grandes, até um limite.')}`;
   if (id === 'dados') return `
       <p class="def-intro">Os Excels, objetivos e definições ficam guardados só neste browser.</p>
