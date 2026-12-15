@@ -1,23 +1,23 @@
 // Stater: rotas, desenho da página e ações (upload, apagar, exportar).
 // O resto está em módulos: store (browser), analises (tipos de análise), layout (menu e topo),
 // painel (tab de marca), overview (Grupo Brisa) e views/ (uma vista por tipo de análise).
-import { GROUP, brandById, applyTheme } from './brands.js?v=20261215-1103';
-import { logo } from './logos.js?v=20261215-1103';
-import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261215-1103';
-import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261215-1103';
-import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261215-1103';
-import { limparGraficos } from './charts.js?v=20261215-1103';
-import { exemplos } from './exemplo.js?v=20261215-1103';
-import { store, meta, abertas, guardarAbertas } from './store.js?v=20261215-1103';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-1103';
-import { sidebar, topbar } from './layout.js?v=20261215-1103';
-import { desenharPontos } from './pontos.js?v=20261215-1103';
-import { ligarNeve } from './neve.js?v=20261215-1103';
-import { definicoes, ligarDefinicoes } from './definicoes.js?v=20261215-1103';
-import { painel } from './painel.js?v=20261215-1103';
-import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261215-1103';
-import { ligarEscolhas } from './escolha.js?v=20261215-1103';
-import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261215-1103';
+import { GROUP, brandById, applyTheme } from './brands.js?v=20261215-1104';
+import { logo } from './logos.js?v=20261215-1104';
+import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261215-1104';
+import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261215-1104';
+import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261215-1104';
+import { limparGraficos } from './charts.js?v=20261215-1104';
+import { exemplos } from './exemplo.js?v=20261215-1104';
+import { store, meta, abertas, guardarAbertas, pref } from './store.js?v=20261215-1104';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-1104';
+import { sidebar, topbar } from './layout.js?v=20261215-1104';
+import { desenharPontos } from './pontos.js?v=20261215-1104';
+import { ligarNeve } from './neve.js?v=20261215-1104';
+import { definicoes, ligarDefinicoes } from './definicoes.js?v=20261215-1104';
+import { painel } from './painel.js?v=20261215-1104';
+import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261215-1104';
+import { ligarEscolhas } from './escolha.js?v=20261215-1104';
+import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261215-1104';
 
 // ---------- Estado ----------
 // Último ficheiro recusado (aviso no painel); limpa ao mudar de página
@@ -139,10 +139,26 @@ document.addEventListener('click', async e => {
   const tg = e.target.closest('[data-toggle]');
   if (tg) {
     const id = tg.dataset.toggle;
-    abertas.has(id) ? abertas.delete(id) : abertas.add(id);
+    const fechar = abertas.has(id);
+    const anima = !pref('menosAnimacao') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (fechar && anima) {
+      // Fecha: encolhe a lista e só depois redesenha o menu
+      const sub = $(`#tabs-${id}`);
+      tg.setAttribute('aria-expanded', 'false');
+      if (sub) await sub.animate([{ height: `${sub.offsetHeight}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 200, easing: 'cubic-bezier(.4,0,.2,1)' }).finished.catch(() => {});
+    }
+    fechar ? abertas.delete(id) : abertas.add(id);
     guardarAbertas();
     $('#sidebar').innerHTML = sidebar(rota());
     $(`#sidebar [data-toggle="${id}"]`)?.focus();
+    if (!fechar && anima) {
+      // Abre: a lista cresce e as tabs entram uma a uma
+      const sub = $(`#tabs-${id}`);
+      if (sub) {
+        sub.animate([{ height: '0px', opacity: 0 }, { height: `${sub.offsetHeight}px`, opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        [...sub.children].forEach((t, i) => t.animate([{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: 40 + i * 35, easing: 'ease-out', fill: 'backwards' }));
+      }
+    }
     return;
   }
   // Fecha o menu Exportar ao clicar fora dele

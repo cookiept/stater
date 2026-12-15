@@ -957,3 +957,4 @@ input.sw:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .def-seg button[aria-checked="true"] { background: #fff; color: var(--text-primary); box-shadow: var(--shadow-1); font-weight: 600; }
 @media (max-width: 700px) { .def-linha { flex-wrap: wrap; } }
 .sb-def .ico { width: 18px; height: 18px; flex: none; }
+.sb-sub-nav { overflow: hidden; }
