@@ -967,3 +967,7 @@ input.sw:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .aviso-perigo { display: flex; align-items: center; gap: 10px; margin: 6px 0 16px; padding: 10px 12px; border-radius: 10px; background: #fdecea; color: #8a1c12; font-size: 13.5px; font-weight: 500; border: 1px solid #f6c9c3; }
 .aviso-perigo .ico { width: 18px; height: 18px; flex: none; }
 .dlg-perigo .def-conf { margin-top: 0; }
+
+/* Gorro de Natal no logótipo */
+.sb-logo-box { position: relative; display: block; }
+.gorro { position: absolute; left: 36px; top: -17px; width: 26px; height: auto; rotate: 14deg; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.15)); }

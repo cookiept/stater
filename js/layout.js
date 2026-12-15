@@ -24,7 +24,7 @@ export function sidebar({ brand, tab, def }) {
       </div>${sub}`;
   }).join('');
   return `
-    <div class="sb-head"><img class="sb-logo-nome" src="assets/stater-logo.svg?v=2" alt="Stater" width="148" height="30"></div>
+    <div class="sb-head"><span class="sb-logo-box"><img class="sb-logo-nome" src="assets/stater-logo.svg?v=2" alt="Stater" width="148" height="30"><img class="gorro" src="assets/gorro.svg" alt="" width="40" height="34"></span></div>
     <div>
       <div class="sb-label">Marcas</div>
       <nav class="sb-nav" aria-label="Marcas">
