@@ -977,3 +977,57 @@ canvas.neve-monte.dentro { z-index: 3; }
 .bh-logo[data-marca="controlauto"] .gorro { left: 24px; top: -14px; rotate: 10deg; }
 .bh-logo[data-marca="controlautoitv"] .gorro { left: 26px; top: -15px; rotate: 18deg; }
 .bh-logo[data-marca="nedlinq"] .gorro { left: 31px; top: -13px; rotate: 14deg; }
+
+/* ---------- Modo escuro (Definições > Tema) ---------- */
+html[data-tema="escuro"] {
+  color-scheme: dark;
+  --text-primary: #ececec; --text-secondary: #c4c4c4; --text-tertiary: #a6a6a6; --text-disabled: #6c6c6c;
+  --bg-main: #111315; --surface: #1b1d21; --surface-low: #24272c; --surface-mid: #202328; --surface-2: #24272c;
+  --stroke: #2e3238; --stroke-strong: #40454d; --neutral-dark: #9a9a9a;
+  --detractor-light: #3b211d; --detractor-ink: #ff9585; --passive-ink: #cfcfcf;
+  --success-light: #183322; --success-ink: #84d897; --warning-light: #3a3116; --warning-ink: #f1cf6e; --info-light: #172f47;
+  --focus: #8fb3ff; --hair: rgba(255, 255, 255, .08);
+  --halo: 0 0 0 1px rgba(255, 255, 255, .06), 0 12px 32px -14px rgba(0, 0, 0, .7);
+  --halo-hover: 0 0 0 1px rgba(255, 255, 255, .1), 0 22px 44px -16px rgba(0, 0, 0, .8);
+  --shadow-1: 0 2px 8px rgba(0, 0, 0, .4); --shadow-2: 0 4px 16px rgba(0, 0, 0, .45); --shadow-3: 0 12px 32px rgba(0, 0, 0, .55);
+}
+html[data-tema="escuro"] .sidebar { background: #16181b; }
+html[data-tema="escuro"] :is(.so-main .resumo, .sb-item[aria-current="page"], .sb-item.is-open, .btn-secondary, .panel, .seg-toggle button[aria-pressed="true"], .card, .kpis, .chip, .rs-bloco, .rs-bloco.good, .rs-bloco.bad, .filecard, .dz, .flt li, .menu-lista, .drv-lista li, .select select, .vista, .vista-sel, .esc-lista, .esc-btn, .esc-proc input, .ov-card, .brand-head.pontos, .def-ico, .def-seg button[aria-checked="true"], .btn-danger-ghost, .empty-card, dialog) { background: var(--surface); color: var(--text-primary); }
+html[data-tema="escuro"] .sb-item.is-open { background: color-mix(in srgb, var(--tile-bg, var(--brand)) 22%, #16181b); }
+html[data-tema="escuro"] .panel-side { background: var(--surface); }
+html[data-tema="escuro"] .topbar { background: color-mix(in srgb, var(--bg-main) 88%, transparent); }
+html[data-tema="escuro"] .tbl td { border-bottom-color: var(--stroke); }
+html[data-tema="escuro"] .tbl tbody tr:nth-child(even) td { background: #1f2226; }
+html[data-tema="escuro"] .tbl th { background: #2a2d33; }
+html[data-tema="escuro"] .tbl td.neg { color: var(--detractor-ink); } html[data-tema="escuro"] .tbl td.pos, html[data-tema="escuro"] .delta.up { color: var(--success-ink); }
+html[data-tema="escuro"] .delta.down { color: var(--detractor-ink); }
+html[data-tema="escuro"] :is(.tbl tbody tr.grp-drv td, .esc-btn, .esc-lista li, .howto-n b, .sb-title, .def-ico, .vistas-rot) { color: var(--text-primary); }
+html[data-tema="escuro"] .esc-lista li.is-ativo { background: #262a30; }
+html[data-tema="escuro"] .vista.is-on { background: #ececec; border-color: #ececec; color: #111315; }
+html[data-tema="escuro"] .ov-eixo > span { color: var(--text-secondary); }
+html[data-tema="escuro"] :is(.point.bad, .faixa.bad, .meta-pill.down, .aviso-perigo, .fich-n.falta) { background: var(--detractor-light); color: var(--detractor-ink); box-shadow: none; }
+html[data-tema="escuro"] :is(.fich-n, .faixa.good) { background: var(--success-light); color: var(--success-ink); box-shadow: none; }
+html[data-tema="escuro"] .faixa.mid { box-shadow: none; }
+html[data-tema="escuro"] :is(.badge.example, .alert.example) { background: #2b2440; color: #c9b8ff; }
+html[data-tema="escuro"] .aviso-ficticio { background: #3a3116; color: #f1cf6e; }
+html[data-tema="escuro"] input.sw { background: #3a3e45; }
+html[data-tema="escuro"] .card-head .pega { color: var(--text-tertiary); }
+/* Logótipos: o do Stater fica claro; os das marcas ficam num fundo branco para se verem bem */
+html[data-tema="escuro"] .sb-logo-nome { filter: invert(1) hue-rotate(180deg) brightness(1.15); }
+html[data-tema="escuro"] .sidebar .tile.mark { background: #fff; border-radius: 8px; padding: 3px; }
+html[data-tema="escuro"] .brand-head.pontos .bh-logo { background: #fff; border-radius: 20px; padding: 8px; }
+html[data-tema="escuro"] .ov-card .tile.mark { background: #fff; }
+
+/* ---------- Modo compacto (Definições) ---------- */
+html[data-compacto] .content { padding: 18px 22px 32px; gap: 14px; }
+html[data-compacto] .panel-main { padding: 14px 16px 16px; gap: 12px; }
+html[data-compacto] .panel-side { padding: 14px; gap: 12px; }
+html[data-compacto] .card { padding: 12px 14px 6px; }
+html[data-compacto] .kpi { padding: 10px 14px; }
+html[data-compacto] .tbl td { padding: 6px 10px; }
+html[data-compacto] .tbl th { padding: 7px 10px; }
+html[data-compacto] .brand-head.pontos { min-height: 100px; }
+html[data-compacto] .grid-2 { gap: 12px; }
+html[data-compacto] .ov-card { padding: 14px 14px 10px; }
+html[data-tema="escuro"] :is(.rs-bloco p strong, .rs-f.good b, .point.good .pv b, .dz-v) { color: color-mix(in srgb, var(--brand-light) 70%, #fff); }
+html[data-tema="escuro"] :is(.def-seg button[aria-checked="true"], .seg-toggle button[aria-pressed="true"]) { background: #3a3f47; }

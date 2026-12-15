@@ -57,11 +57,34 @@ export function junta(a, b) {
   return out;
 }
 
+// Modo escuro: os cinzentos de texto ficam claros e os fundos claros (grelha, barras de fundo) ficam escuros.
+// As cores dos dados (verde, vermelho, marcas) ficam iguais. A tooltip já é escura e fica como está.
+const ESCURO = {
+  '#1a1a1a': '#ececec', '#3a3a3a': '#dcdcdc', '#4a4a4a': '#cfcfcf', '#494949': '#cfcfcf', '#5f5f5f': '#b0b0b0', '#6b6b6b': '#a8a8a8', '#9a9a9a': '#8c8c8c',
+  '#ececec': '#2f3238', '#e6e6e6': '#2f3238', '#e4e4e4': '#2f3238', '#f0f0f0': '#2a2d32', '#f4f4f4': '#2a2d32', '#f6f6f6': '#26292e', '#f8f8f8': '#26292e', '#f4f5f8': '#2a2d32', '#f0f1f3': '#2a2d32',
+};
+const SUPERFICIE = '#1b1d21';
+function escurecer(o, vistos = new WeakSet()) {
+  if (!o || typeof o !== 'object' || vistos.has(o)) return;
+  vistos.add(o);
+  const fundoProprio = typeof o.backgroundColor === 'string' && !ESCURO[o.backgroundColor.toLowerCase()] && o.backgroundColor !== 'transparent';
+  for (const k of Object.keys(o)) {
+    if (k === 'tooltip') continue;
+    const v = o[k];
+    if (typeof v === 'string' && v.startsWith('#')) {
+      const c = v.toLowerCase();
+      if (k === 'borderColor' && (c === '#fff' || c === '#ffffff')) o[k] = SUPERFICIE;
+      else if (ESCURO[c] && !(k === 'color' && fundoProprio)) o[k] = ESCURO[c];
+    } else if (v && typeof v === 'object') escurecer(v, vistos);
+  }
+}
+
 // Cria o gráfico. A altura vem das opções (altura) e o gráfico acompanha a largura do cartão.
 export function desenhar(el, opcoes, altura = 300) {
   if (!el || !window.echarts) return null;
   el.style.height = `${altura}px`;
   const g = window.echarts.init(el, null, { renderer: 'svg' });
+  if (document.documentElement.dataset.tema === 'escuro') escurecer(opcoes);
   g.setOption(opcoes);
   ativos.push(g);
   if (!observador && 'ResizeObserver' in window) {

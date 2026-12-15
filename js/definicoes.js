@@ -1,9 +1,9 @@
 // Página Definições: aparência (modo neve), exportação e dados guardados neste browser.
-import { pref, guardarPref } from './store.js?v=20261215-144323';
-import { icon } from './icons.js?v=20261215-144323';
-import { toast, confirmar } from './ui.js?v=20261215-144323';
-import { ligarNeve } from './neve.js?v=20261215-144323';
-import { BRANDS } from './brands.js?v=20261215-144323';
+import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261215-151914';
+import { icon } from './icons.js?v=20261215-151914';
+import { toast, confirmar } from './ui.js?v=20261215-151914';
+import { ligarNeve } from './neve.js?v=20261215-151914';
+import { BRANDS } from './brands.js?v=20261215-151914';
 
 const interruptor = (k, titulo, texto) => `
   <label class="def-linha">
@@ -29,7 +29,12 @@ export function definicoes() {
   return `
     <header class="def-head"><span class="def-ico">${icon('gear')}</span><div><h1>Definições</h1><p>Ficam guardadas só neste browser.</p></div></header>
     <section class="card def-card">
-      <h2>${icon('snow')} Aparência</h2>
+      <h2>${icon('gear')} Aparência</h2>
+      ${opcoes('tema', 'Tema', 'Claro, escuro ou igual ao do computador.', [['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Sistema']])}
+      ${interruptor('compacto', 'Modo compacto', 'Menos espaço entre cartões e linhas de tabela mais baixas, para ver mais de uma vez.')}
+    </section>
+    <section class="card def-card">
+      <h2>${icon('snow')} Neve</h2>
       ${interruptor('neve', 'Modo neve', 'Neve a cair por cima da plataforma. Passa o rato para a empurrar.')}
       ${opcoes('neveQtd', 'Quantidade de neve', 'Quantos flocos caem ao mesmo tempo.', [['pouca', 'Pouca'], ['media', 'Média'], ['muita', 'Muita']])}
       ${interruptor('neveAcumula', 'Neve acumula nos cartões', 'A neve vai ficando em cima dos cartões grandes, até um limite.')}
@@ -74,12 +79,14 @@ export function ligarDefinicoes(redesenhar) {
   const raiz = document.getElementById('content');
   raiz.querySelectorAll('[data-pref]').forEach(i => i.addEventListener('change', () => {
     guardarPref(i.dataset.pref, i.checked);
+    aplicarAparencia();
     ligarNeve();
     toast('Definição guardada.', 'ok');
   }));
   raiz.querySelectorAll('[data-pref-v]').forEach(b => b.addEventListener('click', () => {
     guardarPref(b.dataset.prefV, b.value);
     raiz.querySelectorAll(`[data-pref-v="${b.dataset.prefV}"]`).forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    aplicarAparencia();
     toast('Definição guardada.', 'ok');
   }));
   raiz.querySelector('[data-def="exportar"]').addEventListener('click', () => {

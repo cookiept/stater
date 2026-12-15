@@ -1,15 +1,15 @@
 // Overview do Grupo Brisa: cartões por marca, gráfico NPS vs objetivo e edição dos objetivos
-import { BRANDS, GROUP } from './brands.js?v=20261215-144323';
-import { icon } from './icons.js?v=20261215-144323';
-import { logo } from './logos.js?v=20261215-144323';
-import { esc, info, def, toast } from './ui.js?v=20261215-144323';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261215-144323';
-import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261215-144323';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261215-144323';
-import { store, meta, dataMetas, guardarMetas } from './store.js?v=20261215-144323';
-import { ativa } from './analises.js?v=20261215-144323';
-import { tileVars } from './layout.js?v=20261215-144323';
-import { menuExportar } from './painel.js?v=20261215-144323';
+import { BRANDS, GROUP } from './brands.js?v=20261215-151914';
+import { icon } from './icons.js?v=20261215-151914';
+import { logo } from './logos.js?v=20261215-151914';
+import { esc, info, def, toast } from './ui.js?v=20261215-151914';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261215-151914';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261215-151914';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261215-151914';
+import { store, meta, dataMetas, guardarMetas } from './store.js?v=20261215-151914';
+import { ativa } from './analises.js?v=20261215-151914';
+import { tileVars } from './layout.js?v=20261215-151914';
+import { menuExportar } from './painel.js?v=20261215-151914';
 
 // Janela "Objetivos de NPS". depois() corre quando se guarda.
 export function editarMetas(depois) {
@@ -90,7 +90,7 @@ export function overview() {
         : `<div class="wait">${vivas ? 'A aguardar dados da tab NPS' : 'NPS ainda sem acesso'}</div>`}
       </div>`).join('')}
     </div>
-    <section class="card" style="background:#fff" aria-labelledby="h-ov">
+    <section class="card" aria-labelledby="h-ov">
       <div class="card-head"><h3 id="h-ov">NPS vs objetivo por marca ${info('NPS vs objetivo por marca', `Duas barras por marca. A da esquerda é o NPS da tab NPS da marca: verde se está no objetivo ou acima, vermelha se está abaixo. A da direita, cinzenta, é o objetivo definido em Editar objetivos. O eixo vai de −100 a 100, com a linha do 0 a cheio. ${dados.filter(d => !d.r).length ? `Sem Excel de NPS, só aparece o objetivo: ${dados.filter(d => !d.r).map(d => d.b.name).join(', ')}.` : ''} Passa o rato por uma marca para ver os dois valores.`)}</h3>
         <div class="legend" style="margin:0 0 0 auto"><span><i style="background:${CORES.pro}"></i>NPS no objetivo ou acima</span><span><i style="background:${CORES.det}"></i>NPS abaixo do objetivo</span><span><i style="background:${CORES.meta}"></i>Objetivo</span>${dados.some(d => d.m == null) ? `<span><i style="background:${CORES.sem}"></i>Objetivo n/a</span>` : ''}</div></div>
       <div id="ch-ov" class="chart"></div>
