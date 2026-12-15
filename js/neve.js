@@ -1,6 +1,6 @@
 // Modo neve: flocos a cair por cima da página, que se acumulam em cima dos cartões grandes
 // (com limite) e que o rato empurra. Tudo num canvas por cima de tudo, sem apanhar cliques.
-import { pref } from './store.js?v=20261215-1112';
+import { pref } from './store.js?v=20261215-1115';
 
 const ALVOS = '.brand-head, .ov-hero2, .ov-card, .panel, .card, .kpi';
 const COL = 4;            // largura de cada coluna de neve acumulada (px)
@@ -165,15 +165,28 @@ function desenharMonte(s) {
     m.cv = document.createElement('canvas');
     m.cv.className = 'neve-monte';
     m.cv.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(m.cv);
+    // Cartões sem corte (overflow visível): a neve vive dentro do cartão e anda com ele
+    // (scroll, arrastar, animações). Os que cortam o conteúdo ficam com a neve na página.
+    const est = getComputedStyle(s.el);
+    m.dentro = est.overflow === 'visible';
+    if (m.dentro) {
+      if (est.position === 'static') s.el.style.position = 'relative';
+      m.cv.classList.add('dentro');
+      s.el.appendChild(m.cv);
+    } else document.body.appendChild(m.cv);
     m.ctx = m.cv.getContext('2d');
     m.el = s.el;
     ativos.add(m);
   }
-  const dpr = devicePixelRatio || 1, W = Math.round(s.w + PX * 2), H = PY + 4;
-  const left = Math.round(s.x + scrollX - PX), top = Math.round(s.y + scrollY - PY);
+  const dpr = devicePixelRatio || 1, W = Math.round(s.el.offsetWidth + PX * 2), H = PY + 4;
   if (m.W !== W || m.dpr !== dpr) { m.cv.width = W * dpr; m.cv.height = H * dpr; m.cv.style.width = `${W}px`; m.cv.style.height = `${H}px`; m.W = W; m.dpr = dpr; m.sujo = true; }
-  if (m.left !== left || m.top !== top) { m.cv.style.transform = `translate(${left}px, ${top}px)`; m.left = left; m.top = top; }
+  if (m.dentro) {
+    const l = -PX - s.el.clientLeft, t = -PY - s.el.clientTop;
+    if (m.left !== l || m.top !== t) { m.cv.style.left = `${l}px`; m.cv.style.top = `${t}px`; m.left = l; m.top = t; }
+  } else {
+    const left = Math.round(s.x + scrollX - PX), top = Math.round(s.y + scrollY - PY);
+    if (m.left !== left || m.top !== top) { m.cv.style.transform = `translate(${left}px, ${top}px)`; m.left = left; m.top = top; }
+  }
   if (!m.sujo) return;
   m.sujo = false;
   const g = m.ctx, h = m.h;
