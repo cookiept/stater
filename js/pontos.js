@@ -21,6 +21,8 @@ export function desenharPontos(canvas, { id, cores, cx = 110 }) {
     for (let y = passo / 2; y < h; y += passo) {
       const px = x + passo / 2, dist = Math.hypot(px - cx, y - cy);
       if (dist < raioLogo) continue;
+      // longe da borda arredondada do cartão
+      if (px < 14 || px > w - 14 || y < 10 || y > h - 10) continue;
       // mais pontos e maiores perto do logo; vão rareando para a direita
       const t = Math.min(1, (dist - raioLogo) / alcance);
       const forca = Math.pow(1 - t, 1.25);

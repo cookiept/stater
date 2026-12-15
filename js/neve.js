@@ -1,6 +1,6 @@
 // Modo neve: flocos a cair por cima da página, que se acumulam em cima dos cartões grandes
 // (com limite) e que o rato empurra. Tudo num canvas por cima de tudo, sem apanhar cliques.
-import { pref } from './store.js?v=20261215-1041';
+import { pref } from './store.js?v=20261215-1103';
 
 const ALVOS = '.brand-head, .ov-hero2, .ov-card, .panel, .card, .kpi';
 const COL = 4;            // largura de cada coluna de neve acumulada (px)
@@ -11,9 +11,13 @@ const RAIO_RATO = 90;     // alcance do "sopro" do rato
 let cv, c, flocos = [], montes = new WeakMap(), ligado = false, raf = 0, ultimo = 0, t = 0;
 const rato = { x: -999, y: -999, vx: 0, vy: 0, t: 0 };
 
+// A neve só cai na área de conteúdo, nunca na barra lateral
+let esq = 0;
+const margemEsq = () => { const sb = document.getElementById('sidebar'); const r = sb?.getBoundingClientRect(); return r && r.width && r.height > innerHeight / 2 ? Math.max(0, r.right) : 0; };
+
 const novoFloco = (topo = false) => {
   const r = 1.6 + Math.random() ** 2 * 3;
-  return { x: Math.random() * innerWidth, y: topo ? -10 - Math.random() * 40 : Math.random() * innerHeight, vx: 0, vy: 20 + r * 12, r, ph: Math.random() * 6.28, grao: false };
+  return { x: esq + Math.random() * (innerWidth - esq), y: topo ? -10 - Math.random() * 40 : Math.random() * innerHeight, vx: 0, vy: 20 + r * 12, r, ph: Math.random() * 6.28, grao: false };
 };
 
 function tamanho() {
@@ -39,16 +43,25 @@ function superficies() {
   return lista;
 }
 
+// Altura do topo do cartão em cada ponto: nos cantos arredondados a borda desce
+const curva = (s, x) => {
+  const r = s.cantos, dx = Math.min(x, s.w - x);
+  if (!r || dx >= r) return 0;
+  return r - Math.sqrt(Math.max(0, r * r - (r - dx) ** 2));
+};
+// Neve máxima por coluna: nada nos cantos, cresce até MAX depois deles
 const limite = (s, i) => {
-  const x = i * COL, borda = Math.min(x, s.w - x);
-  return MAX * Math.min(1, Math.max(0.15, borda / Math.max(10, s.cantos)));
+  const x = i * COL + COL / 2, borda = Math.min(x, s.w - x) - s.cantos * 0.7;
+  return borda <= 0 ? 0 : MAX * Math.min(1, borda / Math.max(12, s.cantos));
 };
 
 // Junta um floco ao monte; se essa coluna estiver cheia, rola para a vizinha mais baixa
 function assentar(s, i, qtd) {
   const h = s.m.h;
   for (let passo = 0; passo < 6; passo++) {
-    if (h[i] + qtd <= limite(s, i)) { h[i] += qtd; return true; }
+    const lim = limite(s, i);
+    if (h[i] + qtd <= lim) { h[i] += qtd; return true; }
+    if (lim > 0 && h[i] < lim) { h[i] = lim; return true; }
     const e = i > 0 ? h[i - 1] : Infinity, d = i < h.length - 1 ? h[i + 1] : Infinity;
     if (Math.min(e, d) >= h[i]) return false; // cheio: o floco cai pela borda
     i = e < d ? i - 1 : i + 1;
@@ -62,6 +75,7 @@ function assentarMontes(s) {
   for (let i = 0; i < h.length - 1; i++) {
     const dif = h[i] - h[i + 1];
     if (Math.abs(dif) > 1.6) { const q = dif * 0.25; h[i] -= q; h[i + 1] += q; }
+    h[i] = Math.min(h[i], limite(s, i)); h[i + 1] = Math.min(h[i + 1], limite(s, i + 1));
   }
 }
 
@@ -71,7 +85,7 @@ function soprarMonte(s) {
   const h = s.m.h, forca = Math.hypot(rato.vx, rato.vy);
   for (let i = 0; i < h.length; i++) {
     if (h[i] < 0.5) continue;
-    const cx = s.x + i * COL + COL / 2, cy = s.y - h[i];
+    const cx = s.x + i * COL + COL / 2, cy = s.y + curva(s, i * COL + COL / 2) - h[i];
     const d = Math.hypot(cx - rato.x, cy - rato.y);
     if (d > 26 + forca * 0.02) continue;
     const tirar = Math.min(h[i], 1.2 + forca * 0.004);
@@ -89,6 +103,7 @@ function passo(agora) {
   raf = requestAnimationFrame(passo);
   const dt = Math.min(0.05, (agora - (ultimo || agora)) / 1000);
   ultimo = agora; t += dt;
+  esq = margemEsq();
   rato.vx *= 0.85; rato.vy *= 0.85;
   const acumula = pref('neveAcumula');
   const sup = acumula ? superficies() : [];
@@ -123,11 +138,11 @@ function passo(agora) {
     if (f.vy > 0) for (const s of sup) {
       if (f.x < s.x || f.x > s.x + s.w) continue;
       const i = Math.min(s.m.h.length - 1, Math.max(0, Math.floor((f.x - s.x) / COL)));
-      const topo = s.y - s.m.h[i];
+      const topo = s.y + curva(s, f.x - s.x) - s.m.h[i];
       if (yAntes <= topo && f.y >= topo) { ficou = assentar(s, i, f.r * 3); if (ficou) break; }
     }
     if (ficou) continue;
-    if (f.y > innerHeight + 10 || f.x < -30 || f.x > innerWidth + 30) { if (!f.grao) vivos.push(novoFloco(true)); continue; }
+    if (f.y > innerHeight + 10 || f.x < esq - 30 || f.x > innerWidth + 30) { if (!f.grao) vivos.push(novoFloco(true)); continue; }
     vivos.push(f);
   }
   flocos = vivos;
@@ -137,14 +152,22 @@ function passo(agora) {
 
 function desenhar(sup) {
   c.clearRect(0, 0, innerWidth, innerHeight);
+  c.save();
+  c.beginPath(); c.rect(esq, 0, innerWidth - esq, innerHeight); c.clip();
   // neve acumulada
   for (const s of sup) {
     const h = s.m.h;
     if (!h.some(v => v > 0.3)) continue;
+    // só desenha onde há neve, assente na borda (que desce nos cantos)
+    let a = 0, b = h.length - 1;
+    while (a < b && h[a] <= 0.05) a++;
+    while (b > a && h[b] <= 0.05) b--;
+    const base = i => s.y + curva(s, i * COL + COL / 2) + 1;
     c.beginPath();
-    c.moveTo(s.x, s.y + 1);
-    for (let i = 0; i < h.length; i++) c.lineTo(s.x + i * COL + COL / 2, s.y - h[i] + 1);
-    c.lineTo(s.x + s.w, s.y + 1);
+    c.moveTo(s.x + a * COL, base(a));
+    for (let i = a; i <= b; i++) c.lineTo(s.x + i * COL + COL / 2, base(i) - h[i]);
+    c.lineTo(s.x + (b + 1) * COL, base(b));
+    for (let i = b; i >= a; i--) c.lineTo(s.x + i * COL + COL / 2, base(i));
     c.closePath();
     c.shadowColor = 'rgba(40,70,110,.28)'; c.shadowBlur = 8; c.shadowOffsetY = 2;
     c.fillStyle = '#ffffff'; c.fill();
@@ -162,6 +185,7 @@ function desenhar(sup) {
     c.strokeStyle = 'rgba(120,155,190,.55)'; c.lineWidth = 0.8; c.stroke();
   }
   c.shadowColor = 'transparent';
+  c.restore();
 }
 
 const mexer = e => {
@@ -183,6 +207,7 @@ export function ligarNeve() {
     document.body.appendChild(cv);
     c = cv.getContext('2d');
     tamanho();
+    esq = margemEsq();
     flocos = Array.from({ length: alvo() }, () => novoFloco());
     addEventListener('resize', tamanho);
     addEventListener('pointermove', mexer, { passive: true });
