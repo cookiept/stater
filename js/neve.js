@@ -1,11 +1,11 @@
 // Modo neve: flocos a cair por cima da página, que se acumulam em cima dos cartões grandes
 // (com limite) e que o rato empurra. Tudo num canvas por cima de tudo, sem apanhar cliques.
-import { pref } from './store.js?v=20261215-165228';
+import { pref } from './store.js?v=20261215-165531';
 
 const ALVOS = '.brand-head, .ov-hero2, .ov-card, .panel, .card, .kpi';
 const COL = 4;            // largura de cada coluna de neve acumulada (px)
 const MAX = 16;           // altura máxima da neve em cima de um cartão (px)
-const QTD = { pouca: 70, media: 150, muita: 280 };
+const QTD = { pouca: 30, media: 150, muita: 280 };
 const RAIO_RATO = 90;     // alcance do "sopro" do rato
 
 let cv, c, flocos = [], montes = new WeakMap(), ativos = new Set(), ligado = false, raf = 0, ultimo = 0, t = 0;
