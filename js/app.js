@@ -1,23 +1,23 @@
 // Stater: rotas, desenho da página e ações (upload, apagar, exportar).
 // O resto está em módulos: store (browser), analises (tipos de análise), layout (menu e topo),
 // painel (tab de marca), overview (Grupo Brisa) e views/ (uma vista por tipo de análise).
-import { GROUP, brandById, applyTheme } from './brands.js?v=20261215-164806';
-import { logo } from './logos.js?v=20261215-164806';
-import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261215-164806';
-import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261215-164806';
-import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261215-164806';
-import { limparGraficos } from './charts.js?v=20261215-164806';
-import { exemplos } from './exemplo.js?v=20261215-164806';
-import { store, meta, abertas, guardarAbertas, pref, aplicarAparencia } from './store.js?v=20261215-164806';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-164806';
-import { sidebar, topbar } from './layout.js?v=20261215-164806';
-import { desenharPontos } from './pontos.js?v=20261215-164806';
-import { ligarNeve } from './neve.js?v=20261215-164806';
-import { abrirDefinicoes } from './definicoes.js?v=20261215-164806';
-import { painel } from './painel.js?v=20261215-164806';
-import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261215-164806';
-import { ligarEscolhas } from './escolha.js?v=20261215-164806';
-import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261215-164806';
+import { GROUP, brandById, applyTheme } from './brands.js?v=20261215-165228';
+import { logo } from './logos.js?v=20261215-165228';
+import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261215-165228';
+import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261215-165228';
+import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261215-165228';
+import { limparGraficos } from './charts.js?v=20261215-165228';
+import { exemplos } from './exemplo.js?v=20261215-165228';
+import { store, meta, abertas, guardarAbertas, pref, aplicarAparencia } from './store.js?v=20261215-165228';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-165228';
+import { sidebar, topbar } from './layout.js?v=20261215-165228';
+import { desenharPontos } from './pontos.js?v=20261215-165228';
+import { ligarNeve } from './neve.js?v=20261215-165228';
+import { abrirDefinicoes } from './definicoes.js?v=20261215-165228';
+import { painel } from './painel.js?v=20261215-165228';
+import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261215-165228';
+import { ligarEscolhas } from './escolha.js?v=20261215-165228';
+import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261215-165228';
 
 // ---------- Estado ----------
 // Último ficheiro recusado (aviso no painel); limpa ao mudar de página

@@ -1,10 +1,10 @@
 // Tab "NPS por Causa Raiz": Relate de Group NPS com a causa raiz (resposta múltipla).
-import { enriquecerCausas, comZeros, npsDe, fmt, sinal, destaques, causasFiaveis, CORES, LIMITES, tomMeta } from '../stats.js?v=20261215-164806';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261215-164806';
-import { info, esc, btnPptx, faixa } from '../ui.js?v=20261215-164806';
-import { baseGrafico, hex, textoDe, TPL } from '../export.js?v=20261215-164806';
-import { guardarOrdemLinhas, comoNaTabela } from './comum.js?v=20261215-164806';
-import { icon } from '../icons.js?v=20261215-164806';
+import { enriquecerCausas, comZeros, npsDe, fmt, sinal, destaques, causasFiaveis, CORES, LIMITES, tomMeta } from '../stats.js?v=20261215-165228';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261215-165228';
+import { info, esc, btnPptx, faixa } from '../ui.js?v=20261215-165228';
+import { baseGrafico, hex, textoDe, TPL } from '../export.js?v=20261215-165228';
+import { guardarOrdemLinhas, comoNaTabela } from './comum.js?v=20261215-165228';
+import { icon } from '../icons.js?v=20261215-165228';
 
 const LIM = LIMITES.amostraPequena;
 

@@ -1,11 +1,11 @@
 // Tipo "NPS por grupo": o NPS de cada valor de outra variável.
 // Serve para NPS por Driver, NPS x Resultado Inspeção, Segmento, NPS x CES, NPS x CSAT e Topics (resposta múltipla).
 // As palavras mudam com a tab (brands.js → termos): ex. { um: 'driver', varios: 'drivers', col: 'Driver' }.
-import { CORES, corMeta, tomMeta, enriquecerCausas, comZeros, npsDe, fmt, sinal, LIMITES } from '../stats.js?v=20261215-164806';
-import { esc } from '../ui.js?v=20261215-164806';
-import { ordemEscala } from '../excel.js?v=20261215-164806';
-import { baseGrafico, textoDe } from '../export.js?v=20261215-164806';
-import { kpi, kpis, cartao, LEGENDA_DNP, tabelaHtml, ligarTabela, alternar, ligarAlternar, ligarModo, barrasH, composicao, pptBarras, pptComposicao, pptTabela, comoNaTabela } from './comum.js?v=20261215-164806';
+import { CORES, corMeta, tomMeta, enriquecerCausas, comZeros, npsDe, fmt, sinal, LIMITES } from '../stats.js?v=20261215-165228';
+import { esc } from '../ui.js?v=20261215-165228';
+import { ordemEscala } from '../excel.js?v=20261215-165228';
+import { baseGrafico, textoDe } from '../export.js?v=20261215-165228';
+import { kpi, kpis, cartao, LEGENDA_DNP, tabelaHtml, ligarTabela, alternar, ligarAlternar, ligarModo, barrasH, composicao, pptBarras, pptComposicao, pptTabela, comoNaTabela } from './comum.js?v=20261215-165228';
 
 const LIM = LIMITES.amostraPequena;
 const T0 = { um: 'grupo', varios: 'grupos', col: 'Grupo' };

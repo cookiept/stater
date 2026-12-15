@@ -1056,3 +1056,4 @@ dialog.dlg-def:not([open]) { display: none; }
 .def-perigo { display: flex; align-items: center; gap: 20px; margin-top: 12px; padding: 14px 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--detractor) 35%, transparent); background: color-mix(in srgb, var(--detractor-light) 40%, var(--surface)); }
 .sb-def { border: 0; background: none; font: inherit; color: inherit; width: 100%; text-align: left; cursor: pointer; }
 @media (max-width: 640px) { dialog.dlg-def { flex-direction: column; height: calc(100% - 32px); } .def-nav { width: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--stroke); padding: 10px; } .def-nav-tit { display: none; } .def-nav-it.perigo { margin-top: 0; } }
+dialog.dlg-def::backdrop { background: rgba(20, 29, 38, .4); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
