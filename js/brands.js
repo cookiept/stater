@@ -81,6 +81,8 @@ export const BRANDS = [
     font: '"IBM Plex Sans"',
     colors: { darkest: '#074257', dark: '#0f6381', main: '#14789c', light: '#8fd2f8', lightest: '#c5e5fb', on: '#ffffff', ink: '#0f6381' },
     chart: ['#14789c', '#8fd2f8', '#074257', '#0f6381', '#c5e5fb'],
+    // Pontos do cabeçalho: as 4 cores do logótipo
+    pontos: ['#f49a1e', '#b2bb1e', '#00853f', '#00b2dc', '#14789c'],
     tabs: [
       { id: 'nps', name: 'NPS', icon: 'bars', live: true },
       { id: 'driver-relate', name: 'NPS por Driver', icon: 'wheel', tipo: 'breakdown', termos: { um: 'driver', varios: 'drivers', col: 'Driver', area: { um: 'área', varios: 'áreas', col: 'Área' } }, live: true },

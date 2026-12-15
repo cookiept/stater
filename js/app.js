@@ -1,20 +1,21 @@
 // Stater: rotas, desenho da página e ações (upload, apagar, exportar).
 // O resto está em módulos: store (browser), analises (tipos de análise), layout (menu e topo),
 // painel (tab de marca), overview (Grupo Brisa) e views/ (uma vista por tipo de análise).
-import { GROUP, brandById, applyTheme } from './brands.js?v=20261214-1621';
-import { logo } from './logos.js?v=20261214-1621';
-import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261214-1621';
-import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261214-1621';
-import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261214-1621';
-import { limparGraficos } from './charts.js?v=20261214-1621';
-import { exemplos } from './exemplo.js?v=20261214-1621';
-import { store, meta, abertas, guardarAbertas } from './store.js?v=20261214-1621';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261214-1621';
-import { sidebar, topbar } from './layout.js?v=20261214-1621';
-import { painel } from './painel.js?v=20261214-1621';
-import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261214-1621';
-import { ligarEscolhas } from './escolha.js?v=20261214-1621';
-import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261214-1621';
+import { GROUP, brandById, applyTheme } from './brands.js?v=20261215-1034';
+import { logo } from './logos.js?v=20261215-1034';
+import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261215-1034';
+import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261215-1034';
+import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261215-1034';
+import { limparGraficos } from './charts.js?v=20261215-1034';
+import { exemplos } from './exemplo.js?v=20261215-1034';
+import { store, meta, abertas, guardarAbertas } from './store.js?v=20261215-1034';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-1034';
+import { sidebar, topbar } from './layout.js?v=20261215-1034';
+import { desenharPontos } from './pontos.js?v=20261215-1034';
+import { painel } from './painel.js?v=20261215-1034';
+import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261215-1034';
+import { ligarEscolhas } from './escolha.js?v=20261215-1034';
+import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261215-1034';
 
 // ---------- Estado ----------
 // Último ficheiro recusado (aviso no painel); limpa ao mudar de página
@@ -64,11 +65,12 @@ function render() {
     montarOverview();
   } else {
     c.innerHTML = `
-      <header class="brand-head">
-        <span class="tile mark">${logo(r.brand.icon)}</span>
-        <h1>${esc(r.brand.name)}</h1>
+      <header class="brand-head pontos">
+        <canvas class="bh-pontos" aria-hidden="true"></canvas>
+        <div class="bh-txt"><span class="bh-logo">${logo(r.brand.icon)}</span><h1>${esc(r.brand.name)}</h1></div>
       </header>
       ${painel(r.brand, r.tab, erro)}`;
+    pontosMarca(r.brand);
     const A = analiseDe(r.tab);
     const rec = vistaDe(A, store.get(r.brand.id, r.tab.id));
     if (rec && ativa(r.brand, r.tab)) {
@@ -200,3 +202,14 @@ addEventListener('hashchange', () => { erro = null; render(); window.scrollTo({ 
 ligarTooltips();
 render();
 ligarEscolhas();
+
+// Nuvem de pontos do cabeçalho da marca (redesenha quando a janela muda de tamanho)
+function pontosMarca(brand) {
+  const cv = document.querySelector('.bh-pontos');
+  if (!cv) return;
+  const desenhar = () => desenharPontos(cv, { id: brand.id, cores: brand.pontos || brand.chart });
+  desenhar();
+  window.removeEventListener('resize', pontosMarca.ouvinte || (() => {}));
+  pontosMarca.ouvinte = () => document.body.contains(cv) && desenhar();
+  window.addEventListener('resize', pontosMarca.ouvinte);
+}
