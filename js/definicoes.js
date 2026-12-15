@@ -1,9 +1,9 @@
 // Página Definições: aparência (modo neve), exportação e dados guardados neste browser.
-import { pref, guardarPref } from './store.js?v=20261215-1108';
-import { icon } from './icons.js?v=20261215-1108';
-import { toast, confirmar } from './ui.js?v=20261215-1108';
-import { ligarNeve } from './neve.js?v=20261215-1108';
-import { BRANDS } from './brands.js?v=20261215-1108';
+import { pref, guardarPref } from './store.js?v=20261215-1109';
+import { icon } from './icons.js?v=20261215-1109';
+import { toast, confirmar } from './ui.js?v=20261215-1109';
+import { ligarNeve } from './neve.js?v=20261215-1109';
+import { BRANDS } from './brands.js?v=20261215-1109';
 
 const interruptor = (k, titulo, texto) => `
   <label class="def-linha">
@@ -54,10 +54,11 @@ export function definicoes() {
 function confirmarEscrito() {
   return new Promise(resolve => {
     const d = document.createElement('dialog');
-    d.innerHTML = `<h3>Apagar tudo?</h3>
-      <p>Saem os Excels de todas as tabs, os objetivos e as definições deste browser. Não dá para desfazer.</p>
-      <label class="def-conf">Para confirmar, escreve <b>APAGAR</b> em maiúsculas:<input type="text" autocomplete="off" spellcheck="false" aria-label="Escreve APAGAR para confirmar"></label>
-      <div class="row"><button class="btn btn-secondary" value="no">Cancelar</button><button class="btn btn-danger" value="yes" disabled>Apagar tudo</button></div>`;
+    d.className = 'dlg-perigo';
+    d.innerHTML = `<h3>Apagar todos os dados</h3>
+      <div class="aviso-perigo">${icon('alert')}<span>Esta ação é permanente e não pode ser desfeita.</span></div>
+      <label class="def-conf"><span>Para confirmar, escreve <b>APAGAR</b> abaixo</span><input type="text" autocomplete="off" spellcheck="false" aria-label="Escreve APAGAR para confirmar"></label>
+      <div class="row"><button class="btn btn-secondary" value="no">Cancelar</button><button class="btn btn-danger" value="yes" disabled>Apagar todos os dados</button></div>`;
     document.body.appendChild(d);
     const campo = d.querySelector('input'), ok = d.querySelector('[value="yes"]');
     campo.addEventListener('input', () => { ok.disabled = campo.value.trim() !== 'APAGAR'; });
