@@ -1,9 +1,9 @@
 // Definições numa janela por cima da página: aparência, neve e dados guardados neste browser.
-import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261215-171424';
-import { icon } from './icons.js?v=20261215-171424';
-import { toast, confirmar } from './ui.js?v=20261215-171424';
-import { ligarNeve } from './neve.js?v=20261215-171424';
-import { BRANDS } from './brands.js?v=20261215-171424';
+import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261215-171904';
+import { icon } from './icons.js?v=20261215-171904';
+import { toast, confirmar } from './ui.js?v=20261215-171904';
+import { ligarNeve } from './neve.js?v=20261215-171904';
+import { BRANDS } from './brands.js?v=20261215-171904';
 
 const interruptor = (k, titulo, texto) => `
   <label class="def-linha">
@@ -36,7 +36,7 @@ const SECCOES = [
 function conteudo(id) {
   if (id === 'aparencia') return `
       <p class="def-intro">Como o Stater fica neste browser.</p>
-      ${opcoes('tema', 'Tema', 'Claro, escuro ou igual ao do computador.', [['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Sistema']])}
+      ${opcoes('tema', 'Tema', 'Claro ou escuro.', [['claro', `${icon('sol')} Claro`], ['escuro', `${icon('lua')} Escuro`]])}
       ${interruptor('compacto', 'Modo compacto', 'Menos espaço entre cartões e linhas de tabela mais baixas, para ver mais de uma vez.')}
       ${interruptor('menosAnimacao', 'Reduzir animações', 'Desliga a neve e outros movimentos. Útil em computadores mais lentos.')}`;
   if (id === 'neve') return `
@@ -48,7 +48,7 @@ function conteudo(id) {
       <div class="def-linha"><span class="def-txt"><b>Guardado</b><span>${tabsComDados()} tabs com dados · ${tamanho()}.</span></span></div>
       <div class="def-linha">
         <span class="def-txt"><b>Cópia de segurança</b><span>Guarda tudo num ficheiro para passar para outro computador ou browser.</span></span>
-        <div class="def-btns"><button type="button" class="btn btn-secondary btn-sm" data-def="importar">${icon('upload')} Restaurar</button><button type="button" class="btn btn-secondary btn-sm" data-def="exportar">${icon('download')} Guardar cópia</button></div>
+        <div class="def-btns"><button type="button" class="btn btn-secondary btn-sm" data-def="importar">${icon('upload')} Restaurar cópia</button><button type="button" class="btn btn-primary btn-sm" data-def="exportar">${icon('download')} Guardar cópia</button></div>
       </div>
       <input type="file" id="def-ficheiro" accept=".json,application/json" hidden>`;
   return `
@@ -108,6 +108,25 @@ function confirmarEscrito() {
   });
 }
 
+// Troca de tema com animação: a nova cor abre-se num círculo a partir do botão clicado
+function mudarTema(e, b, redesenhar) {
+  const trocar = () => { aplicarAparencia(); redesenhar(); }; // os gráficos da página mudam de cores
+  const calmo = pref('menosAnimacao') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (calmo || !document.startViewTransition) {
+    document.documentElement.classList.add('tema-a-mudar');
+    trocar();
+    setTimeout(() => document.documentElement.classList.remove('tema-a-mudar'), 450);
+    return;
+  }
+  const r = b.getBoundingClientRect();
+  const x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
+  const raio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const vt = document.startViewTransition(trocar);
+  vt.ready.then(() => document.documentElement.animate(
+    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${raio}px at ${x}px ${y}px)`] },
+    { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }));
+}
+
 function ligar(raiz, redesenhar) {
   raiz.querySelectorAll('[data-pref]').forEach(i => i.addEventListener('change', () => {
     guardarPref(i.dataset.pref, i.checked);
@@ -115,12 +134,12 @@ function ligar(raiz, redesenhar) {
     ligarNeve();
     toast('Definição guardada.', 'ok');
   }));
-  raiz.querySelectorAll('[data-pref-v]').forEach(b => b.addEventListener('click', () => {
+  raiz.querySelectorAll('[data-pref-v]').forEach(b => b.addEventListener('click', e => {
+    if (b.getAttribute('aria-checked') === 'true') return;
     guardarPref(b.dataset.prefV, b.value);
     raiz.querySelectorAll(`[data-pref-v="${b.dataset.prefV}"]`).forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    if (b.dataset.prefV === 'tema') { mudarTema(e, b, redesenhar); return; }
     aplicarAparencia();
-    if (b.dataset.prefV === 'tema') redesenhar(); // os gráficos da página mudam de cores
-    toast('Definição guardada.', 'ok');
   }));
   raiz.querySelector('[data-def="exportar"]')?.addEventListener('click', () => {
     const tudo = Object.fromEntries(chaves().map(k => [k, localStorage.getItem(k)]));

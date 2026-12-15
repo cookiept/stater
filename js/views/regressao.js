@@ -1,9 +1,9 @@
 // Tipo "Regressão": quanto cada CSAT pesa na recomendação (relative importance do Stats iQ).
 // Ex.: Overview CSAT's da Colibri (Instalações, Serviço, Produtos).
-import { fmt } from '../stats.js?v=20261215-171424';
-import { esc } from '../ui.js?v=20261215-171424';
-import { baseGrafico, textoDe } from '../export.js?v=20261215-171424';
-import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261215-171424';
+import { fmt } from '../stats.js?v=20261215-171904';
+import { esc } from '../ui.js?v=20261215-171904';
+import { baseGrafico, textoDe } from '../export.js?v=20261215-171904';
+import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261215-171904';
 
 // Cor neutra: a importância não é boa nem má
 const NEUTRA = '#14789c';

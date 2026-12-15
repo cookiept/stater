@@ -1,5 +1,5 @@
 // Tudo o que o Stater guarda no browser (localStorage). Nada sai do computador.
-import { brandById } from './brands.js?v=20261215-171424';
+import { brandById } from './brands.js?v=20261215-171904';
 
 const chave = (b, t) => `stater:v1:${b}:${t}`;
 
@@ -43,9 +43,11 @@ const PREF_PADRAO = { neve: true, neveAcumula: true, menosAnimacao: false, tema:
 export const pref = k => { try { const v = localStorage.getItem(`stater:v1:pref:${k}`); return v == null ? PREF_PADRAO[k] : JSON.parse(v); } catch { return PREF_PADRAO[k]; } };
 export const guardarPref = (k, v) => { try { localStorage.setItem(`stater:v1:pref:${k}`, JSON.stringify(v)); } catch { /* sem espaço */ } };
 
-// Tema (claro / escuro / igual ao sistema) e modo compacto: atributos no <html> que o CSS usa
+// Tema (claro / escuro) e modo compacto: atributos no <html> que o CSS usa
 export function aplicarAparencia() {
-  const t = pref('tema'), escuro = t === 'escuro' || (t === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches);
+  // quem tinha "Sistema" fica com o tema que o computador tem agora
+  if (pref('tema') === 'sistema') guardarPref('tema', matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro');
+  const escuro = pref('tema') === 'escuro';
   document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro';
   document.documentElement.toggleAttribute('data-compacto', !!pref('compacto'));
   return escuro;

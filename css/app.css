@@ -939,7 +939,7 @@ canvas.neve { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-ev
 .def-card h2 + .def-linha { border-top: 0; }
 .def-txt { display: flex; flex-direction: column; gap: 2px; margin-right: auto; font-size: 14px; }
 .def-txt span { color: var(--text-tertiary); font-size: 13px; }
-.def-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.def-btns { display: flex; gap: 8px; flex: none; }
 label.def-linha { cursor: pointer; }
 input.sw { appearance: none; width: 42px; height: 24px; border-radius: 99px; background: #d4d4d2; position: relative; cursor: pointer; flex: none; transition: background .15s; margin: 0; }
 input.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
@@ -949,6 +949,14 @@ input.sw:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .def-seg { display: inline-flex; background: var(--surface-low); border-radius: 99px; padding: 3px; flex: none; }
 .def-seg button { border: 0; background: transparent; border-radius: 99px; padding: 5px 14px; font: 500 13px var(--font-ui); color: var(--text-secondary); cursor: pointer; }
 .def-seg button[aria-checked="true"] { background: #fff; color: var(--text-primary); box-shadow: var(--shadow-1); font-weight: 600; }
+.def-seg button { display: inline-flex; align-items: center; gap: 6px; transition: background .2s, color .2s, box-shadow .2s; }
+.def-seg button .ico { width: 15px; height: 15px; }
+.def-seg button[aria-checked="true"] .ico { animation: tema-ico .5s cubic-bezier(.3,1.4,.5,1); }
+@keyframes tema-ico { from { transform: rotate(-90deg) scale(.4); opacity: 0; } }
+.def-btns .btn { min-width: 150px; justify-content: center; }
+/* troca de tema: círculo a abrir (View Transitions); sem isso, as cores mudam com um fade */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.tema-a-mudar, html.tema-a-mudar * { transition: background-color .4s, color .4s, border-color .4s !important; }
 @media (max-width: 700px) { .def-linha { flex-wrap: wrap; } }
 .sb-def .ico { width: 18px; height: 18px; flex: none; }
 .sb-sub-nav { overflow: hidden; }
