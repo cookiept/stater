@@ -1,9 +1,9 @@
 // Página Definições: aparência (modo neve), exportação e dados guardados neste browser.
-import { pref, guardarPref } from './store.js?v=20261215-1105';
-import { icon } from './icons.js?v=20261215-1105';
-import { toast, confirmar } from './ui.js?v=20261215-1105';
-import { ligarNeve } from './neve.js?v=20261215-1105';
-import { BRANDS } from './brands.js?v=20261215-1105';
+import { pref, guardarPref } from './store.js?v=20261215-1108';
+import { icon } from './icons.js?v=20261215-1108';
+import { toast, confirmar } from './ui.js?v=20261215-1108';
+import { ligarNeve } from './neve.js?v=20261215-1108';
+import { BRANDS } from './brands.js?v=20261215-1108';
 
 const interruptor = (k, titulo, texto) => `
   <label class="def-linha">
@@ -36,13 +36,8 @@ export function definicoes() {
       ${interruptor('menosAnimacao', 'Reduzir animações', 'Desliga a neve e outros movimentos. Útil em computadores mais lentos.')}
     </section>
     <section class="card def-card">
-      <h2>${icon('slides')} PowerPoint</h2>
-      ${interruptor('pptCapa', 'Capa', 'Primeiro slide com o título da tab e o período.')}
-      ${interruptor('pptFim', 'Slide final', 'Último slide com o logótipo e "Relatório gerado no Stater".')}
-    </section>
-    <section class="card def-card">
       <h2>${icon('files')} Dados neste browser</h2>
-      <div class="def-linha"><span class="def-txt"><b>Guardado</b><span>${tabsComDados()} tabs com dados · ${tamanho()}. Os dados não saem deste computador.</span></span></div>
+      <div class="def-linha"><span class="def-txt"><b>Guardado</b><span>${tabsComDados()} tabs com dados · ${tamanho()}.</span></span></div>
       <div class="def-linha">
         <span class="def-txt"><b>Cópia de segurança</b><span>Guarda tudo num ficheiro para passar para outro computador ou browser.</span></span>
         <div class="def-btns"><button type="button" class="btn btn-secondary btn-sm" data-def="exportar">${icon('download')} Guardar cópia</button><button type="button" class="btn btn-secondary btn-sm" data-def="importar">${icon('upload')} Restaurar cópia</button></div>

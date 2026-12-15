@@ -1,11 +1,11 @@
 // Painel de uma tab de marca: cabeçalho com chips, upload vazio, "em breve", Resumo e a vista da análise
-import { icon } from './icons.js?v=20261215-1105';
-import { esc, info } from './ui.js?v=20261215-1105';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261215-1105';
-import { fmt } from './stats.js?v=20261215-1105';
-import { store, meta, ordem } from './store.js?v=20261215-1105';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-1105';
-import { tileVars } from './layout.js?v=20261215-1105';
+import { icon } from './icons.js?v=20261215-1108';
+import { esc, info } from './ui.js?v=20261215-1108';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261215-1108';
+import { fmt } from './stats.js?v=20261215-1108';
+import { store, meta, ordem } from './store.js?v=20261215-1108';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-1108';
+import { tileVars } from './layout.js?v=20261215-1108';
 
 // Como importar: o texto da tab (brands.js → importar) ou o do tipo de análise
 const importarDe = (A, tab) => tab?.importar || A.view.importar;

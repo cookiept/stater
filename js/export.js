@@ -2,8 +2,7 @@
 // PowerPoint: os gráficos vão como gráficos nativos (clicar com o botão direito > Editar dados no PowerPoint).
 // PDF: usa a impressão do browser ("Guardar como PDF"), com estilos de impressão em css/app.css.
 // O PptxGenJS (vendor/) só é carregado quando alguém exporta.
-import { pref } from './store.js?v=20261215-1105';
-import { pelaOrdem } from './arrastar.js?v=20261215-1105';
+import { pelaOrdem } from './arrastar.js?v=20261215-1108';
 
 let pedido = null;
 function biblioteca() {
@@ -104,9 +103,9 @@ function juntarTab(p, b, tab, e, sub) {
 export async function exportarTab(b, tab, e, sub) {
   const P = await biblioteca();
   const p = novo(P, b);
-  if (pref('pptCapa')) capaRelatorio(p, b, `${b.name} · ${tab.name}`, sub);
+  capaRelatorio(p, b, `${b.name} · ${tab.name}`, sub);
   juntarTab(p, b, tab, e, sub);
-  if (pref('pptFim')) encerramento(p);
+  encerramento(p);
   await p.writeFile({ fileName: nomeFicheiro([b.name, tab.name]) });
 }
 
@@ -133,14 +132,14 @@ function encerramento(p) {
 export async function exportarOverview(grupo, dados) {
   const P = await biblioteca();
   const p = novo(P, grupo);
-  if (pref('pptCapa')) capaRelatorio(p, grupo, 'Overview do Grupo Brisa', 'NPS de cada marca face ao objetivo');
+  capaRelatorio(p, grupo, 'Overview do Grupo Brisa', 'NPS de cada marca face ao objetivo');
   const s = slide(p, grupo, 'NPS vs objetivo por marca', `Overview do Grupo Brisa · ${new Date().toLocaleDateString('pt-PT')}`);
   const com = dados.filter(d => d.r);
   s.addChart(p.ChartType.bar, [
     { name: 'NPS', labels: com.map(d => d.b.name), values: com.map(d => d.r.nps) },
     { name: 'Objetivo', labels: com.map(d => d.b.name), values: com.map(d => d.m) },
   ], { ...baseGrafico(grupo), barDir: 'col', barGrouping: 'clustered', barGapWidthPct: 60, chartColors: ['22A03B', 'D6DDE3'], showValue: true, valAxisMinVal: -100, valAxisMaxVal: 100, valAxisMajorUnit: 20 });
-  if (pref('pptFim')) encerramento(p);
+  encerramento(p);
   await p.writeFile({ fileName: nomeFicheiro(['Overview']) });
 }
 
