@@ -1,11 +1,11 @@
 // Painel de uma tab de marca: cabeçalho com chips, upload vazio, "em breve", Resumo e a vista da análise
-import { icon } from './icons.js?v=20261215-172406';
-import { esc, info } from './ui.js?v=20261215-172406';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261215-172406';
-import { fmt } from './stats.js?v=20261215-172406';
-import { store, meta, ordem } from './store.js?v=20261215-172406';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-172406';
-import { tileVars } from './layout.js?v=20261215-172406';
+import { icon } from './icons.js?v=20261215-172656';
+import { esc, info } from './ui.js?v=20261215-172656';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261215-172656';
+import { fmt } from './stats.js?v=20261215-172656';
+import { store, meta, ordem } from './store.js?v=20261215-172656';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-172656';
+import { tileVars } from './layout.js?v=20261215-172656';
 
 // Como importar: o texto da tab (brands.js → importar) ou o do tipo de análise
 const importarDe = (A, tab) => tab?.importar || A.view.importar;
@@ -69,7 +69,7 @@ function painelEmBreve(brand, tab) {
 // Menu "Exportar": PDF ou PowerPoint (com capa). Também usado na Overview.
 export function menuExportar() {
   return `<details class="menu-exp">
-    <summary class="btn btn-secondary btn-sm" role="button" aria-haspopup="menu" data-tip-title="Exportar" data-tip="Descarrega esta tab em PDF ou em PowerPoint (com capa e gráficos editáveis).">${icon('download')} Exportar</summary>
+    <summary class="btn btn-secondary btn-sm" role="button" aria-haspopup="menu">${icon('download')} Exportar</summary>
     <div class="menu-lista" role="menu">
       <button type="button" role="menuitem" data-act="exp-pdf" title="Abre a janela de impressão: escolhe Guardar como PDF">${icon('print')}<b>PDF</b></button>
       <button type="button" role="menuitem" data-act="exp-tab" title="Com capa e gráficos editáveis">${icon('slides')}<b>PowerPoint</b></button>
@@ -80,20 +80,20 @@ export function menuExportar() {
 // Tabs com vários Excels: no botão Ficheiro, quantos estão carregados face aos que a tab leva (ex.: 6/8).
 // Tabs de um só Excel e Pivot Tables: 1/1. Sem número fixo (um Excel por área), mostra só quantos há.
 function contagem(rec, A, tab) {
-  if (!rec?.data) return { html: '', tip: '' };
-  if (!A.view.multi) return { html: ` <b class="fich-n">1/1</b>`, tip: 'Esta tab leva 1 Excel: está carregado.' };
+  if (!rec?.data) return '';
+  if (!A.view.multi) return ` <b class="fich-n" title="Esta tab leva 1 Excel: está carregado.">1/1</b>`;
   const n = rec.data.pivot ? 1 : rec.data.ficheiros?.length || 1;
   const total = rec.data.pivot ? 1 : tab.excels;
   const txt = total ? `${n}/${total}` : String(n);
   const tip = total ? `${n}/${total} Excels carregados${n < total ? `: faltam ${total - n}` : ': estão todos'}.` : `${n} ${n === 1 ? 'Excel carregado' : 'Excels carregados'}.`;
-  return { html: ` <b class="fich-n${total && n < total ? ' falta' : ''}">${txt}</b>`, tip };
+  return ` <b class="fich-n${total && n < total ? ' falta' : ''}" title="${tip}">${txt}</b>`;
 }
 
 // Menu "Ficheiro": o Excel desta tab, Substituir/Apagar e como importar
 function menuFicheiro(rec, A, m, tab, brand) {
-  const imp = importarDe(A, tab), n = contagem(rec, A, tab);
+  const imp = importarDe(A, tab);
   return `<details class="menu-exp menu-fich">
-    <summary class="btn btn-secondary btn-sm" role="button" aria-haspopup="true" data-tip-title="Ficheiro" data-tip="${esc(`${n.tip} Clica para ver o Excel, substituí-lo, apagá-lo ou ver como se exporta do Qualtrics.`.trim())}">${icon('file')} Ficheiro${n.html}</summary>
+    <summary class="btn btn-secondary btn-sm" role="button" aria-haspopup="true">${icon('file')} Ficheiro${contagem(rec, A, tab)}</summary>
     <div class="menu-lista menu-painel">
       ${A.view.lado ? A.view.lado(rec, m, tab) : `
         <div class="filecard">${icon('file')}<div><div class="fn">${esc(rec.fileName)}</div><div class="fm">Carregado a ${formatarData(rec.savedAt)} · ${esc(formatarPeriodo(rec.data.periodo))}</div></div></div>
@@ -138,8 +138,8 @@ export function painel(brand, tab, erro) {
   const chipsHtml = `
     ${rec.exemplo ? `<span class="chip" style="background:#ece7fb;color:#4b2a9c">${icon('sparkle')} Dados de exemplo</span>` : ''}
     <div class="barra-seg barra-info" role="group" aria-label="Dados desta tab">
-      <span class="bs-it" tabindex="0" data-tip-title="Período em análise" data-tip="${esc(`De ${formatarPeriodo(rec.data.periodo).replace(' – ', ' a ')}. São as datas do filtro usado no Qualtrics ao exportar o Excel "${rec.fileName}", não a data em que o ficheiro foi carregado (${formatarData(rec.savedAt)}).`)}"><span class="bs-rot">Período</span> <b>${esc(formatarPeriodo(rec.data.periodo))}</b></span>
-      <span class="bs-it" tabindex="0" data-tip-title="${ch.rotulo || 'Respostas'}" data-tip="${ch.rotulo === 'Menções' ? 'Total de vezes que as causas foram escolhidas, somando todos os Excels desta tab.' : ch.rotulo === 'Pessoas' ? 'Número de pessoas que responderam, no período em análise.' : 'Número de respostas no período em análise, segundo o Excel.'}"><span class="bs-rot">${ch.rotulo || 'Respostas'}</span> <b class="num">${fmt(ch.respostas)}</b></span>
+      <span class="bs-it"><span class="bs-rot">Período</span> <b>${esc(formatarPeriodo(rec.data.periodo))}</b> ${info('Período em análise', `De ${formatarPeriodo(rec.data.periodo).replace(' – ', ' a ')}. São as datas do filtro usado no Qualtrics ao exportar o Excel "${rec.fileName}", não a data em que o ficheiro foi carregado (${formatarData(rec.savedAt)}).`)}</span>
+      <span class="bs-it"><span class="bs-rot">${ch.rotulo || 'Respostas'}</span> <b class="num">${fmt(ch.respostas)}</b></span>
     </div>
     <div class="barra-seg barra-acoes" role="group" aria-label="Ações">
       ${menuFicheiro(rec, A, m, tab, brand)}

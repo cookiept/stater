@@ -1087,10 +1087,8 @@ dialog.dlg-def::backdrop { background: rgba(20, 29, 38, .4); backdrop-filter: bl
 .barra-info { margin-right: auto; }
 .chips .barra-info { margin-right: 0; }
 .chips .barra-acoes { margin-left: auto; }
-.bs-it { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; font-size: 14px; white-space: nowrap; cursor: help; border-radius: 0; }
+.bs-it { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; font-size: 14px; white-space: nowrap; border-radius: 0; }
 .bs-it:first-child { border-radius: 9px 0 0 9px; } .bs-it:last-child { border-radius: 0 9px 9px 0; }
-.bs-it:hover { background: var(--surface-mid); }
-.bs-it:focus-visible { outline: 3px solid var(--focus); outline-offset: -1px; }
 .bs-rot { color: var(--text-tertiary); }
 .bs-it b { color: var(--text-primary); font-weight: 600; }
 .barra-acoes .menu-exp > summary.btn { height: 32px; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 0 14px; font-size: 14px; }
