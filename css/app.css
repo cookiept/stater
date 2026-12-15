@@ -972,8 +972,8 @@ canvas.neve-monte.dentro { z-index: 3; }
 /* Gorro de Natal: posição acertada à "cabeça" de cada logo */
 .bh-logo .gorro { left: 26px; top: -15px; width: 32px; rotate: 14deg; }
 .bh-logo[data-marca="brisaautoestradas"] .gorro { left: 24px; top: -15px; rotate: 8deg; }
-.bh-logo[data-marca="viaverde"] .gorro { left: 38px; top: -10px; width: 28px; rotate: 20deg; }
-.bh-logo[data-marca="colibri"] .gorro { left: 21px; top: 2px; width: 24px; rotate: 12deg; }
+.bh-logo[data-marca="viaverde"] .gorro { left: 49px; top: -8px; width: 28px; rotate: 18deg; }
+.bh-logo[data-marca="colibri"] .gorro { left: 35px; top: 1px; width: 24px; rotate: 12deg; }
 .bh-logo[data-marca="controlauto"] .gorro { left: 24px; top: -14px; rotate: 10deg; }
 .bh-logo[data-marca="controlautoitv"] .gorro { left: 26px; top: -15px; rotate: 18deg; }
 .bh-logo[data-marca="nedlinq"] .gorro { left: 31px; top: -13px; rotate: 14deg; }
