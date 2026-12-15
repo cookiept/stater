@@ -1,23 +1,23 @@
 // Stater: rotas, desenho da página e ações (upload, apagar, exportar).
 // O resto está em módulos: store (browser), analises (tipos de análise), layout (menu e topo),
 // painel (tab de marca), overview (Grupo Brisa) e views/ (uma vista por tipo de análise).
-import { GROUP, brandById, applyTheme } from './brands.js?v=20261215-144323';
-import { logo } from './logos.js?v=20261215-144323';
-import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261215-144323';
-import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261215-144323';
-import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261215-144323';
-import { limparGraficos } from './charts.js?v=20261215-144323';
-import { exemplos } from './exemplo.js?v=20261215-144323';
-import { store, meta, abertas, guardarAbertas, pref } from './store.js?v=20261215-144323';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-144323';
-import { sidebar, topbar } from './layout.js?v=20261215-144323';
-import { desenharPontos } from './pontos.js?v=20261215-144323';
-import { ligarNeve } from './neve.js?v=20261215-144323';
-import { definicoes, ligarDefinicoes } from './definicoes.js?v=20261215-144323';
-import { painel } from './painel.js?v=20261215-144323';
-import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261215-144323';
-import { ligarEscolhas } from './escolha.js?v=20261215-144323';
-import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261215-144323';
+import { GROUP, brandById, applyTheme } from './brands.js?v=20261215-150437';
+import { logo } from './logos.js?v=20261215-150437';
+import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261215-150437';
+import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261215-150437';
+import { exportarGrafico, exportarTab, exportarOverview, exportarMarca, imprimir } from './export.js?v=20261215-150437';
+import { limparGraficos } from './charts.js?v=20261215-150437';
+import { exemplos } from './exemplo.js?v=20261215-150437';
+import { store, meta, abertas, guardarAbertas, pref } from './store.js?v=20261215-150437';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-150437';
+import { sidebar, topbar } from './layout.js?v=20261215-150437';
+import { desenharPontos } from './pontos.js?v=20261215-150437';
+import { ligarNeve } from './neve.js?v=20261215-150437';
+import { definicoes, ligarDefinicoes } from './definicoes.js?v=20261215-150437';
+import { painel } from './painel.js?v=20261215-150437';
+import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261215-150437';
+import { ligarEscolhas } from './escolha.js?v=20261215-150437';
+import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261215-150437';
 
 // ---------- Estado ----------
 // Último ficheiro recusado (aviso no painel); limpa ao mudar de página
@@ -38,6 +38,18 @@ async function exportar(oque, id) {
     toast('A preparar o PowerPoint…');
     if (!r.brand) {
       await exportarOverview(GROUP, dadosOverview());
+    } else if (oque === 'marca') {
+      const itens = [];
+      for (const tab of r.brand.tabs) {
+        const A = analiseDe(tab), rec = vistaDe(A, store.get(r.brand.id, tab.id));
+        if (!rec || !A?.view.exportar) continue;
+        try {
+          const e = A.view.exportar(rec, r.brand, meta(r.brand.id), tab);
+          itens.push({ tab, e, sub: formatarPeriodo(rec.data.periodo) + (rec.exemplo ? ' · dados de exemplo' : '') });
+        } catch { /* tab com dados incompletos: fica de fora */ }
+      }
+      if (!itens.length) throw new Error('Ainda não há tabs com dados nesta marca.');
+      await exportarMarca(r.brand, itens);
     } else {
       const rec = vistaDe(analiseDe(r.tab), store.get(r.brand.id, r.tab.id));
       const e = analiseDe(r.tab).view.exportar(rec, r.brand, meta(r.brand.id), r.tab);
@@ -169,6 +181,7 @@ document.addEventListener('click', async e => {
   if (!b || b.disabled) return;
   const r = rota();
   if (b.dataset.act === 'exp-tab') exportar('tab');
+  if (b.dataset.act === 'exp-marca') exportar('marca');
   if (b.dataset.act === 'exp-pdf') imprimir();
   if (b.dataset.act === 'repor-ordem' && r.brand) { reporOrdem(r.brand.id, r.tab.id); render(); toast('Ordem original reposta.', 'ok'); return; }
   if (b.dataset.act === 'rm-ficheiro' && r.brand) {

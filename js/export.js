@@ -2,7 +2,7 @@
 // PowerPoint: os gráficos vão como gráficos nativos (clicar com o botão direito > Editar dados no PowerPoint).
 // PDF: usa a impressão do browser ("Guardar como PDF"), com estilos de impressão em css/app.css.
 // O PptxGenJS (vendor/) só é carregado quando alguém exporta.
-import { pelaOrdem } from './arrastar.js?v=20261215-144323';
+import { pelaOrdem } from './arrastar.js?v=20261215-150437';
 
 let pedido = null;
 function biblioteca() {
@@ -107,6 +107,16 @@ export async function exportarTab(b, tab, e, sub) {
   juntarTab(p, b, tab, e, sub);
   encerramento(p);
   await p.writeFile({ fileName: nomeFicheiro([b.name, tab.name]) });
+}
+
+// Relatório da marca: todas as tabs com dados num só PowerPoint (uma capa, as tabs pela ordem do menu, o fecho)
+export async function exportarMarca(b, itens) {
+  const P = await biblioteca();
+  const p = novo(P, b);
+  capaRelatorio(p, b, `Relatório ${b.name}`, `${itens.length}/${b.tabs.length} tabs com dados`);
+  for (const { tab, e, sub } of itens) juntarTab(p, b, tab, e, sub);
+  encerramento(p);
+  await p.writeFile({ fileName: nomeFicheiro([b.name, 'Relatório']) });
 }
 
 // Capa do template claro: linhas coloridas à esquerda, logótipo Brisa Group à direita, título azul

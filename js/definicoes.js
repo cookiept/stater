@@ -1,9 +1,9 @@
 // Página Definições: aparência (modo neve), exportação e dados guardados neste browser.
-import { pref, guardarPref } from './store.js?v=20261215-144323';
-import { icon } from './icons.js?v=20261215-144323';
-import { toast, confirmar } from './ui.js?v=20261215-144323';
-import { ligarNeve } from './neve.js?v=20261215-144323';
-import { BRANDS } from './brands.js?v=20261215-144323';
+import { pref, guardarPref } from './store.js?v=20261215-150437';
+import { icon } from './icons.js?v=20261215-150437';
+import { toast, confirmar } from './ui.js?v=20261215-150437';
+import { ligarNeve } from './neve.js?v=20261215-150437';
+import { BRANDS } from './brands.js?v=20261215-150437';
 
 const interruptor = (k, titulo, texto) => `
   <label class="def-linha">

@@ -1,11 +1,11 @@
 // Painel de uma tab de marca: cabeçalho com chips, upload vazio, "em breve", Resumo e a vista da análise
-import { icon } from './icons.js?v=20261215-144323';
-import { esc, info } from './ui.js?v=20261215-144323';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261215-144323';
-import { fmt } from './stats.js?v=20261215-144323';
-import { store, meta, ordem } from './store.js?v=20261215-144323';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-144323';
-import { tileVars } from './layout.js?v=20261215-144323';
+import { icon } from './icons.js?v=20261215-150437';
+import { esc, info } from './ui.js?v=20261215-150437';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261215-150437';
+import { fmt } from './stats.js?v=20261215-150437';
+import { store, meta, ordem } from './store.js?v=20261215-150437';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261215-150437';
+import { tileVars } from './layout.js?v=20261215-150437';
 
 // Como importar: o texto da tab (brands.js → importar) ou o do tipo de análise
 const importarDe = (A, tab) => tab?.importar || A.view.importar;
@@ -67,12 +67,13 @@ function painelEmBreve(brand, tab) {
 }
 
 // Menu "Exportar": PDF ou PowerPoint (com capa). Também usado na Overview.
-export function menuExportar() {
+export function menuExportar(marca) {
   return `<details class="menu-exp">
     <summary class="btn btn-secondary btn-sm" role="button" aria-haspopup="menu">${icon('download')} Exportar</summary>
     <div class="menu-lista" role="menu">
       <button type="button" role="menuitem" data-act="exp-pdf" title="Abre a janela de impressão: escolhe Guardar como PDF">${icon('print')}<b>PDF</b></button>
       <button type="button" role="menuitem" data-act="exp-tab" title="Com capa e gráficos editáveis">${icon('slides')}<b>PowerPoint</b></button>
+      ${marca ? `<button type="button" role="menuitem" data-act="exp-marca" title="Todas as tabs com dados desta marca num só PowerPoint">${icon('slides')}<b>Relatório da marca</b></button>` : ''}
     </div>
   </details>`;
 }
@@ -140,7 +141,7 @@ export function painel(brand, tab, erro) {
     <span class="chip">${icon('calendar')} Período em análise <b class="chip brand" style="padding:2px 8px">${esc(formatarPeriodo(rec.data.periodo))}</b> ${info('Período em análise', `De ${formatarPeriodo(rec.data.periodo).replace(' – ', ' a ')}. São as datas do filtro usado no Qualtrics ao exportar o Excel "${rec.fileName}", não a data em que o ficheiro foi carregado (${formatarData(rec.savedAt)}).`)}</span>
     <span class="chip">${icon('users')} ${ch.rotulo || 'Respostas'} <b class="num">${fmt(ch.respostas)}</b></span>
     ${menuFicheiro(rec, A, m, tab, brand)}
-    ${menuExportar()}`;
+    ${menuExportar(true)}`;
   return `<section class="panel">
     ${head(chipsHtml)}
     ${avisoErro(erro, ' Os dados anteriores continuam.')}
