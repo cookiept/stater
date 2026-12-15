@@ -971,3 +971,4 @@ input.sw:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 /* Gorro de Natal no logótipo */
 .sb-logo-box { position: relative; display: block; }
 .gorro { position: absolute; left: 36px; top: -17px; width: 26px; height: auto; rotate: 14deg; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.15)); }
+canvas.neve-monte { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 4; }

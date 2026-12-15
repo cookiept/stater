@@ -1,6 +1,6 @@
 // Modo neve: flocos a cair por cima da página, que se acumulam em cima dos cartões grandes
 // (com limite) e que o rato empurra. Tudo num canvas por cima de tudo, sem apanhar cliques.
-import { pref } from './store.js?v=20261215-1109';
+import { pref } from './store.js?v=20261215-1112';
 
 const ALVOS = '.brand-head, .ov-hero2, .ov-card, .panel, .card, .kpi';
 const COL = 4;            // largura de cada coluna de neve acumulada (px)
@@ -8,7 +8,7 @@ const MAX = 16;           // altura máxima da neve em cima de um cartão (px)
 const QTD = { pouca: 70, media: 150, muita: 280 };
 const RAIO_RATO = 90;     // alcance do "sopro" do rato
 
-let cv, c, flocos = [], montes = new WeakMap(), ligado = false, raf = 0, ultimo = 0, t = 0;
+let cv, c, flocos = [], montes = new WeakMap(), ativos = new Set(), ligado = false, raf = 0, ultimo = 0, t = 0;
 const rato = { x: -999, y: -999, vx: 0, vy: 0, t: 0 };
 
 // A neve só cai na área de conteúdo, nunca na barra lateral
@@ -107,6 +107,7 @@ function passo(agora) {
   rato.vx *= 0.85; rato.vy *= 0.85;
   const acumula = pref('neveAcumula');
   const sup = acumula ? superficies() : [];
+  if (!acumula && ativos.size) { for (const m of ativos) m.cv.remove(); ativos.clear(); montes = new WeakMap(); }
   const vento = Math.sin(t * 0.13) * 14 + Math.sin(t * 0.41) * 6;
   // repõe flocos até ao número escolhido
   const falta = alvo() - flocos.filter(f => !f.grao).length;
@@ -146,34 +147,63 @@ function passo(agora) {
     vivos.push(f);
   }
   flocos = vivos;
-  for (const s of sup) { assentarMontes(s); soprarMonte(s); }
+  for (const s of sup) {
+    assentarMontes(s); soprarMonte(s);
+    let soma = 0; for (const v of s.m.h) soma += v;
+    if (Math.abs(soma - (s.m.soma || 0)) > 0.01) { s.m.soma = soma; s.m.sujo = true; }
+    desenharMonte(s);
+  }
+  limparMontes();
   desenhar(sup);
+}
+
+// Neve acumulada: um canvas pequeno por cartão, colado à página (acompanha o scroll sem atraso)
+const PX = 12, PY = MAX + 10;
+function desenharMonte(s) {
+  const m = s.m;
+  if (!m.cv) {
+    m.cv = document.createElement('canvas');
+    m.cv.className = 'neve-monte';
+    m.cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(m.cv);
+    m.ctx = m.cv.getContext('2d');
+    m.el = s.el;
+    ativos.add(m);
+  }
+  const dpr = devicePixelRatio || 1, W = Math.round(s.w + PX * 2), H = PY + 4;
+  const left = Math.round(s.x + scrollX - PX), top = Math.round(s.y + scrollY - PY);
+  if (m.W !== W || m.dpr !== dpr) { m.cv.width = W * dpr; m.cv.height = H * dpr; m.cv.style.width = `${W}px`; m.cv.style.height = `${H}px`; m.W = W; m.dpr = dpr; m.sujo = true; }
+  if (m.left !== left || m.top !== top) { m.cv.style.transform = `translate(${left}px, ${top}px)`; m.left = left; m.top = top; }
+  if (!m.sujo) return;
+  m.sujo = false;
+  const g = m.ctx, h = m.h;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  if (!h.some(v => v > 0.3)) return;
+  let a = 0, b = h.length - 1;
+  while (a < b && h[a] <= 0.05) a++;
+  while (b > a && h[b] <= 0.05) b--;
+  const base = i => PY + curva(s, i * COL + COL / 2) + 1;
+  g.beginPath();
+  g.moveTo(PX + a * COL, base(a));
+  for (let i = a; i <= b; i++) g.lineTo(PX + i * COL + COL / 2, base(i) - h[i]);
+  g.lineTo(PX + (b + 1) * COL, base(b));
+  for (let i = b; i >= a; i--) g.lineTo(PX + i * COL + COL / 2, base(i));
+  g.closePath();
+  g.shadowColor = 'rgba(40,70,110,.28)'; g.shadowBlur = 8; g.shadowOffsetY = 2;
+  g.fillStyle = '#ffffff'; g.fill();
+  g.shadowColor = 'transparent'; g.shadowOffsetY = 0;
+  g.strokeStyle = 'rgba(140,175,210,.8)'; g.lineWidth = 1.2; g.stroke();
+}
+// Tira os montes de cartões que já não existem (mudança de página)
+function limparMontes() {
+  for (const m of ativos) if (!m.el.isConnected) { m.cv.remove(); ativos.delete(m); }
 }
 
 function desenhar(sup) {
   c.clearRect(0, 0, innerWidth, innerHeight);
   c.save();
   c.beginPath(); c.rect(esq, 0, innerWidth - esq, innerHeight); c.clip();
-  // neve acumulada
-  for (const s of sup) {
-    const h = s.m.h;
-    if (!h.some(v => v > 0.3)) continue;
-    // só desenha onde há neve, assente na borda (que desce nos cantos)
-    let a = 0, b = h.length - 1;
-    while (a < b && h[a] <= 0.05) a++;
-    while (b > a && h[b] <= 0.05) b--;
-    const base = i => s.y + curva(s, i * COL + COL / 2) + 1;
-    c.beginPath();
-    c.moveTo(s.x + a * COL, base(a));
-    for (let i = a; i <= b; i++) c.lineTo(s.x + i * COL + COL / 2, base(i) - h[i]);
-    c.lineTo(s.x + (b + 1) * COL, base(b));
-    for (let i = b; i >= a; i--) c.lineTo(s.x + i * COL + COL / 2, base(i));
-    c.closePath();
-    c.shadowColor = 'rgba(40,70,110,.28)'; c.shadowBlur = 8; c.shadowOffsetY = 2;
-    c.fillStyle = '#ffffff'; c.fill();
-    c.shadowColor = 'transparent'; c.shadowOffsetY = 0;
-    c.strokeStyle = 'rgba(140,175,210,.8)'; c.lineWidth = 1.2; c.stroke();
-  }
   // flocos
   for (const f of flocos) {
     c.beginPath();
@@ -221,5 +251,7 @@ export function ligarNeve() {
     document.removeEventListener('pointerleave', sair);
     document.removeEventListener('visibilitychange', visivel);
     cv?.remove(); cv = null; flocos = []; montes = new WeakMap();
+    for (const m of ativos) m.cv.remove();
+    ativos.clear();
   }
 }
