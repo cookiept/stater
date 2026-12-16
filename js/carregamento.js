@@ -1,7 +1,7 @@
 // Ecrã de carregamento: o logo do grupo numa rotunda, com "carros" nas 4 cores sempre a circular
 // (no sentido contrário aos ponteiros, como em Portugal). Os carros são divs com animação CSS de
 // rotação, que continua a andar mesmo quando o browser está ocupado a ler um Excel grande.
-import { logo } from './logos.js?v=20261216-091740';
+import { logo } from './logos.js?v=20261216-150856';
 
 const CORES = ['#f49a1e', '#00853f', '#00b2dc', '#b2bb1e'];
 const CARROS = [

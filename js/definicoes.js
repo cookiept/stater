@@ -1,9 +1,9 @@
 // Definições numa janela por cima da página: aparência, neve e dados guardados neste browser.
-import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261216-091740';
-import { icon } from './icons.js?v=20261216-091740';
-import { toast, confirmar } from './ui.js?v=20261216-091740';
-import { ligarNeve } from './neve.js?v=20261216-091740';
-import { BRANDS } from './brands.js?v=20261216-091740';
+import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261216-150856';
+import { icon } from './icons.js?v=20261216-150856';
+import { toast, confirmar } from './ui.js?v=20261216-150856';
+import { ligarNeve } from './neve.js?v=20261216-150856';
+import { BRANDS } from './brands.js?v=20261216-150856';
 
 const interruptor = (k, titulo, texto) => `
   <label class="def-linha">
@@ -132,7 +132,6 @@ function ligar(raiz, redesenhar) {
     guardarPref(i.dataset.pref, i.checked);
     aplicarAparencia();
     ligarNeve();
-    toast('Definição guardada.', 'ok');
   }));
   raiz.querySelectorAll('[data-pref-v]').forEach(b => b.addEventListener('click', e => {
     if (b.getAttribute('aria-checked') === 'true') return;
