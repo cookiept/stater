@@ -437,7 +437,7 @@ export function parseCes(rows) {
   return { min, max, contagens: Array.from({ length: max - min + 1 }, (_, k) => contagens.get(min + k) || 0), ...resumoBase(rows) };
 }
 
-// ---------- CSAT por grupo de NPS (um Excel por atributo; ex.: Overview CSAT's da Brisa) ----------
+// ---------- CSAT por grupo de NPS (um Excel por atributo) ----------
 export function parseCsatGrupos(rows) {
   const cs = lerCounts(rows);
   const nomeCsat = rows.slice(0, 40).flat().map(texto).find(s => /^csat[_\s-]/i.test(s));

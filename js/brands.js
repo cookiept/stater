@@ -1,11 +1,11 @@
 // Marcas, cores e tabs do Stater.
-// Cores e fontes vêm do "Design System @ Grupo Brisa" (Figma), coleções Base/Brand de cada marca.
+// Cores e fontes vêm do "design system do grupo" (Figma), coleções Base/Brand de cada marca.
 // Colibri e Nedlinq não têm modo próprio no DS: ver notas em cada uma.
 
 export const GROUP = {
   id: 'grupo',
   name: 'Grupo Brisa',
-  // Modo "Brisa" do DS. A fonte oficial é Prometo (licenciada); no protótipo usa-se IBM Plex Sans.
+  // Modo do grupo no DS. A fonte oficial é Prometo (licenciada); no protótipo usa-se IBM Plex Sans.
   font: '"IBM Plex Sans"',
   colors: { darkest: '#074257', dark: '#0f6381', main: '#14789c', light: '#8fd2f8', lightest: '#c5e5fb', on: '#ffffff', ink: '#0f6381' },
   chart: ['#14789c', '#8fd2f8', '#074257', '#0f6381', '#c5e5fb'],
@@ -32,7 +32,7 @@ export const BRANDS = [
   },
   {
     id: 'nedlinq', name: 'Nedlinq', icon: 'nedlinq',
-    // Modo "Nedlinq" existe no DS mas está vazio: usa a identidade Brisa até chegar o DS da Nedlinq.
+    // Modo "Nedlinq" existe no DS mas está vazio: usa a identidade do grupo até chegar o DS da Nedlinq.
     font: '"IBM Plex Sans"',
     colors: { darkest: '#074257', dark: '#0f6381', main: '#14789c', light: '#8fd2f8', lightest: '#c5e5fb', on: '#ffffff', ink: '#0f6381' },
     chart: ['#14789c', '#8fd2f8', '#074257', '#0f6381', '#c5e5fb'],
@@ -77,7 +77,7 @@ export const BRANDS = [
   },
   {
     id: 'brisaautoestradas', name: 'Brisa Autoestradas', icon: 'road',
-    // Modo "Brisa AE" do DS: mesma cor da Brisa, fonte IBM Plex Sans.
+    // Modo desta marca no DS: mesma cor do grupo, fonte IBM Plex Sans.
     font: '"IBM Plex Sans"',
     colors: { darkest: '#074257', dark: '#0f6381', main: '#14789c', light: '#8fd2f8', lightest: '#c5e5fb', on: '#ffffff', ink: '#0f6381' },
     chart: ['#14789c', '#8fd2f8', '#074257', '#0f6381', '#c5e5fb'],

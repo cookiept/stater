@@ -1,5 +1,5 @@
 /* Stater · protótipo
-   Tokens neutros e de estado: "Design System @ Grupo Brisa" (Color/*, Base/*).
+   Tokens neutros e de estado: "design system do grupo" (Color/*, Base/*).
    Tokens de marca (--brand-*) e fonte (--font-brand) são trocados por marca em js/brands.js. */
 
 :root {
@@ -35,7 +35,7 @@
   --font-ui: "IBM Plex Sans", "Noto Sans", system-ui, sans-serif;
   --font-brand: "Noto Sans", system-ui, sans-serif;
 
-  /* Grupo Brisa por omissão */
+  /* Grupo, por omissão */
   --brand-darkest: #074257; --brand-dark: #0f6381; --brand: #14789c; --brand-light: #8fd2f8; --brand-lightest: #c5e5fb; --brand-on: #fff; --brand-ink: #0f6381;
 }
 
@@ -394,7 +394,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; }
    Só o item ativo do menu muda de cor, de forma rápida. */
 .sb-item, .sb-tab, .tile { transition: background-color .12s ease, color .12s ease, box-shadow .12s ease; }
 
-/* ---------- Banner da Overview (cores do logótipo do Grupo Brisa) ---------- */
+/* ---------- Banner da Overview (cores do logótipo do grupo) ---------- */
 .ov-hero { position: relative; overflow: hidden; isolation: isolate; border-radius: 22px; padding: 34px 36px 38px; min-height: 190px;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: center; color: #fff;
   background: radial-gradient(120% 140% at 0% 0%, #0f6381 0%, #074257 55%, #052f3e 100%); }
@@ -696,7 +696,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; }
 /* Símbolo do Stater (S com duas linhas) na barra lateral */
 .sb-mark { width: 29px; height: 32px; display: block; flex: none; }
 
-/* Título Stater: IBM Plex Sans, a letra do Grupo Brisa no protótipo */
+/* Título Stater: IBM Plex Sans, a letra do grupo no protótipo */
 .sb-title { font-family: 'IBM Plex Sans', var(--font-ui), sans-serif; font-weight: 700; font-size: 22px; line-height: 28px; letter-spacing: -.4px; color: #10152a; }
 
 /* Overview: período e nota média numa linha, com ícones */
@@ -899,7 +899,7 @@ body.a-arrastar, body.a-arrastar * { cursor: grabbing !important; user-select: n
 .ov-lg.p3 { width: 80px; height: 80px; left: 66%; top: 6%; }
 .ov-lg.p4 { width: 74px; height: 74px; left: 68%; bottom: 8%; }
 .ov-lg.p5 { width: 64px; height: 64px; left: 86%; top: 38%; }
-/* Gradiente mais forte, com as cores do Grupo Brisa */
+/* Gradiente mais forte, com as cores do grupo */
 .ov-hero2 { background:
   radial-gradient(55% 110% at 0% 0%, #9fd8f5 0%, rgba(159,216,245,0) 70%),
   radial-gradient(45% 100% at 55% 110%, #cfe07a 0%, rgba(207,224,122,0) 70%),

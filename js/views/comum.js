@@ -1,11 +1,11 @@
 // Peças partilhadas pelas vistas: números grandes, cartões de gráfico, tabela ordenável e
 // gráficos que se repetem (barras horizontais de um valor, composição detratores/neutros/promotores).
 // Uma vista nova deve montar-se com estas peças para o Stater ficar igual em todas as tabs.
-import { CORES, fmt } from '../stats.js?v=20261215-172656';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261215-172656';
-import { info, esc, btnPptx } from '../ui.js?v=20261215-172656';
-import { icon } from '../icons.js?v=20261215-172656';
-import { hex, TPL } from '../export.js?v=20261215-172656';
+import { CORES, fmt } from '../stats.js?v=20261216-091740';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261216-091740';
+import { info, esc, btnPptx } from '../ui.js?v=20261216-091740';
+import { icon } from '../icons.js?v=20261216-091740';
+import { hex, TPL } from '../export.js?v=20261216-091740';
 
 // Número grande (KPI). hero = o primeiro, em fundo escuro.
 export const kpi = (rot, val, det, tip, hero = false) => `
@@ -166,7 +166,7 @@ export const pptComposicao = (b, itens) => (s, p) => s.addChart(p.ChartType.bar,
   { name: 'Promotores', labels: itens.map(c => c.nome), values: itens.map(c => c.p) },
 ], { ...b, barDir: 'bar', barGrouping: 'percentStacked', barGapWidthPct: 45, catAxisOrientation: 'maxMin', chartColors: [hex(CORES.det), hex(CORES.neu), hex(CORES.pro)], showValue: false, catAxisLabelFontSize: 10, valAxisLabelFormatCode: '0%' });
 
-// Tabela no estilo do template claro do Grupo Brisa. linhas: arrays de texto; dir: índices alinhados à direita
+// Tabela no estilo do template claro do grupo. linhas: arrays de texto; dir: índices alinhados à direita
 export const pptTabela = (b, cab, linhas, { larg, dir = [] } = {}) => (s) => {
   const st = { fontFace: b.fontFace, fontSize: 10, color: '1A1A1A', valign: 'middle' };
   const corpo = linhas.map((l, i) => l.map((t, j) => ({ text: String(t), options: { ...st, align: dir.includes(j) ? 'right' : 'left', ...(i % 2 ? {} : { fill: { color: TPL.limaClaro } }) } })));

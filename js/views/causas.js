@@ -1,10 +1,10 @@
 // Tab "NPS por Causa Raiz": Relate de Group NPS com a causa raiz (resposta múltipla).
-import { enriquecerCausas, comZeros, npsDe, fmt, sinal, destaques, causasFiaveis, CORES, LIMITES, tomMeta } from '../stats.js?v=20261215-172656';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261215-172656';
-import { info, esc, btnPptx, faixa } from '../ui.js?v=20261215-172656';
-import { baseGrafico, hex, textoDe, TPL } from '../export.js?v=20261215-172656';
-import { guardarOrdemLinhas, comoNaTabela } from './comum.js?v=20261215-172656';
-import { icon } from '../icons.js?v=20261215-172656';
+import { enriquecerCausas, comZeros, npsDe, fmt, sinal, destaques, causasFiaveis, CORES, LIMITES, tomMeta } from '../stats.js?v=20261216-091740';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261216-091740';
+import { info, esc, btnPptx, faixa } from '../ui.js?v=20261216-091740';
+import { baseGrafico, hex, textoDe, TPL } from '../export.js?v=20261216-091740';
+import { guardarOrdemLinhas, comoNaTabela } from './comum.js?v=20261216-091740';
+import { icon } from '../icons.js?v=20261216-091740';
 
 const LIM = LIMITES.amostraPequena;
 
@@ -284,7 +284,7 @@ export const tabelaPptx = (b, brand, cs, meta, comDriver = false) => (s) => {
     { text: `${fmt(c.quota, 1)}%`, options: { ...st, align: 'right' } },
     { text: c.impNps == null ? '–' : um(c.impNps), options: { ...st, align: 'right' } },
   ]);
-  // Estilo do template claro do Grupo Brisa: cabeçalho verde sem fundo, linhas alternadas em verde-lima claro
+  // Estilo do template claro do grupo: cabeçalho verde sem fundo, linhas alternadas em verde-lima claro
   const zebra = linhasT.map((l, i) => (i % 2 ? l : l.map(c => ({ ...c, options: { ...c.options, fill: { color: TPL.limaClaro } } }))));
   s.addTable([cab.map(t => ({ text: t, options: { ...st, bold: true, color: TPL.verde, border: [{ type: 'solid', pt: 1, color: TPL.lima }, { type: 'none' }, { type: 'solid', pt: 1, color: TPL.lima }, { type: 'none' }] } })), ...zebra],
     { x: b.x, y: b.y, w: b.w, h: 5.3, colW: comDriver ? [3.2, 1.6, 0.8, 1.0, 1.0, 1.0, 1.1, 1.2, 1.33] : [4.0, 0.9, 1.1, 1.2, 1.2, 1.2, 1.3, 1.33], fontFace: b.fontFace, border: { type: 'none' }, rowH: 0.28, autoPage: linhasT.length > 16, autoPageRepeatHeader: true, autoPageSlideStartY: 1.45 });

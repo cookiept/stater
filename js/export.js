@@ -2,7 +2,7 @@
 // PowerPoint: os gráficos vão como gráficos nativos (clicar com o botão direito > Editar dados no PowerPoint).
 // PDF: usa a impressão do browser ("Guardar como PDF"), com estilos de impressão em css/app.css.
 // O PptxGenJS (vendor/) só é carregado quando alguém exporta.
-import { pelaOrdem } from './arrastar.js?v=20261215-172656';
+import { pelaOrdem } from './arrastar.js?v=20261216-091740';
 
 let pedido = null;
 function biblioteca() {
@@ -18,9 +18,9 @@ function biblioteca() {
 }
 
 export const hex = c => String(c).replace('#', '').toUpperCase();
-// Template claro do Grupo Brisa: títulos em Prometo, texto em Verdana, azul 1B93BE
+// Template claro do grupo: títulos em Prometo, texto em Verdana, azul 1B93BE
 export const TPL = { titulo: 'Prometo', texto: 'Verdana', azul: '1B93BE', verde: '006531', lima: 'ABBF08', limaClaro: 'F2F5DC', cinza: '595959', claro: 'EEF6F9' };
-const IMG = { logo: 'assets/pptx/brisa-group.png', logoPeq: 'assets/pptx/brisa-group-pequeno.png', linhas: 'assets/pptx/linhas-capa.png' };
+const IMG = { logo: 'assets/pptx/grupo.png', logoPeq: 'assets/pptx/grupo-pequeno.png', linhas: 'assets/pptx/linhas-capa.png' };
 export const fonte = () => TPL.texto;
 export const textoDe = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); };
 
@@ -109,7 +109,7 @@ export async function exportarTab(b, tab, e, sub) {
   await p.writeFile({ fileName: nomeFicheiro([b.name, tab.name]) });
 }
 
-// Capa do template claro: linhas coloridas à esquerda, logótipo Brisa Group à direita, título azul
+// Capa do template claro: linhas coloridas à esquerda, logótipo do grupo à direita, título azul
 function capaRelatorio(p, b, titulo, sub) {
   const s = p.addSlide();
   s.background = { color: 'FFFFFF' };

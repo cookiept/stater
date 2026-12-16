@@ -1,4 +1,4 @@
-// Marcas reais, em SVG, tiradas do Figma do Grupo Brisa (cores originais).
+// Marcas reais, em SVG, tiradas do Figma do grupo (cores originais).
 // Nedlinq: o Figma não tem o logótipo; usa o símbolo do logótipo enviado pelo Gonçalo (PNG).
 const L = {
   viaverde: '<svg viewBox="-2.03 -10.67 105.64 105.64"><path fill="#009b3a" d="M95.57 1.347C89.509 1.347 82.55 6.285 80.081 12.402L55.333 73.571C52.976 79.464 46.298 84.234 40.405 84.29L20.259 84.29L20.259 82.943C26.151 82.887 32.829 78.117 35.186 72.225L59.935 11.055C62.404 4.995 69.362 0 75.423 0L101.574 0L101.574 1.347L95.57 1.347ZM50.956 24.243C48.43 18.239 41.584 13.412 35.523 13.412L0 13.412L0 14.759L0.112 14.759C6.005 14.815 12.683 19.585 15.04 25.478L32.717 69.25L50.956 24.243Z"/></svg>',
