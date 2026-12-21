@@ -74,6 +74,7 @@ function render() {
     return;
   } else if (!r.brand) {
     c.innerHTML = overview();
+    avisar('stater:html', r);
     montarOverview();
   } else {
     c.innerHTML = `
@@ -83,6 +84,7 @@ function render() {
       </header>
       ${painel(r.brand, r.tab, erro)}`;
     pontosMarca(r.brand);
+    avisar('stater:html', r);
     const A = analiseDe(r.tab);
     const rec = vistaDe(A, store.get(r.brand.id, r.tab.id));
     if (rec && ativa(r.brand, r.tab)) {
@@ -92,7 +94,10 @@ function render() {
     $('#file').multiple = !!A?.view.multi;
     ligarDrop();
   }
+  avisar('stater:render', r);
 }
+// Avisa quem quiser acrescentar coisas à página (a página de teste do aspeto novo)
+const avisar = (nome, r) => document.dispatchEvent(new CustomEvent(nome, { detail: r }));
 
 // ---------- Ações ----------
 // Tabs desta marca (que funcionam) onde um ficheiro deste tipo entra

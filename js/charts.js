@@ -80,13 +80,18 @@ function escurecer(o, vistos = new WeakSet()) {
 }
 
 // Cria o gráfico. A altura vem das opções (altura) e o gráfico acompanha a largura do cartão.
+// Ganchos opcionais (usados só pela página de teste do aspeto novo): `antes` muda as opções, `depois` recebe o gráfico
+export const GANCHOS = { antes: [], depois: [] };
+
 export function desenhar(el, opcoes, altura = 300) {
   if (!el || !window.echarts) return null;
   el.style.height = `${altura}px`;
   const g = window.echarts.init(el, null, { renderer: 'svg' });
+  for (const f of GANCHOS.antes) opcoes = f(opcoes, el) || opcoes;
   if (document.documentElement.dataset.tema === 'escuro') escurecer(opcoes);
   g.setOption(opcoes);
   ativos.push(g);
+  for (const f of GANCHOS.depois) f(g, el, opcoes);
   if (!observador && 'ResizeObserver' in window) {
     observador = new ResizeObserver(() => ativos.forEach(c => { try { c.resize(); } catch { /* removido */ } }));
   }

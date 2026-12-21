@@ -68,12 +68,18 @@ export function ligarAlternar(id, fn) {
 // Ordem atual de cada tabela (a que se vê no ecrã), para o PowerPoint sair igual
 const ORDEM_LINHAS = new Map();
 const chaveLinha = c => `${c.driver ?? ''}|${c.nome}`;
+// Filtros rápidos por tabela (só a página de teste do aspeto novo os liga): id -> função que diz que linhas ficam.
+// Com um filtro ligado, o PowerPoint leva só as linhas que se veem no ecrã.
+export const FILTRO_RAPIDO = new Map();
+// Linhas e função de repintar de cada tabela, para quem quiser contar ou repintar de fora
+export const TABELAS = new Map();
 export const guardarOrdemLinhas = (id, lista) => ORDEM_LINHAS.set(id, lista.map(chaveLinha));
 export const comoNaTabela = (id, itens) => {
   const o = ORDEM_LINHAS.get(id);
   if (!o) return itens;
   const pos = new Map(o.map((k, i) => [k, i]));
-  return [...itens].sort((a, b) => (pos.get(chaveLinha(a)) ?? 1e9) - (pos.get(chaveLinha(b)) ?? 1e9));
+  const lista = FILTRO_RAPIDO.has(id) ? itens.filter(c => pos.has(chaveLinha(c))) : itens;
+  return [...lista].sort((a, b) => (pos.get(chaveLinha(a)) ?? 1e9) - (pos.get(chaveLinha(b)) ?? 1e9));
 };
 
 // Liga a ordenação e a procura. Linhas com zero ficam sempre no fim.
@@ -89,8 +95,10 @@ export function ligarTabela(id, itens, linha, { chave: k0 = 'total', dir: d0 = -
       if (x == null || y == null) return (x == null) - (y == null);
       return (typeof x === 'string' ? x.localeCompare(y, 'pt') : x - y) * dir;
     });
-    guardarOrdemLinhas(id, todas);
-    const lista = todas.filter(c => c.nome.toLowerCase().includes(q));
+    const f = FILTRO_RAPIDO.get(id);
+    const vistas = f ? todas.filter(f) : todas;
+    guardarOrdemLinhas(id, vistas);
+    const lista = vistas.filter(c => c.nome.toLowerCase().includes(q));
     tbody.innerHTML = lista.map(linha).join('') || `<tr><td colspan="${ncol}" class="muted">${esc(vazio)}</td></tr>`;
     document.querySelectorAll(`#tbl-${id} th`).forEach(th => th.removeAttribute('aria-sort'));
     document.querySelector(`#tbl-${id} [data-sort="${chave}"]`)?.closest('th').setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
@@ -102,6 +110,7 @@ export function ligarTabela(id, itens, linha, { chave: k0 = 'total', dir: d0 = -
     pintar();
   }));
   document.getElementById(`q-${id}`)?.addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); pintar(); });
+  TABELAS.set(id, { itens, pintar });
   pintar();
   return pintar;
 }
