@@ -3,7 +3,7 @@ import { enriquecerCausas, comZeros, npsDe, fmt, sinal, destaques, causasFiaveis
 import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261216-150856';
 import { info, esc, btnPptx, faixa } from '../ui.js?v=20261216-150856';
 import { baseGrafico, hex, textoDe, TPL } from '../export.js?v=20261216-150856';
-import { guardarOrdemLinhas, comoNaTabela, FILTRO_RAPIDO, TABELAS } from './comum.js?v=20261216-150856';
+import { guardarOrdemLinhas, comoNaTabela } from './comum.js?v=20261216-150856';
 import { icon } from '../icons.js?v=20261216-150856';
 
 const LIM = LIMITES.amostraPequena;
@@ -235,10 +235,8 @@ export function mount(rec, brand, meta) {
       if (x == null || y == null) return (x == null) - (y == null);
       return (typeof x === 'string' ? x.localeCompare(y, 'pt') : x - y) * dir;
     });
-    const f = FILTRO_RAPIDO.get('causas');
-    const vistas = f ? todas.filter(f) : todas;
-    guardarOrdemLinhas('causas', vistas);
-    const lista = vistas.filter(c => c.nome.toLowerCase().includes(q));
+    guardarOrdemLinhas('causas', todas);
+    const lista = todas.filter(c => c.nome.toLowerCase().includes(q));
     if (!ds) { tbody.innerHTML = linhas(lista, meta, dz.pior); }
     else {
       // Separador por driver: uma linha com o nome do driver e, por baixo, as suas causas
@@ -259,7 +257,6 @@ export function mount(rec, brand, meta) {
     pintar();
   }));
   document.getElementById('q-causa').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); pintar(); });
-  TABELAS.set('causas', { itens: cs, pintar });
   pintar();
 }
 
