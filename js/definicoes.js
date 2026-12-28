@@ -1,9 +1,9 @@
 // Definições numa janela por cima da página: aparência, neve e dados guardados neste browser.
-import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261228-140750';
-import { icon } from './icons.js?v=20261228-140750';
-import { toast, confirmar } from './ui.js?v=20261228-140750';
-import { ligarNeve } from './neve.js?v=20261228-140750';
-import { BRANDS } from './brands.js?v=20261228-140750';
+import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261228-141917';
+import { icon } from './icons.js?v=20261228-141917';
+import { toast, confirmar } from './ui.js?v=20261228-141917';
+import { ligarNeve } from './neve.js?v=20261228-141917';
+import { BRANDS } from './brands.js?v=20261228-141917';
 
 const interruptor = (k, titulo, texto) => `
   <label class="def-linha">
@@ -55,8 +55,12 @@ function conteudo(id) {
       <p class="def-intro">Apaga os Excels de todas as tabs, os objetivos e as definições deste browser.</p>
       <div class="def-perigo">
         <span class="def-txt"><b>Apagar todos os dados</b><span>Esta ação é permanente. Guarda uma cópia antes, em Dados.</span></span>
-        <button type="button" class="btn btn-danger btn-sm" data-def="apagar">${icon('trash')} Apagar tudo</button>
-      </div>`;
+        <button type="button" class="btn btn-danger btn-sm" data-def="apagar" aria-expanded="false" aria-controls="def-apagar">${icon('trash')} Apagar tudo</button>
+      </div>
+      <form class="def-apagar" id="def-apagar" hidden>
+        <label class="def-conf"><span>Para confirmar, escreve <b>APAGAR</b> abaixo</span><input type="text" autocomplete="off" spellcheck="false"></label>
+        <div class="def-btns"><button type="button" class="btn btn-secondary btn-sm" data-def="cancelar">Cancelar</button><button class="btn btn-danger btn-sm" disabled>Apagar todos os dados</button></div>
+      </form>`;
 }
 
 // Abre a janela de Definições por cima da página atual
@@ -86,26 +90,6 @@ export function abrirDefinicoes(redesenhar, inicial = 'aparencia') {
   d.addEventListener('close', () => d.remove());
   document.body.appendChild(d);
   d.showModal();
-}
-
-// Apagar tudo só avança depois de escrever APAGAR (em maiúsculas)
-function confirmarEscrito() {
-  return new Promise(resolve => {
-    const d = document.createElement('dialog');
-    d.className = 'dlg-perigo';
-    d.innerHTML = `<h3>Apagar todos os dados</h3>
-      <div class="aviso-perigo">${icon('alert')}<span>Esta ação é permanente e não pode ser desfeita.</span></div>
-      <label class="def-conf"><span>Para confirmar, escreve <b>APAGAR</b> abaixo</span><input type="text" autocomplete="off" spellcheck="false" aria-label="Escreve APAGAR para confirmar"></label>
-      <div class="row"><button class="btn btn-secondary" value="no">Cancelar</button><button class="btn btn-danger" value="yes" disabled>Apagar todos os dados</button></div>`;
-    document.body.appendChild(d);
-    const campo = d.querySelector('input'), ok = d.querySelector('[value="yes"]');
-    campo.addEventListener('input', () => { ok.disabled = campo.value.trim() !== 'APAGAR'; });
-    campo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!ok.disabled) d.close('yes'); } });
-    d.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) d.close(b.value); });
-    d.addEventListener('close', () => { resolve(d.returnValue === 'yes'); d.remove(); });
-    d.showModal();
-    campo.focus();
-  });
 }
 
 // Troca de tema com animação: a nova cor abre-se num círculo a partir do botão clicado
@@ -169,8 +153,24 @@ function ligar(raiz, redesenhar) {
       toast('Este ficheiro não é uma cópia do Stater.', 'erro');
     }
   });
-  raiz.querySelector('[data-def="apagar"]')?.addEventListener('click', async () => {
-    if (!await confirmarEscrito()) return;
+  // Apagar tudo: a confirmação abre por baixo do botão e só avança depois de escrever APAGAR (em maiúsculas)
+  const abrir = raiz.querySelector('[data-def="apagar"]'), conf = raiz.querySelector('#def-apagar');
+  if (!conf) return;
+  const campo = conf.querySelector('input'), ok = conf.querySelector('.btn-danger');
+  const mostrar = v => {
+    conf.hidden = !v;
+    abrir.disabled = v;
+    abrir.setAttribute('aria-expanded', String(v));
+    campo.value = '';
+    ok.disabled = true;
+    (v ? campo : abrir).focus();
+  };
+  abrir.addEventListener('click', () => mostrar(true));
+  conf.querySelector('[data-def="cancelar"]').addEventListener('click', () => mostrar(false));
+  campo.addEventListener('input', () => { ok.disabled = campo.value.trim() !== 'APAGAR'; });
+  conf.addEventListener('submit', e => {
+    e.preventDefault();
+    if (campo.value.trim() !== 'APAGAR') return;
     chaves().forEach(k => localStorage.removeItem(k));
     ligarNeve();
     toast('Dados apagados.');

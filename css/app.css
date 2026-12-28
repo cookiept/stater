@@ -967,7 +967,9 @@ html.tema-a-mudar, html.tema-a-mudar * { transition: background-color .4s, color
 
 .aviso-perigo { display: flex; align-items: center; gap: 10px; margin: 6px 0 16px; padding: 10px 12px; border-radius: 10px; background: #fdecea; color: #8a1c12; font-size: 13.5px; font-weight: 500; border: 1px solid #f6c9c3; }
 .aviso-perigo .ico { width: 18px; height: 18px; flex: none; }
-.dlg-perigo .def-conf { margin-top: 0; }
+.def-apagar { margin-top: 18px; }
+.def-apagar[hidden] { display: none; }
+.def-apagar .def-btns { justify-content: flex-end; flex-wrap: wrap; }
 
 /* Gorro de Natal no logótipo */
 .sb-logo-box { position: relative; display: block; }
@@ -1018,6 +1020,7 @@ html[data-tema="escuro"] :is(.fich-n, .faixa.good) { background: var(--success-l
 html[data-tema="escuro"] .faixa.mid { box-shadow: none; }
 html[data-tema="escuro"] :is(.badge.example, .alert.example) { background: #2b2440; color: #c9b8ff; }
 html[data-tema="escuro"] .aviso-ficticio { background: #3a3116; color: #f1cf6e; }
+html[data-tema="escuro"] .btn-danger { background: var(--detractor); }
 html[data-tema="escuro"] input.sw { background: #3a3e45; }
 html[data-tema="escuro"] .card-head .pega { color: var(--text-tertiary); }
 /* Logótipos: o do Stater fica claro; os das marcas ficam num fundo branco para se verem bem */
