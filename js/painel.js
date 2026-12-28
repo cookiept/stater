@@ -1,11 +1,11 @@
 // Painel de uma tab de marca: cabeçalho com chips, upload vazio, "em breve", Resumo e a vista da análise
-import { icon } from './icons.js?v=20261228-112645';
-import { esc, info } from './ui.js?v=20261228-112645';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261228-112645';
-import { fmt } from './stats.js?v=20261228-112645';
-import { store, meta, ordem, nomeCompleto } from './store.js?v=20261228-112645';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-112645';
-import { tileVars } from './layout.js?v=20261228-112645';
+import { icon } from './icons.js?v=20261228-113037';
+import { esc, info } from './ui.js?v=20261228-113037';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261228-113037';
+import { fmt } from './stats.js?v=20261228-113037';
+import { store, meta, ordem } from './store.js?v=20261228-113037';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-113037';
+import { tileVars } from './layout.js?v=20261228-113037';
 
 // Quantos ficheiros entram na tab, para o "Como importar"
 function quantos(A, tab) {
@@ -25,11 +25,11 @@ function avisoErro(erro, extra = '') {
 }
 
 // Passos do "Como importar": as variáveis já estão cruzadas no Stats iQ, numa análise com o nome da tab
-const tituloImportar = tab => `Como importar os dados de ${nomeCompleto(tab)}`;
+const tituloImportar = tab => `Como importar os dados de ${tab.name}`;
 function passosHtml(A, tab) {
   const q = quantos(A, tab), um = q === '1';
   const passos = [
-    `No Stats iQ, abre <b>${esc(nomeCompleto(tab))}</b>.`,
+    `No Stats iQ, abre <b>${esc(tab.name)}</b>.`,
     um ? 'Faz o download do Excel.' : `Faz o download ${/^\d+$/.test(q) ? `dos <b>${q}</b> Excels` : `dos Excels${q === 'vários' ? '' : ` (${esc(q)})`}`}.`,
     um ? 'Submete o ficheiro nesta página.' : 'Submete os ficheiros nesta página.',
   ];
@@ -120,7 +120,6 @@ function resumoHtml(r) {
 }
 
 export function painel(brand, tab, erro) {
-  const touchpoint = tab.touchpoint ? `<span class="bs-it"><span class="bs-rot">Touchpoint</span> <b>${esc(tab.touchpoint)}</b></span>` : '';
   const A = analiseDe(tab);
   const rec = vistaDe(A, store.get(brand.id, tab.id));
   const head = (chipsHtml = '') => `
@@ -131,14 +130,13 @@ export function painel(brand, tab, erro) {
     </div>`;
   if (tab.off) return `<section class="panel">${head()}<div class="soon-panel"><div class="big">${icon(tab.icon)}</div><h3>Tab desativada</h3><p>${esc(tab.off)}</p></div></section>`;
   if (!ativa(brand, tab)) return `<section class="panel">${head()}${painelEmBreve(brand, tab)}</section>`;
-  if (!rec) return `<section class="panel">${head(touchpoint && `<div class="barra-seg barra-info">${touchpoint}</div>`)}${painelVazio(A, erro, tab)}</section>`;
+  if (!rec) return `<section class="panel">${head()}${painelVazio(A, erro, tab)}</section>`;
 
   const m = meta(brand.id);
   const ch = A.view.chips(rec, tab);
   const chipsHtml = `
     ${rec.exemplo ? `<span class="chip" style="background:#ece7fb;color:#4b2a9c">${icon('sparkle')} Dados de exemplo</span>` : ''}
     <div class="barra-seg barra-info" role="group" aria-label="Dados desta tab">
-      ${touchpoint}
       <span class="bs-it"><span class="bs-rot">Período</span> <b>${esc(formatarPeriodo(rec.data.periodo))}</b> ${info('Período em análise', `De ${formatarPeriodo(rec.data.periodo).replace(' – ', ' a ')}. São as datas do filtro usado no Qualtrics ao exportar o Excel "${rec.fileName}", não a data em que o ficheiro foi carregado (${formatarData(rec.savedAt)}).`)}</span>
       <span class="bs-it"><span class="bs-rot">${ch.rotulo || 'Respostas'}</span> <b class="num">${fmt(ch.respostas)}</b></span>
     </div>
