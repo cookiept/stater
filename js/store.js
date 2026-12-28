@@ -1,5 +1,5 @@
 // Tudo o que o Stater guarda no browser (localStorage). Nada sai do computador.
-import { brandById } from './brands.js?v=20261228-112204';
+import { brandById } from './brands.js?v=20261228-112645';
 
 const chave = (b, t) => `stater:v1:${b}:${t}`;
 
@@ -9,6 +9,9 @@ export const store = {
   set(b, t, v) { localStorage.setItem(chave(b, t), JSON.stringify(v)); },
   del(b, t) { localStorage.removeItem(chave(b, t)); },
 };
+
+// Nome da tab com o touchpoint, quando tem um (ex.: "NPS por Driver - Adesão")
+export const nomeCompleto = tab => (tab.touchpoint ? `${tab.name} - ${tab.touchpoint}` : tab.name);
 
 // Objetivo de NPS de cada marca (definido na Overview)
 export const meta = id => {

@@ -1,25 +1,25 @@
 // Stater: rotas, desenho da página e ações (upload, apagar, exportar).
 // O resto está em módulos: store (browser), analises (tipos de análise), layout (menu e topo),
 // painel (tab de marca), overview (grupo) e views/ (uma vista por tipo de análise).
-import { GROUP, brandById, applyTheme } from './brands.js?v=20261228-112204';
-import { logo } from './logos.js?v=20261228-112204';
-import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261228-112204';
-import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261228-112204';
-import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261228-112204';
-import { limparGraficos } from './charts.js?v=20261228-112204';
-import { exemplos } from './exemplo.js?v=20261228-112204';
-import { store, meta, abertas, guardarAbertas, pref, aplicarAparencia } from './store.js?v=20261228-112204';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-112204';
-import { sidebar, topbar } from './layout.js?v=20261228-112204';
-import { desenharPontos } from './pontos.js?v=20261228-112204';
-import { descarregarExcel } from './folha.js?v=20261228-112204';
-import { ligarNeve } from './neve.js?v=20261228-112204';
-import { mostrarCarregamento, esconderCarregamento } from './carregamento.js?v=20261228-112204';
-import { abrirDefinicoes } from './definicoes.js?v=20261228-112204';
-import { painel } from './painel.js?v=20261228-112204';
-import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261228-112204';
-import { ligarEscolhas } from './escolha.js?v=20261228-112204';
-import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261228-112204';
+import { GROUP, brandById, applyTheme } from './brands.js?v=20261228-112645';
+import { logo } from './logos.js?v=20261228-112645';
+import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261228-112645';
+import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261228-112645';
+import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261228-112645';
+import { limparGraficos } from './charts.js?v=20261228-112645';
+import { exemplos } from './exemplo.js?v=20261228-112645';
+import { store, nomeCompleto, meta, abertas, guardarAbertas, pref, aplicarAparencia } from './store.js?v=20261228-112645';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-112645';
+import { sidebar, topbar } from './layout.js?v=20261228-112645';
+import { desenharPontos } from './pontos.js?v=20261228-112645';
+import { descarregarExcel } from './folha.js?v=20261228-112645';
+import { ligarNeve } from './neve.js?v=20261228-112645';
+import { mostrarCarregamento, esconderCarregamento } from './carregamento.js?v=20261228-112645';
+import { abrirDefinicoes } from './definicoes.js?v=20261228-112645';
+import { painel } from './painel.js?v=20261228-112645';
+import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261228-112645';
+import { ligarEscolhas } from './escolha.js?v=20261228-112645';
+import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261228-112645';
 
 // ---------- Estado ----------
 // Último ficheiro recusado (aviso no painel); limpa ao mudar de página
@@ -42,10 +42,10 @@ async function exportar(oque, id) {
       await exportarOverview(GROUP, dadosOverview());
     } else {
       const rec = vistaDe(analiseDe(r.tab), store.get(r.brand.id, r.tab.id));
-      const e = analiseDe(r.tab).view.exportar(rec, r.brand, meta(r.brand.id), r.tab);
+      const e = analiseDe(r.tab).view.exportar(rec, r.brand, meta(r.brand.id), r.tab), tab = { ...r.tab, name: nomeCompleto(r.tab) };
       const sub = formatarPeriodo(rec.data.periodo) + (rec.exemplo ? ' · dados de exemplo' : '');
-      if (oque === 'grafico') await exportarGrafico(r.brand, r.tab, e, id, sub);
-      else await exportarTab(r.brand, r.tab, e, sub);
+      if (oque === 'grafico') await exportarGrafico(r.brand, tab, e, id, sub);
+      else await exportarTab(r.brand, tab, e, sub);
     }
     await esconderCarregamento();
     toast('PowerPoint descarregado com sucesso.', 'ok');
@@ -60,7 +60,7 @@ async function exportarExcel() {
   try {
     await mostrarCarregamento('A preparar o Excel…');
     const A = analiseDe(r.tab), rec = vistaDe(A, store.get(r.brand.id, r.tab.id));
-    await descarregarExcel(`${r.brand.name} - ${r.tab.name}`, A.view.exportarExcel(rec, r.brand, meta(r.brand.id)), r.brand.colors.ink);
+    await descarregarExcel(`${r.brand.name} - ${nomeCompleto(r.tab)}`, A.view.exportarExcel(rec, r.brand, meta(r.brand.id)), r.brand.colors.ink);
     await esconderCarregamento();
     toast('Excel descarregado com sucesso.', 'ok');
   } catch (err) {
