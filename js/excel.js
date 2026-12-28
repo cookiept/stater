@@ -440,7 +440,9 @@ export function parseCes(rows) {
 // ---------- CSAT por grupo de NPS (um Excel por atributo) ----------
 export function parseCsatGrupos(rows) {
   const cs = lerCounts(rows);
-  const nomeCsat = rows.slice(0, 40).flat().map(texto).find(s => /^csat[_\s-]/i.test(s));
+  // O nome vem numa célula só dele ou, noutros Excels, só no título ("… relationship between (Group) NPS… and CSAT_Serviço")
+  const celulas = rows.slice(0, 40).flat().map(texto);
+  const nomeCsat = celulas.find(s => /^csat[_\s-]/i.test(s)) || celulas.map(s => s.match(/\bcsat[_\s-].+?(?=\s+(?:and|vs\.?)\s|\s+-\s|$)/i)?.[0]).find(Boolean);
   if (!cs || !cs.every(g => grupoDe(g.nome)) || !nomeCsat)
     throw new FicheiroErrado('Nesta tab entra o Relate de "(Group) NPS" com um CSAT (um Excel por CSAT).', ['Uma variável CSAT (ex.: CSAT_EficiênciaServiço)', 'A tabela "Counts" com "Count of Detrator / Passivo / Promotor"']);
   const porGrupo = { d: null, n: null, p: null };
