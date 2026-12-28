@@ -1,11 +1,11 @@
 // Painel de uma tab de marca: cabeçalho com chips, upload vazio, "em breve", Resumo e a vista da análise
-import { icon } from './icons.js?v=20261228-144424';
-import { esc, info } from './ui.js?v=20261228-144424';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261228-144424';
-import { fmt } from './stats.js?v=20261228-144424';
-import { store, meta, ordem } from './store.js?v=20261228-144424';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-144424';
-import { tileVars } from './layout.js?v=20261228-144424';
+import { icon } from './icons.js?v=20261228-153030';
+import { esc, info } from './ui.js?v=20261228-153030';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261228-153030';
+import { fmt } from './stats.js?v=20261228-153030';
+import { store, meta, ordem } from './store.js?v=20261228-153030';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-153030';
+import { tileVars } from './layout.js?v=20261228-153030';
 
 // Quantos ficheiros entram na tab, para o "Como importar"
 function quantos(A, tab) {
@@ -32,7 +32,6 @@ function passosHtml(A, tab) {
     `No Stats iQ, abre <b>${esc(tab.name)}</b>.`,
     um ? 'Faz o download do Excel.' : `Faz o download ${/^\d+$/.test(q) ? `dos <b>${q}</b> Excels` : `dos Excels${q === 'vários' ? '' : ` (${esc(q)})`}`}.`,
     um ? 'Submete o ficheiro nesta página.' : 'Submete os ficheiros nesta página.',
-    ...(A.view.combinar ? ['Opcional: para comparar os meses, submete também a exportação do dashboard com o NPS por mês.'] : []),
   ];
   return `<ol class="passos">${passos.map((t, i) => `<li><span class="passo-n">${i + 1}</span><span>${t}</span></li>`).join('')}</ol>`;
 }

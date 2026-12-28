@@ -1,10 +1,10 @@
 // NPS por mês a partir da exportação do dashboard (o NPS de cada mês já calculado, sem as notas de 0 a 10).
 // Junta-se ao Excel normal da tab NPS: escolhe-se um período e compara-se com o anterior e com o do ano anterior.
-import { fmt, LIMITES, CORES } from '../stats.js?v=20261228-144424';
-import { junta, desenhar, grad, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261228-144424';
-import { info, esc } from '../ui.js?v=20261228-144424';
-import { hex } from '../export.js?v=20261228-144424';
-import { kpi, kpis, cartao } from './comum.js?v=20261228-144424';
+import { fmt, LIMITES, CORES } from '../stats.js?v=20261228-153030';
+import { junta, desenhar, grad, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261228-153030';
+import { info, esc } from '../ui.js?v=20261228-153030';
+import { hex } from '../export.js?v=20261228-153030';
+import { kpi, kpis, cartao } from './comum.js?v=20261228-153030';
 
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 export const nomeMes = m => `${MES[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
