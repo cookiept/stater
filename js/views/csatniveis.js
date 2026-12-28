@@ -1,10 +1,10 @@
 // Tipo "CSAT por níveis": um Excel do Relate de "(Group) NPS" com um CSAT respondido por palavras
 // (ex.: Insatisfeito, Neutro, Satisfeito). Sem notas de 0 a 10, por isso mostra percentagens e não médias.
-import { CORES, fmt, LIMITES } from '../stats.js?v=20261228-130209';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from '../charts.js?v=20261228-130209';
-import { esc } from '../ui.js?v=20261228-130209';
-import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-130209';
-import { kpi, kpis, cartao, tabelaHtml, ligarTabela, pptTabela, comoNaTabela } from './comum.js?v=20261228-130209';
+import { CORES, fmt, LIMITES } from '../stats.js?v=20261228-130425';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from '../charts.js?v=20261228-130425';
+import { esc } from '../ui.js?v=20261228-130425';
+import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-130425';
+import { kpi, kpis, cartao, tabelaHtml, ligarTabela, pptTabela, comoNaTabela } from './comum.js?v=20261228-130425';
 
 const GR = [['d', 'Detratores'], ['n', 'Neutros'], ['p', 'Promotores']];
 const COR = { mau: CORES.det, meio: CORES.neu, bom: CORES.pro };

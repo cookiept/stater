@@ -1,15 +1,15 @@
 // Overview do grupo: cartões por marca, gráfico NPS vs objetivo e edição dos objetivos
-import { BRANDS, GROUP } from './brands.js?v=20261228-130209';
-import { icon } from './icons.js?v=20261228-130209';
-import { logo } from './logos.js?v=20261228-130209';
-import { esc, info, def, toast } from './ui.js?v=20261228-130209';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261228-130209';
-import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261228-130209';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261228-130209';
-import { store, meta, dataMetas, guardarMetas, pref } from './store.js?v=20261228-130209';
-import { ativa } from './analises.js?v=20261228-130209';
-import { tileVars } from './layout.js?v=20261228-130209';
-import { menuExportar } from './painel.js?v=20261228-130209';
+import { BRANDS, GROUP } from './brands.js?v=20261228-130425';
+import { icon } from './icons.js?v=20261228-130425';
+import { logo } from './logos.js?v=20261228-130425';
+import { esc, info, def, toast } from './ui.js?v=20261228-130425';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261228-130425';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261228-130425';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261228-130425';
+import { store, meta, dataMetas, guardarMetas, pref } from './store.js?v=20261228-130425';
+import { ativa } from './analises.js?v=20261228-130425';
+import { tileVars } from './layout.js?v=20261228-130425';
+import { menuExportar } from './painel.js?v=20261228-130425';
 
 // Janela "Objetivos de NPS". depois() corre quando se guarda.
 export function editarMetas(depois) {
@@ -74,14 +74,17 @@ export function overview() {
       <button class="btn btn-secondary btn-sm" data-act="metas">${icon('pencil')} Editar objetivos</button>
       ${menuExportar()}
     </div>
-    ${pref('notaDatasFechada') ? '' : `
+    ${pref('notaDatasFechada2') ? '' : `
     <aside class="nota" aria-labelledby="nota-t">
-      <span class="nota-ico">${icon('calendar')}</span>
       <div class="nota-txt">
-        <b id="nota-t">Nota: Datas no Qualtrics</b>
-        <p>Para apanhar os dias completos, usa <b>12:00 AM</b> (meia-noite) no início e <b>11:59 PM</b> (23h59) no fim.</p>
-        <div class="nota-ex"><span>Exemplo:</span><span class="nota-data">1 de janeiro, 12:00 AM</span><span>→</span><span class="nota-data">30 de junho, 11:59 PM</span>
-          <span class="badge mid">Atenção: 12:00 PM é meio-dia</span></div>
+        <h3 id="nota-t">Nota: Datas no Qualtrics</h3>
+        <p>Para apanhar os dias completos, usa <b>12:00 AM</b> (meia-noite) no início e <b>11:59 PM</b> (23h59) no fim. Atenção: <b>12:00 PM</b> é meio-dia.</p>
+        <p class="nota-ex">Exemplo: 1 de janeiro, 12:00 AM → 30 de junho, 11:59 PM.</p>
+      </div>
+      <div class="nota-dia num" aria-hidden="true">
+        <span><i>Início</i><b>12:00 AM</b>meia-noite</span>
+        <span><i></i><b>12:00 PM</b>meio-dia</span>
+        <span><i>Fim</i><b>11:59 PM</b>23h59</span>
       </div>
       <button type="button" class="nota-x" data-act="fechar-nota" aria-label="Fechar nota" title="Fechar">${icon('x')}</button>
     </aside>`}
