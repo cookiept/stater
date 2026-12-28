@@ -92,6 +92,7 @@ export const exemplos = {
       return { ficheiros, periodo: P.periodo, filtros: P.filtros };
     })(),
   },
+  'csat-niveis': { fileName: 'Exemplo – CSAT Geral.xlsx', data: { atributo: 'Geral', niveis: [{ nome: 'Insatisfeito', d: 240, n: 20, p: 15 }, { nome: 'Neutro', d: 160, n: 150, p: 40 }, { nome: 'Satisfeito', d: 60, n: 900, p: 3100 }], ...P } },
   regressao: {
     fileName: 'Exemplo – Regressão CSAT.xlsx',
     data: { variaveis: [{ nome: 'Serviço', imp: 41, coef: 0.38 }, { nome: 'Instalações', imp: 34, coef: 0.31 }, { nome: 'Produtos', imp: 25, coef: 0.24 }], n: 1800, r2: 0.58, ...P },

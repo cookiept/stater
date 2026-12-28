@@ -1,9 +1,9 @@
 // Definições numa janela por cima da página: aparência, neve e dados guardados neste browser.
-import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261228-120910';
-import { icon } from './icons.js?v=20261228-120910';
-import { toast, confirmar } from './ui.js?v=20261228-120910';
-import { ligarNeve } from './neve.js?v=20261228-120910';
-import { BRANDS } from './brands.js?v=20261228-120910';
+import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261228-122440';
+import { icon } from './icons.js?v=20261228-122440';
+import { toast, confirmar } from './ui.js?v=20261228-122440';
+import { ligarNeve } from './neve.js?v=20261228-122440';
+import { BRANDS } from './brands.js?v=20261228-122440';
 
 const interruptor = (k, titulo, texto) => `
   <label class="def-linha">

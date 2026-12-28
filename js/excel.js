@@ -141,6 +141,7 @@ export const TIPOS = {
   textiq: { nome: 'Text iQ (média de quem mencionou cada tema)', analises: ['textiq'] },
   ces: { nome: 'Describe do CES (escala de 1 a 7)', analises: ['ces'] },
   csat: { nome: 'Relate de Group NPS com um CSAT', analises: ['csat-grupos'] },
+  niveis: { nome: 'Relate de Group NPS com um CSAT por níveis (Insatisfeito, Neutro, Satisfeito)', analises: ['csat-niveis', 'grupos', 'breakdown'] },
   regressao: { nome: 'Regressão (relative importance)', analises: ['regressao'] },
   pivot: { nome: 'Pivot Table de Group NPS por driver e área', analises: ['breakdown'] },
   respostas: { nome: 'Exportação das respostas (data e nota do NPS)', analises: ['nps'] },
@@ -157,7 +158,7 @@ export function identificar(rows) {
   const cs = lerCounts(rows);
   if (cs) return cs.every(g => grupoDe(g.nome)) ? 'csat' : 'grupos';
   if (/checked count/i.test(tudo)) return 'causa';
-  if (rows.some(r => lower(r?.[0]) === 'count') && rows.some(r => grupoDe(r?.[0]))) return 'relate';
+  if (rows.some(r => lower(r?.[0]) === 'count') && rows.some(r => grupoDe(r?.[0]))) return eNiveisCsat(rows) ? 'niveis' : 'relate';
   if (/\b(ces|customer effort)\b|esforço/i.test(topo) && /(^|\n)\s*count of/i.test(tudo)) return 'ces';
   if (/\bnps\b/i.test(topo) && /(^|\n)\s*count of/i.test(tudo)) return 'nps';
   return null;
@@ -435,6 +436,26 @@ export function parseCes(rows) {
   if (vals.length < 3 || Math.max(...vals) > 10) throw new FicheiroErrado('Não encontrei a contagem de cada valor do CES.', ['As linhas 1 a 7 com o número de respostas']);
   const min = Math.min(1, ...vals), max = Math.max(7, ...vals);
   return { min, max, contagens: Array.from({ length: max - min + 1 }, (_, k) => contagens.get(min + k) || 0), ...resumoBase(rows) };
+}
+
+// ---------- CSAT respondido por níveis (Insatisfeito, Neutro, Satisfeito) × grupo de NPS ----------
+// A linha a seguir a "Count" tem de ter só níveis de satisfação
+const NIVEIS_CSAT = ESCALAS[1];
+function eNiveisCsat(rows) {
+  const i = rows.findIndex(r => lower(r?.[0]) === 'count');
+  const nomes = i < 0 ? [] : (rows[i + 1] || []).slice(1).map(lower).filter(s => s && s !== 'total');
+  return nomes.length >= 2 && nomes.every(s => NIVEIS_CSAT.includes(s));
+}
+export function parseCsatNiveis(rows) {
+  if (!eNiveisCsat(rows)) {
+    const tipo = identificar(rows);
+    throw new FicheiroErrado(`${tipo ? `Este Excel é um ${TIPOS[tipo].nome}. ` : ''}Nesta tab entra o Relate de "(Group) NPS" com o CSAT.`, ['A tabela "Count" com Detrator, Neutro e Promotor', 'As respostas Insatisfeito, Neutro e Satisfeito']);
+  }
+  const { causas, semRespostas } = lerCausas(rows);
+  const niveis = [...causas, ...semRespostas.map(nome => ({ nome, d: 0, n: 0, p: 0 }))].map(({ nome, d, n, p }) => ({ nome, d, n, p }))
+    .sort((a, b) => NIVEIS_CSAT.indexOf(lower(a.nome)) - NIVEIS_CSAT.indexOf(lower(b.nome)));
+  const nome = rows.slice(0, 5).flat().map(c => texto(c).match(/\bcsat[_\s-]+(.+?)(?=\s+(?:and|vs\.?)\s|$)/i)?.[1]).find(Boolean) || 'Geral';
+  return { atributo: nome === nome.toUpperCase() ? nome[0] + nome.slice(1).toLowerCase() : nome, niveis, ...resumoBase(rows) };
 }
 
 // ---------- CSAT por grupo de NPS (um Excel por atributo) ----------
