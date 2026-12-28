@@ -1,7 +1,7 @@
 // Bolas e bonecos de neve. Agarrar a neve de um cartão e arrastar faz uma bola que cresce enquanto rola;
 // levantar a mão leva a bola pelo ar; largada em cima de outra faz um boneco, largada de alto desfaz-se
 // num monte. Puxar um boneco deita-o abaixo.
-import { topo, altura, raspar, juntarMonte, salpicar, cenoura, grao } from './neve-cartoes.js?v=20261228-104304';
+import { topo, altura, raspar, juntarMonte, salpicar, cenoura, grao } from './neve-cartoes.js?v=20261228-104400';
 
 const R_INI = 5, R_MIN = 8, R_MAX = 28, MAX_BOLAS = 9; // raio ao agarrar, mínimo para ficar bola, máximo
 const GRAV = 1550, V_MAX = 1500;       // queda (px/s², px/s)

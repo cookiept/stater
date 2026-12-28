@@ -1,8 +1,8 @@
 // Modo neve: flocos a cair por cima da página, que se acumulam nos cartões (neve-cartoes.js). Agarrar essa
 // neve faz bolas e bonecos (neve-bolas.js). Aqui ficam os flocos, o rato e o ciclo de desenho.
-import { pref } from './store.js?v=20261228-104304';
-import { superficies, flocoNosCartoes, passoCartoes, apagarCartoes, desenharPedacos } from './neve-cartoes.js?v=20261228-104304';
-import { agarrar, mover, largar, bolaEm, neveEm, aArrastar, passoBolas, desenharBolas, apagarBolas } from './neve-bolas.js?v=20261228-104304';
+import { pref } from './store.js?v=20261228-104400';
+import { superficies, flocoNosCartoes, passoCartoes, apagarCartoes, desenharPedacos } from './neve-cartoes.js?v=20261228-104400';
+import { agarrar, mover, largar, bolaEm, neveEm, aArrastar, passoBolas, desenharBolas, apagarBolas } from './neve-bolas.js?v=20261228-104400';
 
 const QTD = 45;           // flocos a cair ao mesmo tempo
 const RAIO_RATO = 90;     // alcance do "sopro" do rato nos flocos
