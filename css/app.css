@@ -1096,5 +1096,5 @@ dialog.dlg-def::backdrop { background: rgba(20, 29, 38, .4); backdrop-filter: bl
 .barra-acoes .menu-exp:last-child > summary.btn { border-radius: 0 9px 9px 0; }
 .barra-acoes .menu-exp > summary.btn:hover, .barra-acoes .menu-exp[open] > summary.btn { background: var(--surface-mid); box-shadow: none; }
 .barra-acoes .menu-exp > summary.btn:focus-visible { outline: 3px solid var(--focus); outline-offset: -1px; }
-.vistas .seg-toggle button { padding: 5px 12px; }
+.vistas-rot:not(:first-child) { margin-left: 12px; }
 .tbl .name .nm-drv { display: block; font-weight: 400; font-size: 12px; color: var(--text-tertiary); }

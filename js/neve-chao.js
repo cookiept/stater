@@ -1,5 +1,5 @@
 // Neve no fundo do ecrã: uma manta que já lá está quando a página abre e que os flocos vão repondo.
-// As bolas (neve-bolas.js) raspam-na e voltam a juntá-la em montes; o vento leva o pó dos picos.
+// As bolas (neve-bolas.js) raspam-na e voltam a juntá-la em montes.
 export const COL = 4;     // largura de cada coluna de neve acumulada (px)
 const MAX = 22;           // altura da manta de neve (px); os montes feitos com bolas podem passar
 const MONTE = 78;         // altura máxima de um monte (px)
@@ -71,10 +71,10 @@ function assentar(s) {
   }
 }
 
-// ---------- Pedaços soltos: torrões, pó levado pelo vento e a cenoura do boneco ----------
+// ---------- Pedaços soltos: torrões e a cenoura do boneco ----------
 function pedaco(x, y, vx, vy, r, tipo = 'neve') {
   if (pedacos.length > 220) return;
-  pedacos.push({ x, y, vx, vy, r, tipo, vida: tipo === 'po' ? 0.7 + Math.random() * 0.8 : 9, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 9, forma: Array.from({ length: 7 }, () => 0.7 + Math.random() * 0.45) });
+  pedacos.push({ x, y, vx, vy, r, tipo, vida: 9, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 9, forma: Array.from({ length: 7 }, () => 0.7 + Math.random() * 0.45) });
 }
 // Torrões que saltam para os dois lados quando algo se desfaz
 export function salpicar(x, y, larg, n, forca = 1) {
@@ -85,22 +85,11 @@ export function salpicar(x, y, larg, n, forca = 1) {
 }
 export const cenoura = (x, y, r) => pedaco(x, y, 60, -60, r, 'cenoura');
 
-// O vento sopra por rajadas e leva pó do topo dos montes altos
-function vento(s, t) {
-  const h = s.h, rajada = Math.sin(t * 0.55 + s.fase) + Math.sin(t * 1.7) * 0.4;
-  if (rajada < 0.35) return;
-  for (let i = 3; i < h.length - 4; i++) {
-    if (h[i] < MAX + 7 || h[i] < h[i - 1] || h[i] < h[i + 1] || Math.random() > 0.3 * rajada) continue;
-    h[i] -= 0.12;
-    pedaco(s.x + i * COL + Math.random() * 6, s.y - h[i] + Math.random() * 5, 35 + Math.random() * 70 * rajada, -14 + Math.random() * 26, 0.6 + Math.random() * 0.8, 'po');
-  }
-}
-
 function moverPedacos(s, dt) {
   pedacos = pedacos.filter(p => {
     const yAntes = p.y;
     p.vida -= dt; p.rot += p.vr * dt;
-    if (p.tipo === 'po') p.vy += 22 * dt; else { p.vy = Math.min(p.vy + 900 * dt, 900); p.vx *= 1 - 0.6 * dt; }
+    p.vy = Math.min(p.vy + 900 * dt, 900); p.vx *= 1 - 0.6 * dt;
     p.x += p.vx * dt; p.y += p.vy * dt;
     if (p.vida <= 0 || p.y > innerHeight + 20) return false;
     const y = topo(s, p.x);
@@ -113,7 +102,6 @@ export function desenharPedacos(c) {
   for (const p of pedacos) {
     c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
     if (p.tipo === 'cenoura') { c.fillStyle = '#ec7a3c'; c.beginPath(); c.moveTo(-p.r * 0.5, -p.r * 0.28); c.lineTo(p.r, 0); c.lineTo(-p.r * 0.5, p.r * 0.28); c.closePath(); c.fill(); c.restore(); continue; }
-    c.globalAlpha = p.tipo === 'po' ? Math.min(1, p.vida * 1.6) : 1;
     c.beginPath();
     p.forma.forEach((f, j) => { const a = j / p.forma.length * Math.PI * 2; c.lineTo(Math.cos(a) * p.r * f, Math.sin(a) * p.r * f * 0.8); });
     c.closePath();
@@ -159,8 +147,8 @@ function desenharChao(s) {
 }
 
 // Um passo da neve do chão
-export function passoChao(s, dt, t) {
-  assentar(s); vento(s, t);
+export function passoChao(s, dt) {
+  assentar(s);
   let soma = 0; for (let i = 0; i < s.h.length; i++) soma += s.h[i] * (1 + (i % 7) * 0.13);
   if (Math.abs(soma - (s.soma || 0)) > 0.02) { s.soma = soma; s.sujo = true; }
   desenharChao(s);

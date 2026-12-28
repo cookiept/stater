@@ -1,9 +1,9 @@
 // Tab "NPS": distribuição das notas 0–10 (Stats iQ Describe).
-import { resumoNps, fmt, sinal, LIMITES, CORES, corNps, corNpsClaro } from '../stats.js?v=20261228-104708';
-import { base, junta, desenhar, grad, comBrilho, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261228-104708';
-import { info, esc, def, GLOSSARIO, btnPptx, faixa } from '../ui.js?v=20261228-104708';
-import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-104708';
-import { icon } from '../icons.js?v=20261228-104708';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corNps, corNpsClaro } from '../stats.js?v=20261228-105707';
+import { base, junta, desenhar, grad, comBrilho, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261228-105707';
+import { info, esc, def, GLOSSARIO, btnPptx, faixa } from '../ui.js?v=20261228-105707';
+import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-105707';
+import { icon } from '../icons.js?v=20261228-105707';
 
 // ---------- Período e comparação (só com o Excel de respostas, que traz a data de cada resposta) ----------
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -54,7 +54,7 @@ function seletorPeriodo(M) {
     <label class="sr-only" for="p-de">Desde</label><select id="p-de" class="vista-sel" data-act="vista">${ms.map(m => op(`${m}|${M.ate}|${M.comp}`, nomeMes(m), m === M.de)).join('')}</select>
     <span class="muted">até</span>
     <label class="sr-only" for="p-ate">Até</label><select id="p-ate" class="vista-sel" data-act="vista">${ms.map(m => op(`${M.de}|${m}|${M.comp}`, nomeMes(m) + (M.meses.find(x => x.m === m).parcial ? ' (incompleto)' : ''), m === M.ate)).join('')}</select>
-    <span class="vistas-rot" style="margin-left:12px">Comparar com</span>
+    <span class="vistas-rot">Comparar com</span>
     <label class="sr-only" for="p-comp">Comparar com</label><select id="p-comp" class="vista-sel" data-act="vista">${Object.entries(COMP).map(([k, t]) => op(`${M.de}|${M.ate}|${k}`, t, k === M.comp)).join('')}</select>
     ${M.comp !== 'nada' ? `<span class="muted">${M.rotComp ? esc(M.rotComp) : 'sem dados para esse período'}</span>` : ''}
   </div>`;

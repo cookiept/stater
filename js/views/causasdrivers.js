@@ -1,10 +1,10 @@
 // Tipo "Causa Raiz por driver": um Relate de Group NPS com a causa raiz de cada driver (ex.: RC_Marcação,
 // RC_Check-in…), um Excel por driver, carregados de uma vez. Mostra "Todos" (as causas de todos os drivers
 // juntas, cada uma com o seu driver) ou um driver de cada vez. O resto da página é a vista "Causa Raiz" (causas.js).
-import { esc } from '../ui.js?v=20261228-104708';
-import { icon } from '../icons.js?v=20261228-104708';
-import { formatarPeriodo } from '../excel.js?v=20261228-104708';
-import * as C from './causas.js?v=20261228-104708';
+import { esc } from '../ui.js?v=20261228-105707';
+import { icon } from '../icons.js?v=20261228-105707';
+import { formatarPeriodo } from '../excel.js?v=20261228-105707';
+import * as C from './causas.js?v=20261228-105707';
 
 const TODOS = '*', JUNTO = '*junto'; // todos separados por driver, ou todas as causas numa só lista
 export const multi = true;
@@ -56,12 +56,17 @@ export function preparar(rec) {
   return { ...rec, fileName: um ? um.fileName : `${fs.length} Excels`, data: { ...data, ficheiros: fs, sel } };
 }
 
-// Escolher o driver: dropdown por baixo dos indicadores (vale para o resumo, os gráficos e a tabela), a começar em "Todos"
+// Filtros por baixo dos indicadores (valem para o resumo, os gráficos e a tabela): o driver e, com todos
+// os drivers, como agrupar as causas
 function seletor(rec) {
-  const fs = rec.data.ficheiros;
+  const fs = rec.data.ficheiros, sel = rec.data.sel;
   if (fs.length < 2) return '';
-  const ops = [[TODOS, `Todos os drivers (${fs.length})`], ...fs.map(f => [f.driver, f.driver])];
-  return `<div class="vistas" role="group" aria-label="Escolher driver"><span class="vistas-rot">Driver</span><label class="sr-only" for="sel-driver">Escolher driver</label><select id="sel-driver" class="vista-sel" data-act="vista">${ops.map(([v, t]) => `<option value="${esc(v)}"${rec.data.sel === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>${rec.data.sel === TODOS || rec.data.sel === JUNTO ? `<div class="seg-toggle" role="group" aria-label="Como mostrar as causas">${[[TODOS, 'Separado por driver'], [JUNTO, 'Tudo junto']].map(([v, t]) => `<button type="button" data-act="vista" data-v="${v}" aria-pressed="${rec.data.sel === v}">${t}</button>`).join('')}</div>` : ''}</div>`;
+  const filtro = (id, nome, ops) => `<span class="vistas-rot">${nome}</span><label class="sr-only" for="${id}">${nome}</label><select id="${id}" class="vista-sel" data-act="vista">${ops.map(([v, t]) => `<option value="${esc(v)}"${sel === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  const todos = sel === TODOS || sel === JUNTO;
+  return `<div class="vistas" role="group" aria-label="Filtros">
+    ${filtro('sel-driver', 'Driver', [[todos ? sel : TODOS, `Todos os drivers (${fs.length})`], ...fs.map(f => [f.driver, f.driver])])}
+    ${todos ? filtro('sel-agrupar', 'Agrupar causas', [[TODOS, 'Por driver'], [JUNTO, 'Tudo junto']]) : ''}
+  </div>`;
 }
 
 export const chips = rec => C.chips(rec);
