@@ -1,12 +1,12 @@
 // Tab "Todos ao molho" (Tabela única de causas): junta as causas raiz de todos os drivers numa só tabela.
 // Cada driver é um Excel "Relate" de Group NPS com a causa raiz desse driver; carregam-se vários de uma vez.
-import { CORES, enriquecerCausas, comZeros, fmt, sinal, destaques, causasFiaveis } from '../stats.js?v=20261228-103658';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261228-103658';
-import { info, esc, def, btnPptx, faixa } from '../ui.js?v=20261228-103658';
-import { icon } from '../icons.js?v=20261228-103658';
-import { formatarPeriodo } from '../excel.js?v=20261228-103658';
-import { npsGlobal, destaquesHtml, linhas, tabelaPptx } from './causas.js?v=20261228-103658';
-import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-103658';
+import { CORES, enriquecerCausas, comZeros, fmt, sinal, destaques, causasFiaveis } from '../stats.js?v=20261228-104304';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261228-104304';
+import { info, esc, def, btnPptx, faixa } from '../ui.js?v=20261228-104304';
+import { icon } from '../icons.js?v=20261228-104304';
+import { formatarPeriodo } from '../excel.js?v=20261228-104304';
+import { npsGlobal, destaquesHtml, linhas, tabelaPptx } from './causas.js?v=20261228-104304';
+import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-104304';
 
 export const multi = true;
 

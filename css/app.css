@@ -819,7 +819,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; }
 .card-head .pega:active { cursor: grabbing; }
 .card-head .pega .ico { width: 16px; height: 16px; }
 .card.a-mover { position: relative; z-index: 40; box-shadow: 0 18px 40px rgba(16, 21, 42, .18), 0 2px 6px rgba(16, 21, 42, .08) !important; will-change: transform; }
-@media print { .card-head .pega { display: none; } }
+@media print { .card-head .pega, canvas.neve, canvas.neve-monte { display: none; } }
 .card-head .pega { touch-action: none; }
 body.a-arrastar, body.a-arrastar * { cursor: grabbing !important; user-select: none; }
 /* Variação face à comparação (NPS por mês) */
