@@ -1100,12 +1100,12 @@ dialog.dlg-def::backdrop { background: rgba(20, 29, 38, .4); backdrop-filter: bl
 .tbl .name .nm-drv { display: block; font-weight: 400; font-size: 12px; color: var(--text-tertiary); }
 
 /* Nota da Overview (datas no Qualtrics), com X para fechar. À direita, o dia numa linha: início, meio-dia e fim */
-.nota { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 40px; align-items: center; background: var(--surface); box-shadow: var(--halo); border-radius: 20px; padding: 18px 60px 18px 20px; }
+.nota { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 40px; align-items: center; background: var(--info-light); border-radius: 20px; padding: 18px 60px 18px 20px; }
 .nota h3 { margin: 0 0 4px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-primary); }
 .nota p { margin: 0; color: var(--text-secondary); }
 .nota p b { font-weight: 600; color: var(--text-primary); white-space: nowrap; }
-.nota .nota-ex { margin-top: 4px; font-size: 13px; color: var(--text-tertiary); }
-.nota-dia { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); font-size: 12.5px; line-height: 18px; color: var(--text-tertiary); }
+.nota .nota-ex { margin-top: 4px; font-size: 13px; color: var(--text-secondary); }
+.nota-dia { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); font-size: 12.5px; line-height: 18px; color: var(--text-secondary); }
 .nota-dia::before { content: ""; position: absolute; left: 0; right: 0; top: 25px; height: 2px; background: var(--brand); }
 .nota-dia span { position: relative; display: flex; flex-direction: column; }
 .nota-dia span:nth-child(2) { text-align: center; } .nota-dia span:nth-child(3) { text-align: right; }
@@ -1116,8 +1116,9 @@ dialog.dlg-def::backdrop { background: rgba(20, 29, 38, .4); backdrop-filter: bl
 .nota-dia span:nth-child(2) b { font-weight: 400; color: var(--text-secondary); }
 .nota-dia span:nth-child(3)::before { left: auto; right: 0; }
 .nota-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-tertiary); display: grid; place-items: center; }
-.nota-x:hover { background: var(--surface-low); color: var(--text-primary); }
+.nota-x:hover { background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--text-primary); }
 html[data-tema="escuro"] .nota-dia i { color: var(--brand-light); }
+html[data-tema="escuro"] .nota-dia { --brand: var(--brand-light); }
 @media (max-width: 1100px) { .nota { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .nota { padding: 16px; } .nota h3 { padding-right: 32px; } }
 @media print { .nota { display: none; } }
