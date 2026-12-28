@@ -1,5 +1,5 @@
 // Tudo o que o Stater guarda no browser (localStorage). Nada sai do computador.
-import { brandById } from './brands.js?v=20261228-105707';
+import { brandById } from './brands.js?v=20261228-111325';
 
 const chave = (b, t) => `stater:v1:${b}:${t}`;
 
@@ -9,6 +9,18 @@ export const store = {
   set(b, t, v) { localStorage.setItem(chave(b, t), JSON.stringify(v)); },
   del(b, t) { localStorage.removeItem(chave(b, t)); },
 };
+
+// Tabs com touchpoints: o escolhido vale para todas as tabs da marca. A tab passa a ter um id próprio por
+// touchpoint, por isso cada um guarda os seus ficheiros.
+const chaveTp = b => `stater:v1:ui:touchpoint:${b}`;
+export const guardarTouchpoint = (b, id) => { try { localStorage.setItem(chaveTp(b), id); } catch { /* sem espaço */ } };
+export function comTouchpoint(b, tab) {
+  if (!tab?.touchpoints) return tab;
+  const tp = tab.touchpoints.find(x => x.id === localStorage.getItem(chaveTp(b))) || tab.touchpoints[0];
+  return { ...tab, base: tab.id, id: `${tab.id}.${tp.id}`, tp, excels: tp.excels ?? tab.excels };
+}
+export const nomeCompleto = tab => (tab.tp ? `${tab.name} - ${tab.tp.nome}` : tab.name);
+export const temDados = (b, t) => (t.touchpoints ? t.touchpoints.some(x => store.get(b, `${t.id}.${x.id}`)) : !!store.get(b, t.id));
 
 // Objetivo de NPS de cada marca (definido na Overview)
 export const meta = id => {

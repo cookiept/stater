@@ -1,25 +1,25 @@
 // Stater: rotas, desenho da página e ações (upload, apagar, exportar).
 // O resto está em módulos: store (browser), analises (tipos de análise), layout (menu e topo),
 // painel (tab de marca), overview (grupo) e views/ (uma vista por tipo de análise).
-import { GROUP, brandById, applyTheme } from './brands.js?v=20261228-105707';
-import { logo } from './logos.js?v=20261228-105707';
-import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261228-105707';
-import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261228-105707';
-import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261228-105707';
-import { limparGraficos } from './charts.js?v=20261228-105707';
-import { exemplos } from './exemplo.js?v=20261228-105707';
-import { store, meta, abertas, guardarAbertas, pref, aplicarAparencia } from './store.js?v=20261228-105707';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-105707';
-import { sidebar, topbar } from './layout.js?v=20261228-105707';
-import { desenharPontos } from './pontos.js?v=20261228-105707';
-import { descarregarExcel } from './folha.js?v=20261228-105707';
-import { ligarNeve } from './neve.js?v=20261228-105707';
-import { mostrarCarregamento, esconderCarregamento } from './carregamento.js?v=20261228-105707';
-import { abrirDefinicoes } from './definicoes.js?v=20261228-105707';
-import { painel } from './painel.js?v=20261228-105707';
-import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261228-105707';
-import { ligarEscolhas } from './escolha.js?v=20261228-105707';
-import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261228-105707';
+import { GROUP, brandById, applyTheme } from './brands.js?v=20261228-111325';
+import { logo } from './logos.js?v=20261228-111325';
+import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261228-111325';
+import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261228-111325';
+import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261228-111325';
+import { limparGraficos } from './charts.js?v=20261228-111325';
+import { exemplos } from './exemplo.js?v=20261228-111325';
+import { store, comTouchpoint, guardarTouchpoint, nomeCompleto, meta, abertas, guardarAbertas, pref, aplicarAparencia } from './store.js?v=20261228-111325';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-111325';
+import { sidebar, topbar } from './layout.js?v=20261228-111325';
+import { desenharPontos } from './pontos.js?v=20261228-111325';
+import { descarregarExcel } from './folha.js?v=20261228-111325';
+import { ligarNeve } from './neve.js?v=20261228-111325';
+import { mostrarCarregamento, esconderCarregamento } from './carregamento.js?v=20261228-111325';
+import { abrirDefinicoes } from './definicoes.js?v=20261228-111325';
+import { painel } from './painel.js?v=20261228-111325';
+import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261228-111325';
+import { ligarEscolhas } from './escolha.js?v=20261228-111325';
+import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261228-111325';
 
 // ---------- Estado ----------
 // Último ficheiro recusado (aviso no painel); limpa ao mudar de página
@@ -30,8 +30,9 @@ const rota = () => {
   const brand = brandById(b);
   if (!brand) return { brand: null, tab: null };
   const tab = brand.tabs.find(x => x.id === t) || brand.tabs[0];
-  return { brand, tab };
+  return { brand, tab: comTouchpoint(brand.id, tab) };
 };
+const paraExportar = tab => ({ ...tab, name: nomeCompleto(tab) });
 
 // ---------- Exportar ----------
 async function exportar(oque, id) {
@@ -42,10 +43,10 @@ async function exportar(oque, id) {
       await exportarOverview(GROUP, dadosOverview());
     } else {
       const rec = vistaDe(analiseDe(r.tab), store.get(r.brand.id, r.tab.id));
-      const e = analiseDe(r.tab).view.exportar(rec, r.brand, meta(r.brand.id), r.tab);
+      const e = analiseDe(r.tab).view.exportar(rec, r.brand, meta(r.brand.id), r.tab), nome = paraExportar(r.tab);
       const sub = formatarPeriodo(rec.data.periodo) + (rec.exemplo ? ' · dados de exemplo' : '');
-      if (oque === 'grafico') await exportarGrafico(r.brand, r.tab, e, id, sub);
-      else await exportarTab(r.brand, r.tab, e, sub);
+      if (oque === 'grafico') await exportarGrafico(r.brand, nome, e, id, sub);
+      else await exportarTab(r.brand, nome, e, sub);
     }
     await esconderCarregamento();
     toast('PowerPoint descarregado com sucesso.', 'ok');
@@ -60,7 +61,7 @@ async function exportarExcel() {
   try {
     await mostrarCarregamento('A preparar o Excel…');
     const A = analiseDe(r.tab), rec = vistaDe(A, store.get(r.brand.id, r.tab.id));
-    await descarregarExcel(`${r.brand.name} - ${r.tab.name}`, A.view.exportarExcel(rec, r.brand, meta(r.brand.id)), r.brand.colors.ink);
+    await descarregarExcel(`${r.brand.name} - ${nomeCompleto(r.tab)}`, A.view.exportarExcel(rec, r.brand, meta(r.brand.id)), r.brand.colors.ink);
     await esconderCarregamento();
     toast('Excel descarregado com sucesso.', 'ok');
   } catch (err) {
@@ -114,7 +115,7 @@ function render() {
 function sugestoesPara(rows, brand, tabAtual) {
   const tipo = identificar(rows);
   if (!tipo) return [];
-  return brand.tabs.filter(t => t.id !== tabAtual.id && ativa(brand, t) && TIPOS[tipo].analises.includes(t.tipo || t.id))
+  return brand.tabs.filter(t => t.id !== (tabAtual.base || tabAtual.id) && ativa(brand, t) && TIPOS[tipo].analises.includes(t.tipo || t.id))
     .map(t => ({ b: brand.id, id: t.id, nome: t.name }));
 }
 
@@ -146,7 +147,7 @@ async function carregar(files) {
   }
   await esconderCarregamento();
   if (ok) toast(ok === 1 ? `${files.length === 1 ? files[0].name : '1 ficheiro'} carregado com sucesso.` : `${ok} ficheiros carregados com sucesso.`, 'ok');
-  if (aMais) toast(`Submeteu ${aMais} ${aMais === 1 ? 'ficheiro' : 'ficheiros'} a mais. Esta tab só leva ${r.tab.excels} Excels${ok ? `; ${ok === 1 ? 'entrou 1' : `entraram ${ok}`}` : ''}.`, 'erro');
+  if (aMais) toast(`Submeteu ${aMais} ${aMais === 1 ? 'ficheiro' : 'ficheiros'} a mais. Esta tab só leva ${r.tab.excels} Excel${r.tab.excels === 1 ? '' : 's'}${ok ? `; ${ok === 1 ? 'entrou 1' : `entraram ${ok}`}` : ''}.`, 'erro');
   render();
 }
 
@@ -218,7 +219,7 @@ document.addEventListener('click', async e => {
     render();
   }
   if (b.dataset.act === 'clear' && r.brand) {
-    if (await confirmar('Apagar os dados desta tab?', `Sai o ficheiro carregado em "${r.tab.name}". As outras tabs não mudam.`)) {
+    if (await confirmar('Apagar os dados desta tab?', `Sai o ficheiro carregado em "${nomeCompleto(r.tab)}". As outras tabs não mudam.`)) {
       store.del(r.brand.id, r.tab.id);
       erro = null;
       toast('Dados apagados.');
@@ -238,8 +239,9 @@ function escolherVista(r, v) {
   document.querySelector(`[data-act="vista"][data-v="${CSS.escape(v)}"], #sel-vista`)?.focus({ preventScroll: true });
 }
 document.addEventListener('change', e => {
-  const s = e.target.closest('select[data-act="vista"]');
+  const s = e.target.closest('select[data-act="vista"]'), tp = e.target.closest('select[data-act="touchpoint"]');
   const r = rota();
+  if (tp && r.brand) { guardarTouchpoint(r.brand.id, tp.value); erro = null; render(); return; }
   if (s && r.brand) escolherVista(r, s.value);
 });
 
