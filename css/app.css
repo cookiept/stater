@@ -973,6 +973,8 @@ html.tema-a-mudar, html.tema-a-mudar * { transition: background-color .4s, color
 /* Gorro de Natal no logótipo */
 .sb-logo-box { position: relative; display: block; }
 .gorro { position: absolute; left: 34px; top: -22px; width: 44px; height: auto; rotate: 14deg; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.15)); }
+canvas.neve-monte { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 4; }
+canvas.neve-monte.dentro { z-index: 3; }
 html.neve-mao, html.neve-mao * { cursor: grab !important; }
 html.neve-agarrar, html.neve-agarrar * { cursor: grabbing !important; user-select: none !important; }
 
