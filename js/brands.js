@@ -101,8 +101,8 @@ export const BRANDS = [
       { id: 'topics', name: 'NPS por Topic Hierarchy Level 1 (Text iQ)', icon: 'tag', tipo: 'textiq', live: true },
       { id: 'causas', name: 'NPS por Topic Hierarchy Level 2 (Text iQ)', icon: 'search', tipo: 'textiq', termos: { col: 'Subtopic' }, live: true },
       { id: 'ces', name: 'CES', icon: 'gauge', live: true },
-      { id: 'causa-raiz-adesao', name: 'NPS por Causa Raiz - Adesão', icon: 'search', tipo: 'causasdrivers', excels: 4, live: true },
       { id: 'driver-adesao', name: 'NPS por Driver - Adesão', icon: 'wheel', tipo: 'breakdown', termos: { um: 'driver', varios: 'drivers', col: 'Driver', area: { um: 'área', varios: 'áreas', col: 'Área' } }, live: true },
+      { id: 'causa-raiz-adesao', name: 'NPS por Causa Raiz - Adesão', icon: 'search', tipo: 'causasdrivers', excels: 4, live: true },
     ],
   },
 ];
