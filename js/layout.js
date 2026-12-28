@@ -1,10 +1,10 @@
 // Menu lateral e barra de topo
-import { BRANDS, GROUP } from './brands.js?v=20261228-111325';
-import { icon } from './icons.js?v=20261228-111325';
-import { logo } from './logos.js?v=20261228-111325';
-import { esc } from './ui.js?v=20261228-111325';
-import { formatarData } from './excel.js?v=20261228-111325';
-import { store, abertas, temDados } from './store.js?v=20261228-111325';
+import { BRANDS, GROUP } from './brands.js?v=20261228-112003';
+import { icon } from './icons.js?v=20261228-112003';
+import { logo } from './logos.js?v=20261228-112003';
+import { esc } from './ui.js?v=20261228-112003';
+import { formatarData } from './excel.js?v=20261228-112003';
+import { store, abertas, temDados, dadosTab } from './store.js?v=20261228-112003';
 
 export function tileVars(b) {
   return `--tile-bg:${b.colors.main};--tile-on:${b.colors.on};--tile-soft:${b.colors.lightest};--tile-ink:${b.colors.darkest}`;
@@ -38,7 +38,7 @@ export function sidebar({ brand, tab, def }) {
 }
 
 export function topbar({ brand, tab, def }) {
-  const rec = brand && tab ? store.get(brand.id, tab.id) : null;
+  const rec = brand && tab ? dadosTab(brand.id, tab) : null;
   const crumbs = brand
     ? `<span>Stater</span>${icon('chevron')}<span>${esc(brand.name)}</span>${icon('chevron')}<b>${esc(tab.name)}</b>`
     : `<span>Stater</span>${icon('chevron')}<b>${def ? 'Definições' : 'Overview'}</b>`;

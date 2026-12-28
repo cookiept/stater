@@ -1,10 +1,10 @@
 // Tab "NPS por Causa Raiz": Relate de Group NPS com a causa raiz (resposta múltipla).
-import { enriquecerCausas, comZeros, npsDe, fmt, sinal, destaques, causasFiaveis, CORES, LIMITES, tomMeta } from '../stats.js?v=20261228-111325';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261228-111325';
-import { info, esc, btnPptx, faixa } from '../ui.js?v=20261228-111325';
-import { baseGrafico, hex, textoDe, TPL } from '../export.js?v=20261228-111325';
-import { guardarOrdemLinhas, comoNaTabela } from './comum.js?v=20261228-111325';
-import { icon } from '../icons.js?v=20261228-111325';
+import { enriquecerCausas, comZeros, npsDe, fmt, sinal, destaques, causasFiaveis, CORES, LIMITES, tomMeta } from '../stats.js?v=20261228-112003';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261228-112003';
+import { info, esc, btnPptx, faixa } from '../ui.js?v=20261228-112003';
+import { baseGrafico, hex, textoDe, TPL } from '../export.js?v=20261228-112003';
+import { guardarOrdemLinhas, comoNaTabela } from './comum.js?v=20261228-112003';
+import { icon } from '../icons.js?v=20261228-112003';
 
 const LIM = LIMITES.amostraPequena;
 
@@ -23,6 +23,8 @@ const um = v => (v > 0 ? '+' : '') + fmt(v, 1);
 // Causa Raiz com vários drivers ("Todos"): cada causa tem o seu driver, com uma cor fixa
 // drivers: os que se veem (todos, ou só o escolhido); todosDrivers fixa a cor de cada um
 // junto: todas as causas numa só lista, sem separar por driver (o driver aparece por baixo do nome)
+// termo: o que separa as causas ("driver", ou "touchpoint" quando a tab junta vários inquéritos)
+const termoDe = data => data.termo || 'driver';
 const driversDe = data => (data.drivers?.length && !data.junto ? data.drivers : null);
 const subDriver = c => (c.junto ? `<span class="nm-drv">${esc(c.driver)}</span>` : '');
 export const CORES_DRIVER = ['#1f4bff', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b', '#0d9488', '#a16207', '#4f46e5', '#db2777'];
@@ -94,13 +96,13 @@ export function html(rec, meta, depoisKpis = '') {
       <div id="ch-comp" class="chart" role="img" aria-label="Composição de detratores, neutros e promotores por causa"></div>
     </section>
     <section class="card" aria-labelledby="h-mat">
-      <div class="card-head"><h3 id="h-mat">Onde atuar primeiro ${info('Onde atuar primeiro', `Cada ponto é uma causa com menções. Para a direita: mais menções. Para baixo: pior NPS. ${sem ? 'A marca não tem objetivo definido' : `A linha amarela é o objetivo da marca (${meta})`}${g ? `${sem ? ';' : ' e'} a linha cinzenta o NPS de quem respondeu (${fmt(g.nps)})` : ''}. ${ds ? 'Cada cor é um driver (legenda por cima do gráfico).' : sem ? '' : 'Os pontos vermelhos estão abaixo do objetivo.'} As causas mais à direita e mais abaixo são muito referidas e estão mal avaliadas: é por aí que vale a pena começar.`)}</h3>
+      <div class="card-head"><h3 id="h-mat">Onde atuar primeiro ${info('Onde atuar primeiro', `Cada ponto é uma causa com menções. Para a direita: mais menções. Para baixo: pior NPS. ${sem ? 'A marca não tem objetivo definido' : `A linha amarela é o objetivo da marca (${meta})`}${g ? `${sem ? ';' : ' e'} a linha cinzenta o NPS de quem respondeu (${fmt(g.nps)})` : ''}. ${ds ? 'Cada cor é um ${termoDe(rec.data)} (legenda por cima do gráfico).' : sem ? '' : 'Os pontos vermelhos estão abaixo do objetivo.'} As causas mais à direita e mais abaixo são muito referidas e estão mal avaliadas: é por aí que vale a pena começar.`)}</h3>
         ${sem ? '' : `<div class="note">Linha amarela: objetivo (${meta}).${ds ? '' : ' Pontos a vermelho estão abaixo dele.'}</div>`}${btnPptx('mat')}</div>
       <div id="ch-mat" class="chart" role="img" aria-label="Menções e NPS por causa"></div>
     </section>
     <section class="card" aria-labelledby="h-tab" style="padding-bottom:16px">
       <div class="card-head" style="margin-bottom:10px">
-        <h3 id="h-tab">Tabela ${info('Tabela', `Uma linha por causa${ds ? ', agrupadas por driver (cada grupo começa com o nome do driver)' : ''}. NPS: % de promotores − % de detratores entre quem escolheu a causa ${meta == null ? '' : ` (vermelho se abaixo do objetivo, ${meta})`}. Menções: quantas vezes foi escolhida. Detratores · Neutros · Promotores: a divisão de quem a escolheu, em %. % das respostas: dos ${g ? fmt(g.total) : ''} clientes que responderam ao NPS, quantas escolheram a causa (uma pessoa pode escolher várias, por isso somam mais de 100%). Impacto no NPS: quantos pontos a causa puxa o NPS da marca para cima ou para baixo. Clica no título de uma coluna para ordenar.`)}</h3>
+        <h3 id="h-tab">Tabela ${info('Tabela', `Uma linha por causa${ds ? `, agrupadas por ${termoDe(rec.data)} (cada grupo começa com o nome do ${termoDe(rec.data)})` : ''}. NPS: % de promotores − % de detratores entre quem escolheu a causa ${meta == null ? '' : ` (vermelho se abaixo do objetivo, ${meta})`}. Menções: quantas vezes foi escolhida. Detratores · Neutros · Promotores: a divisão de quem a escolheu, em %. % das respostas: dos ${g ? fmt(g.total) : ''} clientes que responderam ao NPS, quantas escolheram a causa (uma pessoa pode escolher várias, por isso somam mais de 100%). Impacto no NPS: quantos pontos a causa puxa o NPS da marca para cima ou para baixo. Clica no título de uma coluna para ordenar.`)}</h3>
         <div class="tbl-tools" style="margin-left:auto">
           <label class="search">${icon('search')}<span class="sr-only">Procurar causa</span><input id="q-causa" type="search" placeholder="Procurar causa"></label>
           ${btnPptx('tab')}
@@ -209,7 +211,7 @@ export function mount(rec, brand, meta) {
   const minY = Math.min(-20, Math.floor(Math.min(...comM.map(c => c.nps)) / 10) * 10 - 10);
   desenhar(document.getElementById('ch-mat'), junta(b, {
     grid: { left: 8, right: 24, top: dsCor ? 58 : 34, bottom: 30, containLabel: true },
-    tooltip: { trigger: 'item', formatter: p => { const c = p.data.causa; return `<b>${esc(c.causa ?? c.nome)}</b>${c.driver ? `<br>Driver: ${esc(c.driver)}` : ''}<br>NPS ${fmt(c.nps)} · ${fmt(c.total)} menções`; } },
+    tooltip: { trigger: 'item', formatter: p => { const c = p.data.causa; return `<b>${esc(c.causa ?? c.nome)}</b>${c.driver ? `<br>${termoDe(rec.data) === 'driver' ? 'Driver' : 'Touchpoint'}: ${esc(c.driver)}` : ''}<br>NPS ${fmt(c.nps)} · ${fmt(c.total)} menções`; } },
     xAxis: { type: 'value', min: 0, max: maxX, splitNumber: 5, ...EIXO_VAL, axisLabel: { ...EIXO_VAL.axisLabel, formatter: v => fmt(v) },
       name: 'Menções', nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: '#5f5f5f', fontSize: 12 } },
     yAxis: { type: 'value', min: minY, max: 100, ...EIXO_VAL, name: 'NPS', nameTextStyle: { color: '#5f5f5f', fontSize: 12 } },
@@ -275,8 +277,8 @@ export const graficoMatriz = (b, brand, todas, meta, cs = todas.filter(c => !c.z
 ], { ...b, chartColors: [hex(CORES.pro)], lineSize: 0, lineDataSymbolSize: 12, showLegend: false, showLabel: true, dataLabelFormatScatter: 'custom', dataLabelPosition: 'r',
   showValAxisTitle: true, valAxisTitle: meta == null ? 'NPS' : `NPS (meta ${meta})`, showCatAxisTitle: true, catAxisTitle: 'Menções', valAxisMinVal: -100, valAxisMaxVal: 100 });
 
-export const tabelaPptx = (b, brand, cs, meta, comDriver = false) => (s) => {
-  const cab = ['Causa', ...(comDriver ? ['Driver'] : []), 'NPS', 'Menções', 'Detratores', 'Neutros', 'Promotores', '% das respostas', 'Impacto no NPS'];
+export const tabelaPptx = (b, brand, cs, meta, comDriver = false, termo = 'Driver') => (s) => {
+  const cab = ['Causa', ...(comDriver ? [termo] : []), 'NPS', 'Menções', 'Detratores', 'Neutros', 'Promotores', '% das respostas', 'Impacto no NPS'];
   const st = { fontFace: b.fontFace, fontSize: 10, color: '1A1A1A', valign: 'middle' };
   const linhasT = cs.map(c => [
     { text: c.nome, options: st }, ...(comDriver ? [{ text: c.driver, options: st }] : []),
@@ -310,7 +312,7 @@ export function exportar(rec, brand, meta) {
     graficos: [
       { id: 'comp', titulo: 'Quem escolheu cada causa', desenhar: graficoComposicao(b, brand, cs) },
       { id: 'mat', titulo: 'Onde atuar primeiro (menções vs NPS)', desenhar: graficoMatriz(b, brand, cs, meta) },
-      { id: 'tab', titulo: 'Tabela de causas', desenhar: driversDe(rec.data) ? tabelaPptx(b, brand, driversDe(rec.data).flatMap(d => cs.filter(c => c.driver === d).map(c => ({ ...c, nome: c.causa }))), meta, true) : tabelaPptx(b, brand, cs, meta) },
+      { id: 'tab', titulo: 'Tabela de causas', desenhar: driversDe(rec.data) ? tabelaPptx(b, brand, driversDe(rec.data).flatMap(d => cs.filter(c => c.driver === d).map(c => ({ ...c, nome: c.causa }))), meta, true, termoDe(rec.data) === 'driver' ? 'Driver' : 'Touchpoint') : tabelaPptx(b, brand, cs, meta) },
     ],
   };
 }
