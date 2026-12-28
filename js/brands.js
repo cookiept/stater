@@ -28,7 +28,7 @@ export const BRANDS = [
       { id: 'causa-raiz', name: 'NPS por Causa Raiz', icon: 'search', tipo: 'causasdrivers', excels: 11, live: true },
       { id: 'topics-l1', name: 'NPS por Topic Hierarchy Level 1 (Text iQ)', icon: 'tag', tipo: 'textiq', live: true },
       { id: 'topics-l2', name: 'NPS por Topic Hierarchy Level 2 (Text iQ)', icon: 'search', tipo: 'textiq', termos: { col: 'Subtopic' }, live: true },
-      { id: 'csat-nps', name: 'CSAT', icon: 'smile', tipo: 'csat-grupos', live: true },
+      { id: 'csat-nps', name: 'CSAT', icon: 'smile', tipo: 'csat-grupos', excels: 3, live: true },
     ],
   },
   {
