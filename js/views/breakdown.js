@@ -2,13 +2,13 @@
 // (área de conforto, centro de inspeção…). Cada Excel vem filtrado no Stats iQ por uma área; o Stater lê esse
 // filtro, dá o nome à área e junta tudo. Mostra "Todas" (soma de todos os Excels) ou uma área de cada vez,
 // mais uma tabela cruzada área × driver. O resto da página é a vista "NPS por grupo" (grupos.js).
-import { npsDe, fmt, LIMITES } from '../stats.js?v=20261228-104400';
-import { esc } from '../ui.js?v=20261228-104400';
-import { icon } from '../icons.js?v=20261228-104400';
-import { formatarPeriodo } from '../excel.js?v=20261228-104400';
-import { baseGrafico } from '../export.js?v=20261228-104400';
-import { tabelaHtml, ligarTabela, pptTabela, comoNaTabela } from './comum.js?v=20261228-104400';
-import * as G from './grupos.js?v=20261228-104400';
+import { npsDe, fmt, LIMITES } from '../stats.js?v=20261228-104708';
+import { esc } from '../ui.js?v=20261228-104708';
+import { icon } from '../icons.js?v=20261228-104708';
+import { formatarPeriodo } from '../excel.js?v=20261228-104708';
+import { baseGrafico } from '../export.js?v=20261228-104708';
+import { tabelaHtml, ligarTabela, pptTabela, comoNaTabela } from './comum.js?v=20261228-104708';
+import * as G from './grupos.js?v=20261228-104708';
 
 const LIM = LIMITES.amostraPequena;
 const TODAS = '*';
@@ -21,7 +21,6 @@ const areaT = tab => {
 const termos = tab => ({ um: 'grupo', varios: 'grupos', col: 'Grupo', ...(tab?.termos || {}) });
 
 export const multi = true;
-export const multiTexto = 'Uma Pivot Table com todas as áreas, ou um Excel por área já filtrado no Stats iQ (ex.: Centro = Palamós). O Stater lê o filtro e dá o nome a cada área.';
 
 // ---------- A área de cada Excel, a partir dos filtros ----------
 const PISTA = /área|area|centro|loja|local|regi|zona|posto|esta[cç]/i;

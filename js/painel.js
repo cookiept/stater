@@ -1,11 +1,11 @@
 // Painel de uma tab de marca: cabeçalho com chips, upload vazio, "em breve", Resumo e a vista da análise
-import { icon } from './icons.js?v=20261228-104400';
-import { esc, info } from './ui.js?v=20261228-104400';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261228-104400';
-import { fmt } from './stats.js?v=20261228-104400';
-import { store, meta, ordem } from './store.js?v=20261228-104400';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-104400';
-import { tileVars } from './layout.js?v=20261228-104400';
+import { icon } from './icons.js?v=20261228-104708';
+import { esc, info } from './ui.js?v=20261228-104708';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261228-104708';
+import { fmt } from './stats.js?v=20261228-104708';
+import { store, meta, ordem } from './store.js?v=20261228-104708';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-104708';
+import { tileVars } from './layout.js?v=20261228-104708';
 
 // Quantos ficheiros entram na tab, para o "Como importar"
 function quantos(A, tab) {
@@ -45,7 +45,6 @@ function painelVazio(A, erro, tab) {
         <div class="drop" id="drop">
           <div class="big">${icon('upload')}</div>
           <h3>${multi ? 'Carrega os Excel desta tab' : 'Carrega o Excel desta tab'}</h3>
-          <p>${multi ? `${tab?.excels ? `Esta tab leva ${tab.excels} Excels. ` : ''}${esc(A.view.multiTexto || 'Um Excel por driver.')} ` : ''}Aceita .xlsx, .xls e .csv.</p>
           <div class="row"><button class="btn btn-primary" data-act="upload">${icon('upload')} Escolher ficheiro</button></div>
         </div>
         <div class="howto">

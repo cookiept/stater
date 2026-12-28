@@ -819,7 +819,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; }
 .card-head .pega:active { cursor: grabbing; }
 .card-head .pega .ico { width: 16px; height: 16px; }
 .card.a-mover { position: relative; z-index: 40; box-shadow: 0 18px 40px rgba(16, 21, 42, .18), 0 2px 6px rgba(16, 21, 42, .08) !important; will-change: transform; }
-@media print { .card-head .pega, canvas.neve, canvas.neve-monte { display: none; } }
+@media print { .card-head .pega, canvas.neve, canvas.neve-chao { display: none; } }
 .card-head .pega { touch-action: none; }
 body.a-arrastar, body.a-arrastar * { cursor: grabbing !important; user-select: none; }
 /* Variação face à comparação (NPS por mês) */
@@ -972,8 +972,7 @@ html.tema-a-mudar, html.tema-a-mudar * { transition: background-color .4s, color
 /* Gorro de Natal no logótipo */
 .sb-logo-box { position: relative; display: block; }
 .gorro { position: absolute; left: 34px; top: -22px; width: 44px; height: auto; rotate: 14deg; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.15)); }
-canvas.neve-monte { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 4; }
-canvas.neve-monte.dentro { z-index: 3; }
+canvas.neve-chao { position: fixed; bottom: 0; pointer-events: none; z-index: 59; }
 html.neve-mao, html.neve-mao * { cursor: grab !important; }
 html.neve-agarrar, html.neve-agarrar * { cursor: grabbing !important; user-select: none !important; }
 

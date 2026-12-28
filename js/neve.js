@@ -1,13 +1,13 @@
-// Modo neve: flocos a cair por cima da página, que se acumulam nos cartões (neve-cartoes.js). Agarrar essa
+// Modo neve: flocos a cair por cima da página, que se acumulam no fundo do ecrã (neve-chao.js). Agarrar essa
 // neve faz bolas e bonecos (neve-bolas.js). Aqui ficam os flocos, o rato e o ciclo de desenho.
-import { pref } from './store.js?v=20261228-104400';
-import { superficies, flocoNosCartoes, passoCartoes, apagarCartoes, desenharPedacos } from './neve-cartoes.js?v=20261228-104400';
-import { agarrar, mover, largar, bolaEm, neveEm, aArrastar, passoBolas, desenharBolas, apagarBolas } from './neve-bolas.js?v=20261228-104400';
+import { pref } from './store.js?v=20261228-104708';
+import { prepararChao, flocoNoChao, passoChao, apagarChao, desenharPedacos } from './neve-chao.js?v=20261228-104708';
+import { agarrar, mover, largar, bolaEm, naNeve, aArrastar, passoBolas, desenharBolas, apagarBolas } from './neve-bolas.js?v=20261228-104708';
 
 const QTD = 45;           // flocos a cair ao mesmo tempo
 const RAIO_RATO = 90;     // alcance do "sopro" do rato nos flocos
 
-let cv, c, flocos = [], sup = [], ligado = false, raf = 0, ultimo = 0, t = 0, engolir = false;
+let cv, c, flocos = [], chao = null, ligado = false, raf = 0, ultimo = 0, t = 0, engolir = false;
 const rato = { x: -999, y: -999, vx: 0, vy: 0, t: 0 };
 
 // A neve só cai na área de conteúdo, nunca na barra lateral
@@ -28,16 +28,15 @@ function tamanho() {
 const alvo = () => Math.round(QTD * Math.min(1.6, innerWidth / 1400));
 
 // ---------- Rato ----------
-// Botões e campos que estejam por baixo da neve de um cartão continuam a funcionar
+// Botões e campos que estejam por baixo da neve continuam a funcionar
 function podeAgarrar(e) {
-  if (document.querySelector('dialog[open]')) return false;
+  if (!chao || document.querySelector('dialog[open]')) return false;
   if (bolaEm(e.clientX, e.clientY)) return true;
-  const s = neveEm(sup, e.clientX, e.clientY), util = e.target.closest?.('button, a, input, select, textarea, summary, label, [role="menu"], [role="button"]');
-  return !!s && !(util && (s.el.contains(util) ? util !== s.el : !util.contains(s.el)));
+  return naNeve(chao, e.clientX, e.clientY) && !e.target.closest?.('button, a, input, select, textarea, summary, label, [role="menu"], [role="button"]');
 }
 
 function baixar(e) {
-  if (e.button !== 0 || !ligado || !podeAgarrar(e) || !agarrar(sup, e.clientX, e.clientY)) return;
+  if (e.button !== 0 || !ligado || !podeAgarrar(e) || !agarrar(chao, e.clientX, e.clientY)) return;
   e.preventDefault(); e.stopPropagation();
   document.documentElement.classList.add('neve-agarrar');
   addEventListener('pointerup', soltar, true);
@@ -48,7 +47,7 @@ function soltar() {
   removeEventListener('pointercancel', soltar, true);
   document.documentElement.classList.remove('neve-agarrar');
   // depois de arrastar, o clique que vem a seguir não chega à página
-  if (largar(sup)) { engolir = true; setTimeout(() => { engolir = false; }, 0); }
+  if (largar(chao)) { engolir = true; setTimeout(() => { engolir = false; }, 0); }
 }
 const engolirClique = e => { if (engolir) { e.preventDefault(); e.stopPropagation(); engolir = false; } };
 const semArrastarLigacoes = e => { if (aArrastar()) e.preventDefault(); };
@@ -73,7 +72,7 @@ function passo(agora) {
   const falta = alvo() - flocos.length;
   for (let k = 0; k < Math.min(falta, 3); k++) flocos.push(novoFloco(true));
 
-  if (pref('neveAcumula')) sup = superficies(); else if (sup.length) { sup = []; apagarCartoes(); apagarBolas(); }
+  if (pref('neveAcumula')) chao = prepararChao(esq); else if (chao) { chao = null; apagarChao(); apagarBolas(); }
   const vivos = [];
   for (const f of flocos) {
     const terminal = 18 + f.r * 13;
@@ -91,12 +90,11 @@ function passo(agora) {
     const yAntes = f.y;
     f.x += f.vx * dt; f.y += f.vy * dt;
     if (f.x < esq - 30 || f.x > innerWidth + 30 || f.y > innerHeight + 10) { vivos.push(novoFloco(true)); continue; }
-    if (f.vy > 0 && flocoNosCartoes(sup, f, yAntes)) continue;
+    if (chao && f.vy > 0 && flocoNoChao(chao, f, yAntes)) continue;
     vivos.push(f);
   }
   flocos = vivos;
-  passoBolas(sup, dt);
-  passoCartoes(sup, dt, t);
+  if (chao) { passoBolas(chao, dt); passoChao(chao, dt, t); }
   desenhar();
 }
 
@@ -115,7 +113,7 @@ function desenhar() {
   }
   c.shadowColor = 'transparent';
   desenharPedacos(c);
-  desenharBolas(c, sup);
+  desenharBolas(c);
   c.restore();
 }
 
@@ -155,6 +153,6 @@ export function ligarNeve() {
     document.removeEventListener('pointerleave', sair);
     document.removeEventListener('visibilitychange', visivel);
     document.documentElement.classList.remove('neve-mao', 'neve-agarrar');
-    fimArrasto(); apagarCartoes(); apagarBolas(); cv?.remove(); cv = null; flocos = []; sup = [];
+    fimArrasto(); apagarChao(); apagarBolas(); cv?.remove(); cv = null; flocos = []; chao = null;
   }
 }
