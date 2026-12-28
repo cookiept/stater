@@ -1,17 +1,13 @@
 // Tab "NPS": distribuição das notas 0–10 (Stats iQ Describe).
-import { resumoNps, fmt, sinal, LIMITES, CORES, corNps, corNpsClaro } from '../stats.js?v=20261228-141917';
-import { base, junta, desenhar, grad, comBrilho, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261228-141917';
-import { info, esc, def, GLOSSARIO, btnPptx, faixa } from '../ui.js?v=20261228-141917';
-import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-141917';
-import { icon } from '../icons.js?v=20261228-141917';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corNps, corNpsClaro } from '../stats.js?v=20261228-144424';
+import { base, junta, desenhar, grad, comBrilho, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261228-144424';
+import { info, esc, def, GLOSSARIO, btnPptx, faixa } from '../ui.js?v=20261228-144424';
+import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-144424';
+import { icon } from '../icons.js?v=20261228-144424';
+import { nomeMes, curtoMes, somaMes, fimMes, rotPeriodo, diaExportacao, prepararMeses, periodoMeses, fraseMeses, htmlMeses, mountMeses, kpisMeses, graficoMeses } from './npsmeses.js?v=20261228-144424';
+import { FicheiroErrado } from '../excel.js?v=20261228-144424';
 
 // ---------- Período e comparação (só com o Excel de respostas, que traz a data de cada resposta) ----------
-const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-const nomeMes = m => `${MES[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
-const curtoMes = m => MES[+m.slice(5, 7) - 1];
-const somaMes = (m, n) => { const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1)); return d.toISOString().slice(0, 7); };
-const fimMes = m => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).toISOString().slice(0, 10);
-const rotPeriodo = (de, ate) => (de === ate ? nomeMes(de) : `${nomeMes(de).replace(de.slice(0, 4) === ate.slice(0, 4) ? ` ${de.slice(0, 4)}` : '', '')} – ${nomeMes(ate)}`);
 const COMP = { ant: 'Período anterior', homo: 'Mesmo período do ano anterior', nada: 'Sem comparação' };
 
 function porMes(dias) {
@@ -26,9 +22,24 @@ const somar = (mm, de, ate) => {
   return tem ? t : null;
 };
 
+// A tab aceita o Excel normal e, à parte, a exportação do dashboard com o NPS por mês. Cada um substitui só o seu.
+export function combinar(ant, novo, fileName) {
+  const a = ant?.data;
+  if (novo.dash) {
+    if (a?.dias) throw new FicheiroErrado('Esta tab já tem o NPS por mês, calculado a partir das respostas. Para usares o dashboard, apaga primeiro o ficheiro desta tab.');
+    const base = a?.contagens ? { ...a, nomeNps: a.nomeNps || ant.fileName } : {};
+    return { ...base, sel: null, dash: { ...novo.dash, fileName, exportado: diaExportacao(fileName) } };
+  }
+  return novo.dias || !a?.dash ? novo : { ...novo, nomeNps: fileName, dash: a.dash, sel: a.sel };
+}
+
 // Aplica o período escolhido (data.sel = "de|ate|comp") às contagens que o resto da tab usa
 export function preparar(rec) {
   const d = rec.data;
+  if (d.dash) {
+    const dashM = prepararMeses(d);
+    return { ...rec, data: { ...d, dashM, ...(d.contagens ? {} : { periodo: periodoMeses(dashM, d.dash.exportado) }) } };
+  }
   if (!d.dias) return rec;
   const mm = porMes(d.dias);
   const meses = Object.keys(mm).sort();
@@ -63,11 +74,17 @@ function seletorPeriodo(M) {
 const estadoMeta = (nps, meta) => (meta == null ? 'Objetivo n/a' : nps > meta ? 'Acima do objetivo' : nps === meta ? 'No objetivo' : 'Abaixo do objetivo');
 
 export function chips(rec) {
-  return { respostas: resumoNps(rec.data.contagens).total };
+  return { respostas: rec.data.contagens ? resumoNps(rec.data.contagens).total : rec.data.dashM.v?.n ?? 0 };
 }
 
 // Resumo: regra do Stater v10 para o NPS da Colibri (ler_dados_colibri.js), com os mesmos limites.
 export function resumo(rec, meta) {
+  const D = rec.data.dashM;
+  if (!rec.data.contagens) {
+    const nps = D.v?.nps;
+    return { tom: meta == null || nps == null ? '' : nps >= meta ? 'good' : 'bad',
+      texto: `${fraseMeses(D)}${meta == null || nps == null ? '' : ` Está <strong>${nps > meta ? 'acima do objetivo' : nps === meta ? 'em linha com o objetivo' : 'abaixo do objetivo'}</strong> (${meta}).`} Para veres as notas de 0 a 10, os promotores, os neutros e os detratores, submete também o Excel do NPS do Stats iQ.` };
+  }
   const c = rec.data.contagens;
   const r = resumoNps(c);
   const p6T = (c[6] / r.total) * 100, p6D = r.d ? (c[6] / r.d) * 100 : 0;
@@ -92,7 +109,7 @@ export function resumo(rec, meta) {
   const compTxt = rc ? ` Face a ${esc(M.rotComp)} (NPS ${fmt(rc.nps)}), o NPS ${r.nps > rc.nps ? `subiu <strong>${fmt(r.nps - rc.nps)}</strong> ${r.nps - rc.nps === 1 ? 'ponto' : 'pontos'}` : r.nps < rc.nps ? `desceu <strong>${fmt(rc.nps - r.nps)}</strong> ${rc.nps - r.nps === 1 ? 'ponto' : 'pontos'}` : 'ficou igual'}.` : '';
   return {
     tom: sem ? '' : r.nps >= meta ? 'good' : 'bad',
-    texto: `${M ? `Em <strong>${esc(M.rot)}</strong>, com` : 'Com'} base em <strong>${fmt(r.total)}</strong> avaliações, o NPS foi <strong>${fmt(r.nps)}</strong>.${sem ? '' : ` A avaliação é <strong>${avaliacao}</strong>, estando <strong>${comparacao}</strong> (${meta}).`} A distribuição entre promotores, neutros e detratores indica <strong>${margem}</strong> para reforçar a recomendação, sobretudo através da <strong>${acao}</strong>.${compTxt}`,
+    texto: `${M ? `Em <strong>${esc(M.rot)}</strong>, com` : 'Com'} base em <strong>${fmt(r.total)}</strong> avaliações, o NPS foi <strong>${fmt(r.nps)}</strong>.${sem ? '' : ` A avaliação é <strong>${avaliacao}</strong>, estando <strong>${comparacao}</strong> (${meta}).`} A distribuição entre promotores, neutros e detratores indica <strong>${margem}</strong> para reforçar a recomendação, sobretudo através da <strong>${acao}</strong>.${compTxt}${D ? ` ${fraseMeses(D)}` : ''}`,
     factos: [
       ...(() => { const n04 = [0, 1, 2, 3, 4].reduce((a, i) => a + (c[i] || 0), 0), p04 = r.total ? (n04 / r.total) * 100 : 0;
         return [{ valor: `${fmt(p04)}%`, rot: 'do total de respostas deram 0 a 4', tom: 'bad', tip: `${fmt(n04)}/${fmt(r.total)} respostas deram uma nota de 0 a 4: ${fmt(p04, 1)}%. São os detratores mais insatisfeitos (os detratores são de 0 a 6). Por nota: ${[0, 1, 2, 3, 4].map(i => `${i}: ${fmt(c[i] || 0)}`).join(' · ')}.` }]; })(),
@@ -103,6 +120,8 @@ export function resumo(rec, meta) {
 }
 
 export function html(rec, meta) {
+  const D = rec.data.dashM;
+  if (!rec.data.contagens) return htmlMeses(D, meta);
   const c = rec.data.contagens;
   const r = resumoNps(c);
   const pct = v => `${fmt(v, 1)}%`;
@@ -160,7 +179,7 @@ export function html(rec, meta) {
         <div id="ch-dist" class="chart" role="img" aria-label="Distribuição das notas de 0 a 10"></div>
       </section>
     </div>
-    ${M ? `<section class="card" aria-labelledby="h-mes">
+    ${D ? htmlMeses(D, meta) : `${M ? `<section class="card" aria-labelledby="h-mes">
       <div class="card-head">
         <h3 id="h-mes">NPS por mês ${info('NPS por mês', `NPS de cada mês, calculado a partir da data e da nota de cada resposta do Excel. A faixa azul é o período escolhido (${M.rot})${M.rotComp ? ` e a cinzenta o período de comparação (${M.rotComp})` : ''}.${meta == null ? '' : ` A linha amarela é o objetivo (${meta}).`} Os meses marcados com * estão incompletos. Passa o rato por um ponto para ver as respostas desse mês.`)}</h3>
         <div class="note">${meta == null ? '' : `Linha amarela: objetivo (${meta}).`}${M.meses.some(x => x.parcial) ? ' * mês incompleto.' : ''}</div>${btnPptx('mes')}
@@ -168,9 +187,9 @@ export function html(rec, meta) {
       <div id="ch-mes" class="chart" role="img" aria-label="NPS por mês"></div>
     </section>` : `<section class="card ficticio" aria-labelledby="h-mes">
       <div class="card-head">
-        <h3 id="h-mes">NPS por mês ${info('NPS por mês', `Dados fictícios. Este Excel não traz o mês de cada resposta, por isso os valores foram inventados à volta do NPS real (${fmt(r.nps)}) só para mostrar como o gráfico vai ficar. Para ver o NPS real de cada mês, carrega a exportação das respostas (Start Date e nota do NPS).`)}</h3>
+        <h3 id="h-mes">NPS por mês ${info('NPS por mês', `Dados fictícios. Este Excel não traz o mês de cada resposta, por isso os valores foram inventados à volta do NPS real (${fmt(r.nps)}) só para mostrar como o gráfico vai ficar. Para ver o NPS real de cada mês, submete também a exportação do dashboard do Qualtrics com o NPS por mês.`)}</h3>
       </div>
-      <div class="aviso-ficticio">${icon('info')}<div><b>Dados fictícios</b> Para ver os meses reais, carrega a exportação das respostas do Qualtrics (Start Date e nota do NPS).</div></div>
+      <div class="aviso-ficticio">${icon('info')}<div><b>Dados fictícios</b> Para ver os meses reais, submete também a exportação do dashboard do Qualtrics com o NPS por mês.</div></div>
       <div class="chart-ficticio"><div id="ch-mes" class="chart" role="img" aria-label="NPS por mês com dados fictícios"></div><span class="marca-agua" aria-hidden="true">Dados fictícios</span></div>
     `}
     </section>
@@ -186,7 +205,7 @@ export function html(rec, meta) {
       </div>
       <div class="aviso-ficticio">${icon('info')}<div><b>Dados fictícios</b> Para ver os meses reais, carrega a exportação das respostas do Qualtrics (Start Date e nota do NPS).</div></div>
       <div class="chart-ficticio"><div id="ch-dp" class="chart" role="img" aria-label="Desvio padrão por mês com dados fictícios"></div><span class="marca-agua" aria-hidden="true">Dados fictícios</span></div>
-    </section>`}`;
+    </section>`}`}`;
 }
 
 // Escreve "Objetivo" em curva, por dentro do arco, centrado no traço da meta (SVG por cima do gráfico)
@@ -212,6 +231,9 @@ function textoMeta(g, ang) {
 }
 
 export function mount(rec, brand, meta) {
+  const D = rec.data.dashM;
+  if (D) mountMeses(D, base(brand), meta);
+  if (!rec.data.contagens) return;
   const c = rec.data.contagens;
   const r = resumoNps(c);
   const corNota = i => (i <= 6 ? CORES.det : i <= 8 ? CORES.neu : CORES.pro);
@@ -260,6 +282,7 @@ export function mount(rec, brand, meta) {
     }],
   }), 300);
 
+  if (D) return;
   const M = rec.data.mensal;
   desvioMes(rec, b, r);
   if (M) {
@@ -340,6 +363,8 @@ function desvioMes(rec, b, r) {
 
 // Para exportar: números principais, resumo e gráficos nativos do PowerPoint
 export function exportar(rec, brand, meta) {
+  const D = rec.data.dashM;
+  if (!rec.data.contagens) return { kpis: kpisMeses(D), resumo: [textoDe(resumo(rec, meta).texto)], filtros: [], graficos: [graficoMeses(D, baseGrafico(brand), meta)] };
   const c = rec.data.contagens;
   const r = resumoNps(c);
   const b = baseGrafico(brand);
@@ -363,6 +388,7 @@ export function exportar(rec, brand, meta) {
         { name: 'NPS', labels: rec.data.mensal.meses.map(x => nomeMes(x.m) + (x.parcial ? '*' : '')), values: rec.data.mensal.meses.map(x => resumoNps(x.c).nps) },
         ...(meta == null ? [] : [{ name: `Objetivo ${meta}`, labels: rec.data.mensal.meses.map(x => nomeMes(x.m)), values: rec.data.mensal.meses.map(() => meta) }]),
       ], { ...b, chartColors: [hex(CORES.pro), hex(CORES.ama)], lineSize: 2, lineDataSymbol: 'circle', lineDataSymbolSize: 7, showValue: true, dataLabelPosition: 't', showLegend: true, legendPos: 'b', valAxisMinVal: -100, valAxisMaxVal: 100 }) }] : []),
+      ...(D ? [graficoMeses(D, b, meta)] : []),
       {
         id: 'gauge', titulo: meta == null ? 'NPS' : 'NPS face ao objetivo',
         desenhar: (s, p) => {

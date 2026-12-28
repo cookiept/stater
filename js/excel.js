@@ -144,6 +144,7 @@ export const TIPOS = {
   niveis: { nome: 'Relate de Group NPS com um CSAT por níveis (Insatisfeito, Neutro, Satisfeito)', analises: ['csat-niveis', 'grupos', 'breakdown'] },
   regressao: { nome: 'Regressão (relative importance)', analises: ['regressao'] },
   pivot: { nome: 'Pivot Table de Group NPS por driver e área', analises: ['breakdown'] },
+  dashboard: { nome: 'Exportação do dashboard com o NPS por mês', analises: ['nps'] },
   respostas: { nome: 'Exportação das respostas (data e nota do NPS)', analises: ['nps'] },
 };
 
@@ -152,6 +153,7 @@ export function identificar(rows) {
   const topo = rows.slice(0, 12).flat().map(texto).join(' \n ');
   const tudo = rows.slice(0, 80).flat().map(texto).join(' \n ');
   if (/^pivot table result/i.test(texto(rows[0]?.[0]))) return 'pivot';
+  if (cabecalhoDashboard(rows) >= 0) return 'dashboard';
   if (colunasRespostas(rows)) return 'respostas';
   if (linhaCom(rows, /^is checked\??$/i) >= 0 || /\b(level 1|level 2|topic hierarchy)\b/i.test(topo)) return 'textiq';
   if (/relative importance/i.test(tudo)) return 'regressao';
@@ -162,6 +164,39 @@ export function identificar(rows) {
   if (/\b(ces|customer effort)\b|esforço/i.test(topo) && /(^|\n)\s*count of/i.test(tudo)) return 'ces';
   if (/\bnps\b/i.test(topo) && /(^|\n)\s*count of/i.test(tudo)) return 'nps';
   return null;
+}
+
+// ---------- Exportação do dashboard: uma linha por mês ("Jul 2023", "Aug", …), colunas de NPS e de número de respostas ----------
+const RE_MES = /^([a-zç]{3,})\.?(?:\s+(?:de\s+)?(\d{4}))?$/i;
+const RE_RESPOSTAS = /^(?:number of responses|response count|responses|n\.?[ºo]? de respostas|respostas|count)\s*(?:\((.+)\))?$/i;
+const mesDe = v => { const m = texto(v).match(RE_MES), n = m && MESES[m[1].slice(0, 3).toLowerCase()]; return n ? { n, ano: m[2] ? +m[2] : null } : null; };
+// Os números vêm como texto com a vírgula a separar milhares ("1,264")
+const numeroDash = v => { if (typeof v === 'number') return v; const s = texto(v).replace(/,(?=\d{3}\b)/g, '').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null; };
+function cabecalhoDashboard(rows) {
+  return rows.slice(0, 10).findIndex((r, i) => (r || []).slice(1).some(c => /\bnps\b/i.test(texto(c))) && mesDe(rows[i + 1]?.[0]));
+}
+function parseDashboard(rows) {
+  const i = cabecalhoDashboard(rows);
+  const cab = (rows[i] || []).map(texto);
+  const linhas = [];
+  let ano = null, antes = 0;
+  for (const r of rows.slice(i + 1)) {
+    const x = mesDe(r?.[0]);
+    if (!x) break;
+    // Só o primeiro mês e cada janeiro trazem o ano; os outros seguem o anterior
+    if (x.ano) ano = x.ano; else if (ano && x.n <= antes) ano++;
+    if (!ano) throw new FicheiroErrado('Não consigo saber o ano do primeiro mês deste ficheiro.', ['O ano no primeiro mês (ex.: "Jan 2026")']);
+    antes = x.n;
+    linhas.push([`${ano}-${String(x.n).padStart(2, '0')}`, r]);
+  }
+  const colN = cab.map((c, j) => [j, c.match(RE_RESPOSTAS)]).filter(([j, m]) => j && m);
+  const colNps = cab.map((nome, j) => [j, nome]).filter(([j, nome]) => j && nome && !RE_RESPOSTAS.test(nome));
+  const series = colNps.map(([j, nome]) => {
+    const jn = (colN.find(([, m]) => lower(m[1]) === lower(nome)) || (colNps.length === 1 && colN.length === 1 ? colN[0] : null))?.[0];
+    return { nome, valores: linhas.map(([m, r]) => ({ m, nps: numeroDash(r[j]), n: jn == null ? null : numeroDash(r[jn]) })).filter(x => x.nps != null) };
+  }).filter(s => s.valores.length && s.valores.every(x => x.nps >= -100 && x.nps <= 100));
+  if (!series.length) throw new FicheiroErrado('Não encontrei o NPS de cada mês neste ficheiro.', ['Uma coluna com o NPS (de −100 a 100) e uma linha por mês']);
+  return { dash: { series } };
 }
 
 // ---------- Respostas exportadas do Data & Analysis (uma linha por resposta: Start Date + nota 0–10) ----------
@@ -217,6 +252,7 @@ export function parseRespostas(rows) {
 // ---------- NPS: distribuição 0–10 (Stats iQ "Describe" de NPS numérico) ----------
 export function parseNps(rows) {
   const tipo = identificar(rows);
+  if (tipo === 'dashboard') return parseDashboard(rows);
   if (tipo === 'respostas') return parseRespostas(rows);
   if (tipo && tipo !== 'nps')
     throw new FicheiroErrado(`Este Excel é um ${TIPOS[tipo].nome}. Nesta tab entra o Describe do NPS (notas de 0 a 10).`, ['A tabela "Count of NPS" com as notas de 0 a 10']);

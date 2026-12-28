@@ -1,25 +1,25 @@
 // Stater: rotas, desenho da página e ações (upload, apagar, exportar).
 // O resto está em módulos: store (browser), analises (tipos de análise), layout (menu e topo),
 // painel (tab de marca), overview (grupo) e views/ (uma vista por tipo de análise).
-import { GROUP, brandById, applyTheme } from './brands.js?v=20261228-141917';
-import { logo } from './logos.js?v=20261228-141917';
-import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261228-141917';
-import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261228-141917';
-import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261228-141917';
-import { limparGraficos } from './charts.js?v=20261228-141917';
-import { exemplos } from './exemplo.js?v=20261228-141917';
-import { store, meta, abertas, guardarAbertas, pref, guardarPref, aplicarAparencia } from './store.js?v=20261228-141917';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-141917';
-import { sidebar, topbar } from './layout.js?v=20261228-141917';
-import { desenharPontos } from './pontos.js?v=20261228-141917';
-import { descarregarExcel } from './folha.js?v=20261228-141917';
-import { ligarNeve } from './neve.js?v=20261228-141917';
-import { mostrarCarregamento, esconderCarregamento } from './carregamento.js?v=20261228-141917';
-import { abrirDefinicoes } from './definicoes.js?v=20261228-141917';
-import { painel } from './painel.js?v=20261228-141917';
-import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261228-141917';
-import { ligarEscolhas } from './escolha.js?v=20261228-141917';
-import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261228-141917';
+import { GROUP, brandById, applyTheme } from './brands.js?v=20261228-144424';
+import { logo } from './logos.js?v=20261228-144424';
+import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261228-144424';
+import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261228-144424';
+import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261228-144424';
+import { limparGraficos } from './charts.js?v=20261228-144424';
+import { exemplos } from './exemplo.js?v=20261228-144424';
+import { store, meta, abertas, guardarAbertas, pref, guardarPref, aplicarAparencia } from './store.js?v=20261228-144424';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-144424';
+import { sidebar, topbar } from './layout.js?v=20261228-144424';
+import { desenharPontos } from './pontos.js?v=20261228-144424';
+import { descarregarExcel } from './folha.js?v=20261228-144424';
+import { ligarNeve } from './neve.js?v=20261228-144424';
+import { mostrarCarregamento, esconderCarregamento } from './carregamento.js?v=20261228-144424';
+import { abrirDefinicoes } from './definicoes.js?v=20261228-144424';
+import { painel } from './painel.js?v=20261228-144424';
+import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261228-144424';
+import { ligarEscolhas } from './escolha.js?v=20261228-144424';
+import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261228-144424';
 
 // ---------- Estado ----------
 // Último ficheiro recusado (aviso no painel); limpa ao mudar de página
@@ -104,7 +104,7 @@ function render() {
       A.view.mount(rec, r.brand, meta(r.brand.id), r.tab);
       ligarArrastar(c.querySelector('.panel-main'), r.brand.id, r.tab.id);
     }
-    $('#file').multiple = !!A?.view.multi;
+    $('#file').multiple = !!(A?.view.multi || A?.view.combinar);
     ligarDrop();
   }
 }
@@ -123,7 +123,7 @@ async function carregar(files) {
   files = [...(files || [])].filter(Boolean);
   if (!r.brand || !files.length) return;
   const A = analiseDe(r.tab);
-  if (!A.view.multi) files = files.slice(0, 1);
+  if (!A.view.multi && !A.view.combinar) files = files.slice(0, 1);
   erro = null;
   let ok = 0, aMais = 0;
   await mostrarCarregamento(files.length > 1 ? `A ler ${files.length} ficheiros…` : 'A ler o ficheiro…');
@@ -133,11 +133,12 @@ async function carregar(files) {
       rows = await lerPrimeiraFolha(file);
       const data = A.parse(rows);
       const ant = store.get(r.brand.id, r.tab.id);
-      const novo = A.view.multi ? A.view.juntar(ant?.exemplo ? null : ant, data, file.name) : data;
+      const novo = A.view.multi ? A.view.juntar(ant?.exemplo ? null : ant, data, file.name)
+        : A.view.combinar ? A.view.combinar(ant?.exemplo ? null : ant, data, file.name) : data;
       // Tab com número fixo de Excels: um ficheiro que passaria do limite é recusado (um repetido substitui o anterior)
       const n = novo.ficheiros?.length || 0;
       if (r.tab.excels && !novo.pivot && n > r.tab.excels && n > (ant?.exemplo ? 0 : ant?.data?.ficheiros?.length || 0)) { aMais++; continue; }
-      store.set(r.brand.id, r.tab.id, { fileName: file.name, savedAt: new Date().toISOString(), data: novo });
+      store.set(r.brand.id, r.tab.id, { fileName: novo.nomeNps || file.name, savedAt: new Date().toISOString(), data: novo });
       ok++;
     } catch (e) {
       erro = { ficheiro: file.name, msg: e instanceof FicheiroErrado ? e.message : `Não consegui ler o ficheiro (${e.message}).`, faltas: e.faltas || [], sugestoes: rows ? sugestoesPara(rows, r.brand, r.tab) : [] };

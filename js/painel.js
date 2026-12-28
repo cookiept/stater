@@ -1,11 +1,11 @@
 // Painel de uma tab de marca: cabeçalho com chips, upload vazio, "em breve", Resumo e a vista da análise
-import { icon } from './icons.js?v=20261228-141917';
-import { esc, info } from './ui.js?v=20261228-141917';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261228-141917';
-import { fmt } from './stats.js?v=20261228-141917';
-import { store, meta, ordem } from './store.js?v=20261228-141917';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-141917';
-import { tileVars } from './layout.js?v=20261228-141917';
+import { icon } from './icons.js?v=20261228-144424';
+import { esc, info } from './ui.js?v=20261228-144424';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261228-144424';
+import { fmt } from './stats.js?v=20261228-144424';
+import { store, meta, ordem } from './store.js?v=20261228-144424';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-144424';
+import { tileVars } from './layout.js?v=20261228-144424';
 
 // Quantos ficheiros entram na tab, para o "Como importar"
 function quantos(A, tab) {
@@ -32,6 +32,7 @@ function passosHtml(A, tab) {
     `No Stats iQ, abre <b>${esc(tab.name)}</b>.`,
     um ? 'Faz o download do Excel.' : `Faz o download ${/^\d+$/.test(q) ? `dos <b>${q}</b> Excels` : `dos Excels${q === 'vários' ? '' : ` (${esc(q)})`}`}.`,
     um ? 'Submete o ficheiro nesta página.' : 'Submete os ficheiros nesta página.',
+    ...(A.view.combinar ? ['Opcional: para comparar os meses, submete também a exportação do dashboard com o NPS por mês.'] : []),
   ];
   return `<ol class="passos">${passos.map((t, i) => `<li><span class="passo-n">${i + 1}</span><span>${t}</span></li>`).join('')}</ol>`;
 }
@@ -81,6 +82,8 @@ export function menuExportar(excel = false) {
 // Tabs de um só Excel e Pivot Tables: 1/1. Sem número fixo (um Excel por área), mostra só quantos há.
 function contagem(rec, A, tab) {
   if (!rec?.data) return '';
+  // NPS: o Excel do Stats iQ e, opcional, a exportação do dashboard com os meses
+  if (rec.data.dash) return ` <b class="fich-n${rec.data.contagens ? '' : ' falta'}" title="${rec.data.contagens ? 'O Excel do NPS e o dashboard estão carregados.' : 'Falta o Excel do NPS do Stats iQ.'}">${rec.data.contagens ? 2 : 1}/2</b>`;
   if (!A.view.multi) return ` <b class="fich-n" title="Esta tab leva 1 Excel: está carregado.">1/1</b>`;
   const n = rec.data.pivot ? 1 : rec.data.ficheiros?.length || 1;
   const total = rec.data.pivot ? 1 : tab.excels;
@@ -95,10 +98,11 @@ function menuFicheiro(rec, A, m, tab, brand) {
     <summary class="btn btn-secondary btn-sm" role="button" aria-haspopup="true">${icon('file')} Ficheiro${contagem(rec, A, tab)}</summary>
     <div class="menu-lista menu-painel">
       ${A.view.lado ? A.view.lado(rec, m, tab) : `
-        <div class="filecard">${icon('file')}<div><div class="fn">${esc(rec.fileName)}</div><div class="fm">Carregado a ${formatarData(rec.savedAt)} · ${esc(formatarPeriodo(rec.data.periodo))}</div></div></div>
+        ${rec.data.dash ? `<div class="filecard">${icon('file')}<div><div class="fn">${esc(rec.data.dash.fileName)}</div><div class="fm">Dashboard · NPS por mês</div></div></div>` : ''}
+        ${rec.data.dash && !rec.data.contagens ? '' : `<div class="filecard">${icon('file')}<div><div class="fn">${esc(rec.fileName)}</div><div class="fm">Carregado a ${formatarData(rec.savedAt)} · ${esc(formatarPeriodo(rec.data.periodo))}</div></div></div>`}
         <div class="file-actions">
-          <button class="btn btn-secondary btn-sm" data-act="upload">${icon('upload')} Substituir</button>
-          <button class="btn btn-danger-ghost btn-sm" data-act="clear" title="Apaga só o ficheiro desta tab">${icon('trash')} Apagar</button>
+          <button class="btn btn-secondary btn-sm" data-act="upload">${icon('upload')} ${A.view.combinar ? 'Submeter ficheiro' : 'Substituir'}</button>
+          <button class="btn btn-danger-ghost btn-sm" data-act="clear" title="Apaga só os dados desta tab">${icon('trash')} Apagar</button>
         </div>`}
       ${brand && ordem(brand.id, tab.id).length ? `<button type="button" class="btn btn-ghost btn-sm repor" data-act="repor-ordem">${icon('grip')} Repor a ordem dos gráficos</button>` : ''}
       <details class="fold">
