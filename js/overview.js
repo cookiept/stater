@@ -1,15 +1,15 @@
 // Overview do grupo: cartões por marca, gráfico NPS vs objetivo e edição dos objetivos
-import { BRANDS, GROUP } from './brands.js?v=20261228-125445';
-import { icon } from './icons.js?v=20261228-125445';
-import { logo } from './logos.js?v=20261228-125445';
-import { esc, info, def, toast } from './ui.js?v=20261228-125445';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261228-125445';
-import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261228-125445';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261228-125445';
-import { store, meta, dataMetas, guardarMetas } from './store.js?v=20261228-125445';
-import { ativa } from './analises.js?v=20261228-125445';
-import { tileVars } from './layout.js?v=20261228-125445';
-import { menuExportar } from './painel.js?v=20261228-125445';
+import { BRANDS, GROUP } from './brands.js?v=20261228-125747';
+import { icon } from './icons.js?v=20261228-125747';
+import { logo } from './logos.js?v=20261228-125747';
+import { esc, info, def, toast } from './ui.js?v=20261228-125747';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261228-125747';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261228-125747';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261228-125747';
+import { store, meta, dataMetas, guardarMetas } from './store.js?v=20261228-125747';
+import { ativa } from './analises.js?v=20261228-125747';
+import { tileVars } from './layout.js?v=20261228-125747';
+import { menuExportar } from './painel.js?v=20261228-125747';
 
 // Janela "Objetivos de NPS". depois() corre quando se guarda.
 export function editarMetas(depois) {
@@ -74,11 +74,11 @@ export function overview() {
       <button class="btn btn-secondary btn-sm" data-act="metas">${icon('pencil')} Editar objetivos</button>
       ${menuExportar()}
     </div>
-    <div class="ov-info" role="note" aria-labelledby="nota-datas">
-      <span>${icon('calendar')}<b id="nota-datas">Datas no Qualtrics</b></span>
-      <span>Para apanhar os dias completos, usa 12:00 AM (meia-noite) no início e 11:59 PM (23h59) no fim.</span>
-      <span>Exemplo: 1 de janeiro, 12:00 AM → 30 de junho, 11:59 PM.</span>
-      <span>Atenção: 12:00 PM é meio-dia.</span>
+    <div class="aviso-ficticio" role="note">${icon('calendar')}
+      <div><b>Nota: Datas no Qualtrics</b><br>
+        Para apanhar os dias completos, usa 12:00 AM (meia-noite) no início e 11:59 PM (23h59) no fim.<br>
+        Exemplo: 1 de janeiro, 12:00 AM → 30 de junho, 11:59 PM.<br>
+        Atenção: 12:00 PM é meio-dia.</div>
     </div>
     <div class="ov-grid">${dados.map(({ b, rec, r, m, vivas }) => `
       <div class="ov-card" style="${tileVars(b)};--font-b:${b.font}, 'Noto Sans', sans-serif">
