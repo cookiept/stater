@@ -1,7 +1,7 @@
 // Ecrã de carregamento: o logo do grupo numa rotunda, com "carros" nas 4 cores sempre a circular
 // (no sentido contrário aos ponteiros, como em Portugal). Os carros são divs com animação CSS de
 // rotação, que continua a andar mesmo quando o browser está ocupado a ler um Excel grande.
-import { logo } from './logos.js?v=20261228-153030';
+import { logo } from './logos.js?v=20261228-153136';
 
 const CORES = ['#f49a1e', '#00853f', '#00b2dc', '#b2bb1e'];
 const CARROS = [
@@ -41,7 +41,7 @@ export async function esconderCarregamento() {
   if (pedidos || !el) return;
   const falta = 500 - (performance.now() - desde);
   if (falta > 0) await new Promise(r => setTimeout(r, falta));
-  if (pedidos) return;
+  if (pedidos || !el) return;
   const e = el; el = null;
   e.classList.remove('is-in');
   setTimeout(() => e.remove(), 200);
