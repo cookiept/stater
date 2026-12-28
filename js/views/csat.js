@@ -1,12 +1,12 @@
 // Tipo "CSAT por grupo de NPS": um Excel por CSAT (ex.: Eficiência do Serviço, Simpatia, Tempo de espera),
 // cada um com as notas do CSAT (0 a 10) de detratores, neutros e promotores. Carregam-se vários de uma vez.
-import { CORES, fmt, LIMITES } from '../stats.js?v=20261228-125747';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from '../charts.js?v=20261228-125747';
-import { esc } from '../ui.js?v=20261228-125747';
-import { icon } from '../icons.js?v=20261228-125747';
-import { formatarPeriodo } from '../excel.js?v=20261228-125747';
-import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-125747';
-import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261228-125747';
+import { CORES, fmt, LIMITES } from '../stats.js?v=20261228-130209';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from '../charts.js?v=20261228-130209';
+import { esc } from '../ui.js?v=20261228-130209';
+import { icon } from '../icons.js?v=20261228-130209';
+import { formatarPeriodo } from '../excel.js?v=20261228-130209';
+import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-130209';
+import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261228-130209';
 
 export const multi = true;
 const NEUTRA = '#14789c';

@@ -1,25 +1,25 @@
 // Stater: rotas, desenho da página e ações (upload, apagar, exportar).
 // O resto está em módulos: store (browser), analises (tipos de análise), layout (menu e topo),
 // painel (tab de marca), overview (grupo) e views/ (uma vista por tipo de análise).
-import { GROUP, brandById, applyTheme } from './brands.js?v=20261228-125747';
-import { logo } from './logos.js?v=20261228-125747';
-import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261228-125747';
-import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261228-125747';
-import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261228-125747';
-import { limparGraficos } from './charts.js?v=20261228-125747';
-import { exemplos } from './exemplo.js?v=20261228-125747';
-import { store, meta, abertas, guardarAbertas, pref, aplicarAparencia } from './store.js?v=20261228-125747';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-125747';
-import { sidebar, topbar } from './layout.js?v=20261228-125747';
-import { desenharPontos } from './pontos.js?v=20261228-125747';
-import { descarregarExcel } from './folha.js?v=20261228-125747';
-import { ligarNeve } from './neve.js?v=20261228-125747';
-import { mostrarCarregamento, esconderCarregamento } from './carregamento.js?v=20261228-125747';
-import { abrirDefinicoes } from './definicoes.js?v=20261228-125747';
-import { painel } from './painel.js?v=20261228-125747';
-import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261228-125747';
-import { ligarEscolhas } from './escolha.js?v=20261228-125747';
-import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261228-125747';
+import { GROUP, brandById, applyTheme } from './brands.js?v=20261228-130209';
+import { logo } from './logos.js?v=20261228-130209';
+import { esc, ligarTooltips, toast, confirmar } from './ui.js?v=20261228-130209';
+import { lerPrimeiraFolha, FicheiroErrado, formatarPeriodo, identificar, TIPOS } from './excel.js?v=20261228-130209';
+import { exportarGrafico, exportarTab, exportarOverview, imprimir } from './export.js?v=20261228-130209';
+import { limparGraficos } from './charts.js?v=20261228-130209';
+import { exemplos } from './exemplo.js?v=20261228-130209';
+import { store, meta, abertas, guardarAbertas, pref, guardarPref, aplicarAparencia } from './store.js?v=20261228-130209';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-130209';
+import { sidebar, topbar } from './layout.js?v=20261228-130209';
+import { desenharPontos } from './pontos.js?v=20261228-130209';
+import { descarregarExcel } from './folha.js?v=20261228-130209';
+import { ligarNeve } from './neve.js?v=20261228-130209';
+import { mostrarCarregamento, esconderCarregamento } from './carregamento.js?v=20261228-130209';
+import { abrirDefinicoes } from './definicoes.js?v=20261228-130209';
+import { painel } from './painel.js?v=20261228-130209';
+import { ligarArrastar, reporOrdem } from './arrastar.js?v=20261228-130209';
+import { ligarEscolhas } from './escolha.js?v=20261228-130209';
+import { overview, montarOverview, editarMetas, dadosOverview } from './overview.js?v=20261228-130209';
 
 // ---------- Estado ----------
 // Último ficheiro recusado (aviso no painel); limpa ao mudar de página
@@ -211,6 +211,7 @@ document.addEventListener('click', async e => {
   if (b.dataset.act === 'vista' && b.tagName === 'BUTTON' && r.brand) escolherVista(r, b.dataset.v);
   if (b.dataset.act === 'upload') $('#file').click();
   if (b.dataset.act === 'metas') editarMetas(render);
+  if (b.dataset.act === 'fechar-nota') { guardarPref('notaDatasFechada', true); b.closest('.nota').remove(); return; }
   if (b.dataset.act === 'sample' && r.brand) {
     const ex = exemplos[r.tab.tipo || r.tab.id];
     store.set(r.brand.id, r.tab.id, { ...ex, savedAt: new Date().toISOString(), exemplo: true });

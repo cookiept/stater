@@ -1098,3 +1098,19 @@ dialog.dlg-def::backdrop { background: rgba(20, 29, 38, .4); backdrop-filter: bl
 .barra-acoes .menu-exp > summary.btn:focus-visible { outline: 3px solid var(--focus); outline-offset: -1px; }
 .vistas-rot:not(:first-child) { margin-left: 12px; }
 .tbl .name .nm-drv { display: block; font-weight: 400; font-size: 12px; color: var(--text-tertiary); }
+
+/* Nota da Overview (datas no Qualtrics), com X para fechar */
+.nota { display: flex; align-items: flex-start; gap: 14px; background: var(--surface); box-shadow: var(--halo); border-radius: 20px; padding: 16px 14px 16px 18px; }
+.nota-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--warning-light); color: var(--warning-ink); }
+.nota-ico .ico { width: 21px; height: 21px; }
+.nota-txt { flex: 1; min-width: 0; color: var(--text-secondary); }
+.nota-txt > b { font-size: 15px; color: var(--text-primary); }
+.nota-txt p { margin: 2px 0 10px; }
+.nota-txt p b { font-weight: 600; color: var(--text-primary); }
+.nota-ex { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; }
+.nota-data { padding: 2px 10px; border-radius: var(--radius-sm); background: var(--surface-low); color: var(--text-primary); font-weight: 600; white-space: nowrap; }
+.nota-ex .badge { margin-left: 6px; line-height: 26px; }
+.nota-x { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--text-tertiary); display: grid; place-items: center; flex: none; }
+.nota-x:hover { background: var(--surface-low); color: var(--text-primary); }
+@media (max-width: 600px) { .nota { gap: 10px; padding: 14px 8px 14px 14px; } .nota-ico { width: 32px; height: 32px; border-radius: 10px; } .nota-ex .badge { margin-left: 0; } }
+@media print { .nota { display: none; } }
