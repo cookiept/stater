@@ -1,15 +1,18 @@
-// Modo neve: flocos a cair por cima da página, que se acumulam em cima dos cartões grandes
-// (com limite) e que o rato empurra. Tudo num canvas por cima de tudo, sem apanhar cliques.
-import { pref } from './store.js?v=20261216-150856';
+// Modo neve: flocos a cair por cima da página, que se acumulam no fundo do ecrã. Arrastar a neve
+// do chão faz uma bola que cresce enquanto rola; pôr bolas umas em cima das outras faz um boneco
+// de neve. Tudo num canvas por cima da página, que não apanha cliques fora da neve.
+import { pref } from './store.js?v=20261228-100140';
 
-const ALVOS = '.brand-head, .ov-hero2, .ov-card, .panel, .card, .kpi';
-const COL = 4;            // largura de cada coluna de neve acumulada (px)
-const MAX = 16;           // altura máxima da neve em cima de um cartão (px)
+const COL = 4;            // largura de cada coluna de neve no chão (px)
+const MAX = 34;           // altura máxima da neve no chão (px)
+const INICIO = 16;        // neve que já está no chão quando a página abre
 const QTD = 45;           // flocos a cair ao mesmo tempo
-const RAIO_RATO = 90;     // alcance do "sopro" do rato
+const RAIO_RATO = 90;     // alcance do "sopro" do rato nos flocos
+const R_MIN = 7, R_MAX = 62, MAX_BOLAS = 9;
 
-let cv, c, flocos = [], torroes = [], montes = new WeakMap(), ativos = new Set(), ligado = false, raf = 0, ultimo = 0, t = 0;
+let cv, c, flocos = [], chao = new Float32Array(0), bolas = [], ligado = false, raf = 0, ultimo = 0, t = 0;
 const rato = { x: -999, y: -999, vx: 0, vy: 0, t: 0 };
+let arrasto = null, engolir = false; // arrasto: { modo: 'rolar' | 'levar', bola, dx, dy }
 
 // A neve só cai na área de conteúdo, nunca na barra lateral
 let esq = 0;
@@ -17,309 +20,247 @@ const margemEsq = () => { const sb = document.getElementById('sidebar'); const r
 
 const novoFloco = (topo = false) => {
   const r = 1.6 + Math.random() ** 2 * 3;
-  return { x: esq + Math.random() * (innerWidth - esq), y: topo ? -10 - Math.random() * 40 : Math.random() * innerHeight, vx: 0, vy: 20 + r * 12, r, ph: Math.random() * 6.28, grao: false };
+  return { x: esq + Math.random() * (innerWidth - esq), y: topo ? -10 - Math.random() * 40 : Math.random() * innerHeight, vx: 0, vy: 20 + r * 12, r, ph: Math.random() * 6.28 };
 };
 
 function tamanho() {
   const dpr = devicePixelRatio || 1;
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-
-function alvo() { return Math.round(QTD * Math.min(1.6, innerWidth / 1400)); }
-
-// Superfícies onde a neve assenta: topo dos cartões grandes visíveis
-function superficies() {
-  const lista = [];
-  for (const el of document.querySelectorAll(ALVOS)) {
-    const r = el.getBoundingClientRect();
-    if (r.width < 160 || r.bottom < 0 || r.top > innerHeight) continue;
-    let m = montes.get(el);
-    const n = Math.ceil(r.width / COL);
-    if (!m || m.h.length !== n) { m = { h: new Float32Array(n) }; montes.set(el, m); }
-    // raio dos cantos: a neve fica mais baixa nas pontas
-    // Cartão mexido (arrastado ou empurrado por outro): a neve cai, como se o abanássemos
-    const px = r.left + scrollX, py = r.top + scrollY;
-    if (m.px !== undefined) m.abanao = Math.hypot(px - m.px, py - m.py);
-    m.px = px; m.py = py;
-    lista.push({ el, x: r.left, y: r.top, w: r.width, m, cantos: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0 });
+  // o chão cobre a largura toda do ecrã; mantém a neve que já havia
+  const n = Math.ceil(innerWidth / COL) + 1;
+  if (chao.length !== n) {
+    const novo = new Float32Array(n);
+    for (let i = 0; i < n; i++) novo[i] = i < chao.length ? chao[i] : INICIO * (0.75 + Math.random() * 0.5);
+    chao = novo;
   }
-  return lista;
 }
 
-// Altura do topo do cartão em cada ponto: nos cantos arredondados a borda desce
-const curva = (s, x) => {
-  const r = s.cantos, dx = Math.min(x, s.w - x);
-  if (!r || dx >= r) return 0;
-  return r - Math.sqrt(Math.max(0, r * r - (r - dx) ** 2));
-};
-// Neve máxima por coluna: nada nos cantos, cresce até MAX depois deles
-const limite = (s, i) => {
-  const x = i * COL + COL / 2, borda = Math.min(x, s.w - x) - s.cantos * 0.7;
-  return borda <= 0 ? 0 : MAX * Math.min(1, borda / Math.max(12, s.cantos));
-};
+const alvo = () => Math.round(QTD * Math.min(1.6, innerWidth / 1400));
 
-// Junta um floco ao monte; se essa coluna estiver cheia, rola para a vizinha mais baixa
-function assentar(s, i, qtd) {
-  const h = s.m.h;
-  for (let passo = 0; passo < 6; passo++) {
-    const lim = limite(s, i);
-    if (h[i] + qtd <= lim) { h[i] += qtd; return true; }
-    if (lim > 0 && h[i] < lim) { h[i] = lim; return true; }
-    const e = i > 0 ? h[i - 1] : Infinity, d = i < h.length - 1 ? h[i + 1] : Infinity;
-    if (Math.min(e, d) >= h[i]) return false; // cheio: o floco cai pela borda
+// ---------- Chão ----------
+const coluna = x => Math.max(0, Math.min(chao.length - 1, Math.floor(x / COL)));
+const limite = i => (i * COL < esq + 6 ? 0 : MAX);
+function alturaChao(x) {
+  const f = x / COL - 0.5, i = Math.max(0, Math.min(chao.length - 2, Math.floor(f))), k = Math.max(0, Math.min(1, f - i));
+  return chao[i] * (1 - k) + chao[i + 1] * k;
+}
+const topoChao = x => innerHeight - alturaChao(x);
+
+function juntarChao(i, qtd) {
+  for (let passo = 0; passo < 8; passo++) {
+    const lim = limite(i);
+    if (chao[i] + qtd <= lim) { chao[i] += qtd; return; }
+    if (lim > 0 && chao[i] < lim) { qtd -= lim - chao[i]; chao[i] = lim; }
+    const e = i > 0 ? chao[i - 1] : Infinity, d = i < chao.length - 1 ? chao[i + 1] : Infinity;
+    if (Math.min(e, d) >= chao[i]) return;
     i = e < d ? i - 1 : i + 1;
   }
-  return false;
 }
-
-// A neve escorrega quando há degraus grandes (avalanche)
-function assentarMontes(s) {
-  const h = s.m.h;
-  for (let i = 0; i < h.length - 1; i++) {
-    const dif = h[i] - h[i + 1];
-    if (Math.abs(dif) > 1.6) { const q = dif * 0.25; h[i] -= q; h[i + 1] += q; }
-    h[i] = Math.min(h[i], limite(s, i)); h[i + 1] = Math.min(h[i + 1], limite(s, i + 1));
+// a neve escorrega quando há degraus grandes
+function assentarChao() {
+  for (let i = 0; i < chao.length - 1; i++) {
+    const dif = chao[i] - chao[i + 1];
+    if (Math.abs(dif) > 1.4) { const q = dif * 0.22; chao[i] -= q; chao[i + 1] += q; }
   }
-  // restos muito finos derretem (senão ficava uma linha lisa e pouco natural)
-  for (let i = 0; i < h.length; i++) if (h[i] > 0 && h[i] < 0.9) h[i] = Math.max(0, h[i] - 0.004);
+  for (let i = 0; i < chao.length; i++) chao[i] = Math.min(chao[i], limite(i));
 }
 
-// Cartão a mexer: a neve solta-se e cai em grãos; nunca fica uma camada fina e lisa
-function abanar(s) {
-  const m = s.m, h = m.h, mov = m.abanao || 0;
-  const arrastado = s.el.classList.contains('a-mover');
-  if (mov < 1.5 && !arrastado) return;
-  const parte = arrastado ? 0.35 : Math.min(1, mov / 25);
-  for (let i = 0; i < h.length; i++) {
-    if (h[i] <= 0) continue;
-    const tirar = h[i] < 1.5 ? h[i] : h[i] * parte;
-    h[i] -= tirar;
-    // a neve que se solta junta-se em pedaços, que caem do cartão
-    m.solto = (m.solto || 0) + tirar;
-    if (m.solto > 4 && (i % 6 === 5 || i === h.length - 1)) {
-      novoTorrao(s.x + i * COL + COL / 2, s.y + curva(s, i * COL + COL / 2) - m.solto / 3, m.solto, (Math.random() - 0.5) * 30, s.el);
-      m.solto = 0;
+// ---------- Bolas e bonecos ----------
+const novaBola = (x, r) => ({ x, y: topoChao(x) - r, r, vy: 0, rot: 0, base: null, ox: 0, pintas: Array.from({ length: 7 }, () => [Math.random() * 6.28, 0.35 + Math.random() * 0.5, 0.5 + Math.random()]) });
+const acima = b => bolas.find(o => o.base === b);
+const fundoDe = b => { while (b.base) b = b.base; return b; };
+const daqui = b => { const l = [b]; let o; while ((o = acima(l[l.length - 1]))) l.push(o); return l; }; // b e as de cima
+const pilha = b => daqui(fundoDe(b));
+const encosta = (cima, baixo) => baixo.y - baixo.r - cima.r * 0.78;
+
+function bolaEm(x, y) {
+  for (let k = bolas.length - 1; k >= 0; k--) { const b = bolas[k]; if (Math.hypot(x - b.x, y - b.y) <= b.r + 4) return b; }
+  return null;
+}
+const emCimaDaNeve = (x, y) => x > esq && alturaChao(x) > 3 && y >= topoChao(x) - 6;
+
+function moverBolas(dt) {
+  const levadas = arrasto?.modo === 'levar' ? new Set(daqui(arrasto.bola)) : new Set();
+  for (const f of bolas.filter(b => !b.base)) {
+    for (const b of daqui(f)) {
+      if (levadas.has(b)) continue;
+      if (b.base) { b.x = b.base.x + b.ox; b.y = encosta(b, b.base); b.vy = 0; continue; }
+      if (arrasto?.bola === b) continue; // a rolar
+      const chaoY = topoChao(b.x) - b.r * 0.92; // fica um pouco enterrada na neve
+      if (b.y < chaoY) { b.vy = Math.min(b.vy + 1400 * dt, 900); b.y = Math.min(chaoY, b.y + b.vy * dt); } else { b.y = chaoY; b.vy = 0; }
     }
   }
-}
-
-const tamanhoTorrao = q => Math.max(2.5, Math.min(11, 2 + Math.sqrt(q) * 1.3));
-// Pedaço de neve compacta, desenhado como a neve dos montes; cai com gravidade e junta-se
-// ao monte do cartão onde aterrar (ou sai do ecrã)
-function novoTorrao(x, y, qtd, vx, de) {
-  // perto de outro pedaço do mesmo cartão: junta-se a ele (um pedaço maior em vez de vários pequenos)
-  for (const p of torroes) if (p.de === de && Math.hypot(p.x - x, p.y - y) < p.r * 2.5 + 8) { p.qtd += qtd; p.r = tamanhoTorrao(p.qtd); return; }
-  if (torroes.length > 140) return;
-  const r = tamanhoTorrao(qtd);
-  const forma = Array.from({ length: 8 }, () => 0.72 + Math.random() * 0.36);
-  torroes.push({ x, y, vx, vy: 0, qtd, r, forma, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 3, de });
-}
-
-// O rato empurra a neve acumulada como uma pá: a neve desliza no próprio monte para o lado para onde
-// o rato vai e amontoa-se à frente dele. O que passa da borda do cartão cai em pedaços de neve.
-function soprarMonte(s) {
-  // a pá parou ou saiu do cartão: o que estava a passar da borda cai de uma vez
-  if (rato.x < s.x - 10 || rato.x > s.x + s.w + 10 || Math.abs(rato.vx) < 40) { largarBorda(s, s.m.dir || 1, 0.5); return; }
-  const h = s.m.h, n = h.length;
-  const dir = Math.sign(rato.vx), iRato = Math.floor((rato.x - s.x) / COL), raio = 3;
-  let fora = 0;
-  // percorre da frente para trás, para a neve não "saltar" por cima do rato
-  for (let o = raio; o >= -raio; o--) {
-    const i = iRato + o * dir;
-    if (i < 0 || i >= n || h[i] < 0.3) continue;
-    const topo = s.y + curva(s, i * COL + COL / 2) - h[i];
-    if (rato.y < topo - 10 || rato.y > s.y + 8) continue; // o rato tem de passar mesmo pela neve
-    let resto = h[i] * 0.7;
-    h[i] -= resto;
-    if (h[i] < 0.6) { resto += h[i]; h[i] = 0; }
-    for (let j = iRato + (raio + 1) * dir; resto > 0.01 && j >= 0 && j < n; j += dir) {
-      const q = Math.min(Math.max(0, limite(s, j) - h[j]), resto);
-      h[j] += q; resto -= q;
-    }
-    fora += Math.max(0, resto);
+  // a bola levada segue o rato; as de cima vão com ela
+  if (levadas.size) for (const b of daqui(arrasto.bola)) {
+    if (b === arrasto.bola) { b.x = rato.x - arrasto.dx; b.y = rato.y - arrasto.dy; } else { b.x = b.base.x + b.ox; b.y = encosta(b, b.base); }
   }
-  // o que não coube chega à borda e cai do cartão em pedaços, a partir da própria borda
-  s.m.fora = (s.m.fora || 0) + fora; s.m.dir = dir;
-  largarBorda(s, dir, 10);
-}
-// junta a neve que chega à borda num pedaço só e larga-o quando é grande (ou quando a pá para)
-function largarBorda(s, dir, minimo) {
-  const q = s.m.fora || 0;
-  if (q < minimo) return;
-  const r = tamanhoTorrao(q), bx = dir > 0 ? s.w - 1 : 1;
-  novoTorrao(s.x + (dir > 0 ? s.w : 0) + r * 0.5 * dir, s.y + curva(s, bx) - r * 0.7, q, dir * 30, s.el);
-  s.m.fora = 0;
 }
 
-function moverTorroes(sup, dt) {
-  const ficam = [];
-  for (const p of torroes) {
-    const yAntes = p.y + p.r;
-    p.vy = Math.min(p.vy + 700 * dt, 320);
-    p.vx *= 1 - 1.5 * dt;
-    p.rot += p.vr * dt;
-    p.x += p.vx * dt; p.y += p.vy * dt;
-    let ficou = false;
-    for (const s of sup) {
-      if (s.el === p.de || p.x < s.x || p.x > s.x + s.w) continue;
-      const i = Math.min(s.m.h.length - 1, Math.max(0, Math.floor((p.x - s.x) / COL)));
-      const topo = s.y + curva(s, p.x - s.x) - s.m.h[i];
-      if (yAntes <= topo && p.y + p.r >= topo) {
-        // espalha-se pelas colunas à volta de onde caiu
-        const n = Math.max(1, Math.round(p.r / COL * 2)), q = p.qtd / (n * 2 + 1);
-        for (let k = -n; k <= n; k++) if (i + k >= 0 && i + k < s.m.h.length) ficou = assentar(s, i + k, q) || ficou;
-        if (ficou) break;
-      }
+// rolar: a bola segue o rato pelo chão e apanha a neve por onde passa
+function rolar() {
+  const b = arrasto.bola, x = Math.max(esq + b.r, Math.min(innerWidth - b.r, rato.x));
+  const dx = x - b.x;
+  if (Math.abs(dx) >= 0.1) {
+    const passos = Math.ceil(Math.abs(dx) / 2);
+    for (let p = 0; p < passos; p++) {
+      b.x += dx / passos; b.rot += dx / passos / b.r;
+      let area = Math.PI * b.r * b.r;
+      for (let i = coluna(b.x - b.r * 0.6), i1 = coluna(b.x + b.r * 0.6); i <= i1; i++) { const q = Math.min(chao[i], 0.16); chao[i] -= q; area += q * COL * 4.5; }
+      b.r = Math.min(R_MAX, Math.sqrt(area / Math.PI));
     }
-    if (ficou || p.y - p.r > innerHeight || p.x < esq - 20 || p.x > innerWidth + 20) continue;
-    ficam.push(p);
   }
-  torroes = ficam;
+  b.y = topoChao(b.x) - b.r * 0.92;
 }
 
+// ---------- Rato ----------
+function baixar(e) {
+  if (e.button !== 0 || !ligado) return;
+  const x = e.clientX, y = e.clientY, b = bolaEm(x, y);
+  if (b) {
+    // a bola de baixo leva o boneco todo; uma de cima sai do boneco (com as que tem por cima)
+    b.base = null;
+    arrasto = { modo: 'levar', bola: b, dx: x - b.x, dy: y - b.y };
+  } else if (emCimaDaNeve(x, y) && bolas.length < MAX_BOLAS) {
+    const nb = novaBola(x, R_MIN);
+    for (let i = coluna(x - 8); i <= coluna(x + 8); i++) chao[i] = Math.max(0, chao[i] - 1.5);
+    bolas.push(nb);
+    arrasto = { modo: 'rolar', bola: nb };
+  } else return;
+  e.preventDefault(); e.stopPropagation();
+  document.documentElement.classList.add('neve-agarrar');
+  addEventListener('pointerup', largar, true);
+  addEventListener('pointercancel', largar, true);
+}
+
+function largar() {
+  removeEventListener('pointerup', largar, true);
+  removeEventListener('pointercancel', largar, true);
+  document.documentElement.classList.remove('neve-agarrar');
+  if (!arrasto) return;
+  const b = arrasto.bola;
+  if (arrasto.modo === 'levar') {
+    // largada por cima de outra bola: fica em cima dela e o boneco cresce
+    const minhas = new Set(daqui(b));
+    const base = bolas.filter(o => !minhas.has(o) && !acima(o) && Math.abs(o.x - b.x) < o.r * 0.8 + 6 && b.y < o.y + o.r * 0.3).sort((p, q) => q.r - p.r)[0];
+    if (base) { b.base = base; b.ox = Math.max(-base.r * 0.25, Math.min(base.r * 0.25, b.x - base.x)); b.vy = 0; }
+  }
+  arrasto = null;
+  // o clique que vem a seguir ao largar não chega à página
+  engolir = true; setTimeout(() => { engolir = false; }, 0);
+}
+const engolirClique = e => { if (engolir) { e.preventDefault(); e.stopPropagation(); engolir = false; } };
+
+const mexer = e => {
+  const agora = performance.now(), dt = Math.max(8, agora - rato.t) / 1000;
+  if (rato.x > -900) { rato.vx = (e.clientX - rato.x) / dt; rato.vy = (e.clientY - rato.y) / dt; }
+  rato.x = e.clientX; rato.y = e.clientY; rato.t = agora;
+  if (!arrasto) document.documentElement.classList.toggle('neve-mao', !!bolaEm(rato.x, rato.y) || emCimaDaNeve(rato.x, rato.y));
+};
+const sair = () => { if (!arrasto) { rato.x = rato.y = -999; rato.vx = rato.vy = 0; } };
+
+// ---------- Ciclo ----------
 function passo(agora) {
   raf = requestAnimationFrame(passo);
   const dt = Math.min(0.05, (agora - (ultimo || agora)) / 1000);
   ultimo = agora; t += dt;
   esq = margemEsq();
   rato.vx *= 0.85; rato.vy *= 0.85;
-  const acumula = pref('neveAcumula');
-  const sup = acumula ? superficies() : [];
-  if (!acumula && ativos.size) { for (const m of ativos) m.cv.remove(); ativos.clear(); montes = new WeakMap(); }
   const vento = Math.sin(t * 0.13) * 14 + Math.sin(t * 0.41) * 6;
-  // repõe flocos até ao número escolhido
-  const falta = alvo() - flocos.filter(f => !f.grao).length;
+  const falta = alvo() - flocos.length;
   for (let k = 0; k < Math.min(falta, 3); k++) flocos.push(novoFloco(true));
 
   const vivos = [];
   for (const f of flocos) {
-    const yAntes = f.y;
-    if (f.grao) {
-      // grão de neve compacta: cai com gravidade até à velocidade terminal (não volta a flutuar)
-      f.vy = Math.min(f.vy + 600 * dt, 260);
-      f.vx *= 1 - 2 * dt;
-    } else {
-      const terminal = 18 + f.r * 13;
-      f.vy += (terminal - f.vy) * 2 * dt;
-      const alvoVx = vento + Math.sin(t * 1.3 + f.ph) * 10 * (3 / (f.r + 1));
-      f.vx += (alvoVx - f.vx) * 1.5 * dt;
-    }
-    // empurrão do rato: afasta os flocos e arrasta-os com o movimento
+    const terminal = 18 + f.r * 13;
+    f.vy += (terminal - f.vy) * 2 * dt;
+    const alvoVx = vento + Math.sin(t * 1.3 + f.ph) * 10 * (3 / (f.r + 1));
+    f.vx += (alvoVx - f.vx) * 1.5 * dt;
     const dx = f.x - rato.x, dy = f.y - rato.y, d = Math.hypot(dx, dy);
     if (d < RAIO_RATO && d > 0.1) {
-      // o ar arrastado pelo rato leva os flocos; quase nada de "repulsão" com o rato parado
-      const k = (1 - d / RAIO_RATO) ** 2, ar = f.grao ? 0.3 : 1;
-      f.vx += ((dx / d) * 120 * k + (rato.vx - f.vx) * 4 * k) * dt * ar;
-      f.vy += ((dy / d) * 120 * k + (rato.vy - f.vy) * 4 * k) * dt * ar;
+      const k = (1 - d / RAIO_RATO) ** 2;
+      f.vx += ((dx / d) * 120 * k + (rato.vx - f.vx) * 4 * k) * dt;
+      f.vy += ((dy / d) * 120 * k + (rato.vy - f.vy) * 4 * k) * dt;
     }
-    const v = Math.hypot(f.vx, f.vy), vMax = f.grao ? 400 : 260;
-    if (v > vMax) { f.vx *= vMax / v; f.vy *= vMax / v; }
+    const v = Math.hypot(f.vx, f.vy);
+    if (v > 260) { f.vx *= 260 / v; f.vy *= 260 / v; }
     f.x += f.vx * dt; f.y += f.vy * dt;
-    // assentar em cima de um cartão
-    let ficou = false;
-    if (f.vy > 0) for (const s of sup) {
-      if (f.x < s.x || f.x > s.x + s.w) continue;
-      const i = Math.min(s.m.h.length - 1, Math.max(0, Math.floor((f.x - s.x) / COL)));
-      const topo = s.y + curva(s, f.x - s.x) - s.m.h[i];
-      if (yAntes <= topo && f.y >= topo) { ficou = assentar(s, i, f.r * 3); if (ficou) break; }
-    }
-    if (ficou) continue;
-    if (f.y > innerHeight + 10 || f.x < esq - 30 || f.x > innerWidth + 30) { if (!f.grao) vivos.push(novoFloco(true)); continue; }
+    if (f.x < esq - 30 || f.x > innerWidth + 30 || bolas.some(b => Math.hypot(f.x - b.x, f.y - b.y) < b.r)) { vivos.push(novoFloco(true)); continue; }
+    if (f.y >= topoChao(f.x)) { if (f.x > esq) juntarChao(coluna(f.x), f.r * 0.9); vivos.push(novoFloco(true)); continue; }
     vivos.push(f);
   }
   flocos = vivos;
-  for (const s of sup) {
-    abanar(s); assentarMontes(s); soprarMonte(s);
-    let soma = 0; for (const v of s.m.h) soma += v;
-    if (Math.abs(soma - (s.m.soma || 0)) > 0.01) { s.m.soma = soma; s.m.sujo = true; }
-    desenharMonte(s);
-  }
-  moverTorroes(sup, dt);
-  limparMontes();
-  desenhar(sup);
+  if (arrasto?.modo === 'rolar') rolar();
+  assentarChao();
+  moverBolas(dt);
+  desenhar();
 }
 
-// Neve acumulada: um canvas pequeno por cartão, colado à página (acompanha o scroll sem atraso)
-const PX = 12, PY = MAX + 10;
-function desenharMonte(s) {
-  const m = s.m;
-  if (!m.cv) {
-    m.cv = document.createElement('canvas');
-    m.cv.className = 'neve-monte';
-    m.cv.setAttribute('aria-hidden', 'true');
-    // Cartões sem corte (overflow visível): a neve vive dentro do cartão e anda com ele
-    // (scroll, arrastar, animações). Os que cortam o conteúdo ficam com a neve na página.
-    const est = getComputedStyle(s.el);
-    m.dentro = est.overflow === 'visible';
-    if (m.dentro) {
-      if (est.position === 'static') s.el.style.position = 'relative';
-      m.cv.classList.add('dentro');
-      s.el.appendChild(m.cv);
-    } else document.body.appendChild(m.cv);
-    m.ctx = m.cv.getContext('2d');
-    m.el = s.el;
-    ativos.add(m);
-  }
-  const dpr = devicePixelRatio || 1, W = Math.round(s.el.offsetWidth + PX * 2), H = PY + 4;
-  if (m.W !== W || m.dpr !== dpr) { m.cv.width = W * dpr; m.cv.height = H * dpr; m.cv.style.width = `${W}px`; m.cv.style.height = `${H}px`; m.W = W; m.dpr = dpr; m.sujo = true; }
-  if (m.dentro) {
-    const l = -PX - s.el.clientLeft, t = -PY - s.el.clientTop;
-    if (m.left !== l || m.top !== t) { m.cv.style.left = `${l}px`; m.cv.style.top = `${t}px`; m.left = l; m.top = t; }
-  } else {
-    const left = Math.round(s.x + scrollX - PX), top = Math.round(s.y + scrollY - PY);
-    if (m.left !== left || m.top !== top) { m.cv.style.transform = `translate(${left}px, ${top}px)`; m.left = left; m.top = top; }
-  }
-  if (!m.sujo) return;
-  m.sujo = false;
-  const g = m.ctx, h = m.h;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, W, H);
-  const base = i => PY + curva(s, i * COL + COL / 2) + 1;
-  const MIN = 1;
-  g.fillStyle = '#ffffff';
-  // cada troço contínuo de neve é um monte à parte, com as pontas arredondadas
-  for (let a = 0; a < h.length; a++) {
-    if (h[a] < MIN) continue;
-    let b = a; while (b + 1 < h.length && h[b + 1] >= MIN) b++;
-    const xs = i => PX + i * COL + COL / 2;
-    const ys = i => base(i) - h[i];
-    const x0 = PX + a * COL, x1 = PX + (b + 1) * COL;
-    g.beginPath();
-    g.moveTo(x0, base(a));
-    g.quadraticCurveTo(x0, ys(a), xs(a), ys(a));
-    for (let i = a; i < b; i++) { const mx = (xs(i) + xs(i + 1)) / 2, my = (ys(i) + ys(i + 1)) / 2; g.quadraticCurveTo(xs(i), ys(i), mx, my); }
-    g.quadraticCurveTo(xs(b), ys(b), xs(b), ys(b));
-    g.quadraticCurveTo(x1, ys(b), x1, base(b));
-    for (let i = b; i >= a; i--) g.lineTo(xs(i), base(i));
-    g.closePath();
-    g.shadowColor = 'rgba(40,70,110,.25)'; g.shadowBlur = 6; g.shadowOffsetY = -1;
-    g.fill();
-    g.shadowColor = 'transparent'; g.shadowOffsetY = 0;
-    // traço só no contorno de cima (o de baixo fazia uma linha ao longo do cartão)
-    g.beginPath();
-    g.moveTo(x0, base(a));
-    g.quadraticCurveTo(x0, ys(a), xs(a), ys(a));
-    for (let i = a; i < b; i++) { const mx = (xs(i) + xs(i + 1)) / 2, my = (ys(i) + ys(i + 1)) / 2; g.quadraticCurveTo(xs(i), ys(i), mx, my); }
-    g.quadraticCurveTo(xs(b), ys(b), xs(b), ys(b));
-    g.quadraticCurveTo(x1, ys(b), x1, base(b));
-    g.strokeStyle = 'rgba(140,175,210,.75)'; g.lineWidth = 1.1; g.stroke();
-    a = b;
-  }
-}
-// Tira os montes de cartões que já não existem (mudança de página)
-function limparMontes() {
-  for (const m of ativos) if (!m.el.isConnected) { m.cv.remove(); ativos.delete(m); }
+// ---------- Desenho ----------
+const SOMBRA = 'rgba(40,70,110,.25)', TRACO = 'rgba(140,175,210,.75)';
+function desenharChao() {
+  const n = chao.length, y = i => innerHeight - chao[i];
+  c.beginPath();
+  c.moveTo(0, innerHeight + 2); c.lineTo(0, y(0));
+  for (let i = 0; i < n - 1; i++) { const x0 = i * COL + COL / 2; c.quadraticCurveTo(x0, y(i), x0 + COL / 2, (y(i) + y(i + 1)) / 2); }
+  c.lineTo(innerWidth, y(n - 1)); c.lineTo(innerWidth, innerHeight + 2); c.closePath();
+  c.fillStyle = '#ffffff';
+  c.shadowColor = SOMBRA; c.shadowBlur = 8; c.shadowOffsetY = -1;
+  c.fill();
+  c.shadowColor = 'transparent'; c.shadowOffsetY = 0;
+  c.strokeStyle = TRACO; c.lineWidth = 1.1; c.stroke();
 }
 
-function desenhar(sup) {
+function desenharBola(b) {
+  c.beginPath(); c.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+  const g = c.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.4, b.r * 0.1, b.x, b.y, b.r);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.7, '#f4f8fc'); g.addColorStop(1, '#dce8f3');
+  c.fillStyle = g;
+  c.shadowColor = SOMBRA; c.shadowBlur = 8; c.shadowOffsetY = 2;
+  c.fill();
+  c.shadowColor = 'transparent'; c.shadowOffsetY = 0;
+  c.strokeStyle = TRACO; c.lineWidth = 1.1; c.stroke();
+  // pintas suaves que rodam quando a bola rola
+  c.fillStyle = 'rgba(150,180,210,.28)';
+  for (const [a, d, s] of b.pintas) { const ang = a + b.rot; c.beginPath(); c.arc(b.x + Math.cos(ang) * b.r * d, b.y + Math.sin(ang) * b.r * d, Math.max(0.8, b.r * 0.045 * s), 0, Math.PI * 2); c.fill(); }
+}
+
+// boneco: cara na bola de cima; com 3 bolas ganha botões, braços, cachecol e chapéu
+function desenharBoneco(l) {
+  const topo = l[l.length - 1], r = topo.r;
+  const carvao = (x, y, s) => { c.beginPath(); c.arc(x, y, s, 0, Math.PI * 2); c.fillStyle = '#2b2f36'; c.fill(); };
+  if (l.length >= 3) {
+    const m = l[l.length - 2];
+    c.strokeStyle = '#7a5230'; c.lineWidth = Math.max(1.6, m.r * 0.07); c.lineCap = 'round';
+    for (const s of [-1, 1]) {
+      const x0 = m.x + s * m.r * 0.85, y0 = m.y - m.r * 0.15, x1 = x0 + s * m.r * 0.9, y1 = y0 - m.r * 0.55;
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1);
+      c.moveTo(x0 + s * m.r * 0.55, y0 - m.r * 0.33); c.lineTo(x0 + s * m.r * 0.6, y0 - m.r * 0.6); c.stroke();
+    }
+    for (const k of [-0.35, 0.05, 0.45]) carvao(m.x + m.r * 0.04, m.y + m.r * k, Math.max(1.4, m.r * 0.08));
+    c.fillStyle = '#e2473a';
+    c.beginPath(); c.ellipse(topo.x, topo.y + r * 0.86, r * 0.82, r * 0.2, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.roundRect(topo.x + r * 0.25, topo.y + r * 0.9, r * 0.24, r * 0.75, r * 0.08); c.fill();
+  }
+  carvao(topo.x - r * 0.3, topo.y - r * 0.22, Math.max(1.4, r * 0.1));
+  carvao(topo.x + r * 0.3, topo.y - r * 0.22, Math.max(1.4, r * 0.1));
+  c.fillStyle = '#f08a24';
+  c.beginPath(); c.moveTo(topo.x - r * 0.02, topo.y - r * 0.08); c.lineTo(topo.x + r * 0.6, topo.y + r * 0.05); c.lineTo(topo.x - r * 0.02, topo.y + r * 0.12); c.closePath(); c.fill();
+  for (let k = 0; k < 5; k++) { const a = Math.PI * (0.25 + k * 0.125); carvao(topo.x + Math.cos(a) * r * 0.5, topo.y + r * 0.05 + Math.sin(a) * r * 0.42, Math.max(1, r * 0.055)); }
+  if (l.length >= 3) {
+    c.fillStyle = '#2b2f36';
+    c.fillRect(topo.x - r * 0.75, topo.y - r * 0.85, r * 1.5, r * 0.14);
+    c.fillRect(topo.x - r * 0.48, topo.y - r * 1.55, r * 0.96, r * 0.72);
+    c.fillStyle = '#e2473a'; c.fillRect(topo.x - r * 0.48, topo.y - r * 1.0, r * 0.96, r * 0.13);
+  }
+}
+
+function desenhar() {
   c.clearRect(0, 0, innerWidth, innerHeight);
   c.save();
   c.beginPath(); c.rect(esq, 0, innerWidth - esq, innerHeight); c.clip();
-  // flocos
   for (const f of flocos) {
-    c.beginPath();
-    c.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    c.beginPath(); c.arc(f.x, f.y, f.r, 0, Math.PI * 2);
     c.fillStyle = '#ffffff';
     c.shadowColor = 'rgba(60,95,135,.55)'; c.shadowBlur = 3;
     c.fill();
@@ -327,31 +268,17 @@ function desenhar(sup) {
     c.strokeStyle = 'rgba(120,155,190,.55)'; c.lineWidth = 0.8; c.stroke();
   }
   c.shadowColor = 'transparent';
-  // pedaços de neve a cair: mesmo branco, sombra e contorno que os montes
-  for (const p of torroes) {
-    const k = p.forma.length;
-    const pt = j => { const a = p.rot + (j % k) / k * Math.PI * 2, rr = p.r * p.forma[j % k]; return [p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr * 0.72]; };
-    c.beginPath();
-    let [ax, ay] = pt(0), [bx, by] = pt(1);
-    c.moveTo((ax + bx) / 2, (ay + by) / 2);
-    for (let j = 1; j <= k; j++) { [ax, ay] = pt(j); [bx, by] = pt(j + 1); c.quadraticCurveTo(ax, ay, (ax + bx) / 2, (ay + by) / 2); }
-    c.closePath();
-    c.fillStyle = '#ffffff';
-    c.shadowColor = 'rgba(40,70,110,.25)'; c.shadowBlur = 6; c.shadowOffsetY = -1;
-    c.fill();
-    c.shadowColor = 'transparent'; c.shadowOffsetY = 0;
-    c.strokeStyle = 'rgba(140,175,210,.75)'; c.lineWidth = 1.1; c.stroke();
+  desenharChao();
+  for (const f of bolas.filter(b => !b.base)) {
+    const l = daqui(f);
+    for (const b of l) desenharBola(b);
+    if (l.length >= 2) desenharBoneco(l);
   }
   c.restore();
 }
 
-const mexer = e => {
-  const agora = performance.now(), dt = Math.max(8, agora - rato.t) / 1000;
-  if (rato.x > -900) { rato.vx = (e.clientX - rato.x) / dt; rato.vy = (e.clientY - rato.y) / dt; }
-  rato.x = e.clientX; rato.y = e.clientY; rato.t = agora;
-};
-const sair = () => { rato.x = rato.y = -999; rato.vx = rato.vy = 0; };
 const visivel = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (ligado && !raf) { ultimo = 0; raf = requestAnimationFrame(passo); } };
+const fimArrasto = () => { if (arrasto) largar(); };
 
 export function ligarNeve() {
   const quer = pref('neve') && !pref('menosAnimacao');
@@ -363,11 +290,14 @@ export function ligarNeve() {
     cv.setAttribute('aria-hidden', 'true');
     document.body.appendChild(cv);
     c = cv.getContext('2d');
-    tamanho();
     esq = margemEsq();
+    tamanho();
     flocos = Array.from({ length: alvo() }, () => novoFloco());
     addEventListener('resize', tamanho);
     addEventListener('pointermove', mexer, { passive: true });
+    addEventListener('pointerdown', baixar, true);
+    addEventListener('click', engolirClique, true);
+    addEventListener('blur', fimArrasto);
     document.addEventListener('pointerleave', sair);
     document.addEventListener('visibilitychange', visivel);
     raf = requestAnimationFrame(passo);
@@ -375,10 +305,12 @@ export function ligarNeve() {
     cancelAnimationFrame(raf); raf = 0;
     removeEventListener('resize', tamanho);
     removeEventListener('pointermove', mexer);
+    removeEventListener('pointerdown', baixar, true);
+    removeEventListener('click', engolirClique, true);
+    removeEventListener('blur', fimArrasto);
     document.removeEventListener('pointerleave', sair);
     document.removeEventListener('visibilitychange', visivel);
-    cv?.remove(); cv = null; flocos = []; torroes = []; montes = new WeakMap();
-    for (const m of ativos) m.cv.remove();
-    ativos.clear();
+    document.documentElement.classList.remove('neve-mao', 'neve-agarrar');
+    cv?.remove(); cv = null; flocos = []; bolas = []; chao = new Float32Array(0); arrasto = null;
   }
 }
