@@ -1,9 +1,9 @@
 // Definições numa janela por cima da página: aparência, neve e dados guardados neste browser.
-import { pref, guardarPref, aplicarAparencia, temDados } from './store.js?v=20261228-112003';
-import { icon } from './icons.js?v=20261228-112003';
-import { toast, confirmar } from './ui.js?v=20261228-112003';
-import { ligarNeve } from './neve.js?v=20261228-112003';
-import { BRANDS } from './brands.js?v=20261228-112003';
+import { pref, guardarPref, aplicarAparencia } from './store.js?v=20261228-112204';
+import { icon } from './icons.js?v=20261228-112204';
+import { toast, confirmar } from './ui.js?v=20261228-112204';
+import { ligarNeve } from './neve.js?v=20261228-112204';
+import { BRANDS } from './brands.js?v=20261228-112204';
 
 const interruptor = (k, titulo, texto) => `
   <label class="def-linha">
@@ -19,7 +19,7 @@ const opcoes = (k, titulo, texto, ops) => `
 
 // Chaves do Stater neste browser (dados das tabs, objetivos, ordem, definições)
 const chaves = () => Object.keys(localStorage).filter(k => k.startsWith('stater:v1:'));
-const tabsComDados = () => BRANDS.reduce((n, b) => n + b.tabs.filter(t => temDados(b.id, t)).length, 0);
+const tabsComDados = () => BRANDS.reduce((n, b) => n + b.tabs.filter(t => localStorage.getItem(`stater:v1:${b.id}:${t.id}`)).length, 0);
 const tamanho = () => {
   const bytes = chaves().reduce((a, k) => a + (k.length + (localStorage.getItem(k) || '').length) * 2, 0);
   return bytes > 1e6 ? `${(bytes / 1e6).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`;

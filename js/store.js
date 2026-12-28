@@ -1,5 +1,5 @@
 // Tudo o que o Stater guarda no browser (localStorage). Nada sai do computador.
-import { brandById } from './brands.js?v=20261228-112003';
+import { brandById } from './brands.js?v=20261228-112204';
 
 const chave = (b, t) => `stater:v1:${b}:${t}`;
 
@@ -9,34 +9,6 @@ export const store = {
   set(b, t, v) { localStorage.setItem(chave(b, t), JSON.stringify(v)); },
   del(b, t) { localStorage.removeItem(chave(b, t)); },
 };
-
-// Tabs com touchpoints: o escolhido vale para todas as tabs da marca. A tab passa a ter um id próprio por
-// touchpoint, por isso cada um guarda os seus ficheiros.
-const chaveTp = b => `stater:v1:ui:touchpoint:${b}`;
-export const guardarTouchpoint = (b, id) => { try { localStorage.setItem(chaveTp(b), id); } catch { /* sem espaço */ } };
-export function comTouchpoint(b, tab) {
-  if (!tab?.touchpoints) return tab;
-  // "Todos" só existe quando 2 ou mais touchpoints têm esta pergunta
-  const com = tab.touchpoints.filter(x => !x.sem);
-  const todos = { id: 'todos', nome: 'Todos', junta: true, excels: com.reduce((a, x) => a + (x.excels || 1), 0) };
-  const opcoesTp = com.length > 1 ? [todos, ...tab.touchpoints] : tab.touchpoints;
-  const tp = opcoesTp.find(x => x.id === localStorage.getItem(chaveTp(b))) || tab.touchpoints[0];
-  return { ...tab, base: tab.id, id: `${tab.id}.${tp.id}`, tp, opcoesTp, excels: tp.excels ?? tab.excels };
-}
-// Dados da tab aberta. "Todos" não guarda ficheiros: junta os de cada touchpoint
-const chaveVista = (b, t) => `stater:v1:ui:vista:${b}:${t}`;
-export const guardarVistaTodos = (b, tab, sel) => { try { localStorage.setItem(chaveVista(b, tab.id), sel); } catch { /* sem espaço */ } };
-export function dadosTab(b, tab) {
-  if (!tab.tp?.junta) return store.get(b, tab.id);
-  const touchpoints = tab.touchpoints.map(x => ({ nome: x.nome, rec: store.get(b, `${tab.base}.${x.id}`) })).filter(x => x.rec);
-  if (!touchpoints.length) return null;
-  return {
-    savedAt: touchpoints.map(x => x.rec.savedAt).sort().pop(), exemplo: touchpoints.some(x => x.rec.exemplo),
-    data: { touchpoints, faltam: tab.touchpoints.filter(x => !x.sem && !touchpoints.some(y => y.nome === x.nome)).map(x => x.nome), sel: localStorage.getItem(chaveVista(b, tab.id)) },
-  };
-}
-export const nomeCompleto = tab => (tab.tp ? `${tab.name} - ${tab.tp.nome}` : tab.name);
-export const temDados = (b, t) => (t.touchpoints ? t.touchpoints.some(x => store.get(b, `${t.id}.${x.id}`)) : !!store.get(b, t.id));
 
 // Objetivo de NPS de cada marca (definido na Overview)
 export const meta = id => {

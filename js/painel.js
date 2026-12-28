@@ -1,12 +1,11 @@
 // Painel de uma tab de marca: cabeçalho com chips, upload vazio, "em breve", Resumo e a vista da análise
-import { icon } from './icons.js?v=20261228-112003';
-import { esc, info } from './ui.js?v=20261228-112003';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261228-112003';
-import { fmt } from './stats.js?v=20261228-112003';
-import { store, dadosTab, meta, ordem, nomeCompleto } from './store.js?v=20261228-112003';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-112003';
-import { npsGlobal } from './views/causas.js?v=20261228-112003';
-import { tileVars } from './layout.js?v=20261228-112003';
+import { icon } from './icons.js?v=20261228-112204';
+import { esc, info } from './ui.js?v=20261228-112204';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261228-112204';
+import { fmt } from './stats.js?v=20261228-112204';
+import { store, meta, ordem } from './store.js?v=20261228-112204';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-112204';
+import { tileVars } from './layout.js?v=20261228-112204';
 
 // Quantos ficheiros entram na tab, para o "Como importar"
 function quantos(A, tab) {
@@ -26,11 +25,11 @@ function avisoErro(erro, extra = '') {
 }
 
 // Passos do "Como importar": as variáveis já estão cruzadas no Stats iQ, numa análise com o nome da tab
-const tituloImportar = tab => `Como importar os dados de ${nomeCompleto(tab)}`;
+const tituloImportar = tab => `Como importar os dados de ${tab.name}`;
 function passosHtml(A, tab) {
   const q = quantos(A, tab), um = q === '1';
   const passos = [
-    `No Stats iQ, abre <b>${esc(nomeCompleto(tab))}</b>.`,
+    `No Stats iQ, abre <b>${esc(tab.name)}</b>.`,
     um ? 'Faz o download do Excel.' : `Faz o download ${/^\d+$/.test(q) ? `dos <b>${q}</b> Excels` : `dos Excels${q === 'vários' ? '' : ` (${esc(q)})`}`}.`,
     um ? 'Submete o ficheiro nesta página.' : 'Submete os ficheiros nesta página.',
   ];
@@ -38,13 +37,14 @@ function passosHtml(A, tab) {
 }
 
 function painelVazio(A, erro, tab) {
+  const multi = A.view.multi;
   return `
     ${avisoErro(erro)}
     <div class="empty">
       <div class="empty-card">
         <div class="drop" id="drop">
           <div class="big">${icon('upload')}</div>
-          <h3>${quantos(A, tab) === '1' ? 'Carrega o Excel desta tab' : 'Carrega os Excel desta tab'}</h3>
+          <h3>${multi ? 'Carrega os Excel desta tab' : 'Carrega o Excel desta tab'}</h3>
           <div class="row"><button class="btn btn-primary" data-act="upload">${icon('upload')} Escolher ficheiro</button></div>
         </div>
         <div class="howto">
@@ -72,7 +72,7 @@ export function menuExportar(excel = false) {
     <div class="menu-lista" role="menu">
       <button type="button" role="menuitem" data-act="exp-pdf" title="Abre a janela de impressão: escolhe Guardar como PDF">${icon('print')}<b>PDF</b></button>
       <button type="button" role="menuitem" data-act="exp-tab" title="Com capa e gráficos editáveis">${icon('slides')}<b>PowerPoint</b></button>
-      ${excel ? `<button type="button" role="menuitem" data-act="exp-excel" title="Todas as causas numa folha e separadas por grupo noutra">${icon('table')}<b>Excel</b></button>` : ''}
+      ${excel ? `<button type="button" role="menuitem" data-act="exp-excel" title="Todas as causas numa folha e separadas por driver noutra">${icon('table')}<b>Excel</b></button>` : ''}
     </div>
   </details>`;
 }
@@ -101,10 +101,10 @@ function menuFicheiro(rec, A, m, tab, brand) {
           <button class="btn btn-danger-ghost btn-sm" data-act="clear" title="Apaga só o ficheiro desta tab">${icon('trash')} Apagar</button>
         </div>`}
       ${brand && ordem(brand.id, tab.id).length ? `<button type="button" class="btn btn-ghost btn-sm repor" data-act="repor-ordem">${icon('grip')} Repor a ordem dos gráficos</button>` : ''}
-      ${tab.tp?.junta ? '' : `<details class="fold">
+      <details class="fold">
         <summary>${icon('chevron')} ${esc(tituloImportar(tab))}</summary>
         <div class="fold-body">${quantosHtml(A, tab)}${passosHtml(A, tab)}</div>
-      </details>`}
+      </details>
     </div>
   </details>`;
 }
@@ -119,32 +119,17 @@ function resumoHtml(r) {
   </div>`;
 }
 
-// Filtro "Touchpoint" (tabs com um inquérito por momento do cliente): vale mesmo antes de haver ficheiros
-// NPS de cada touchpoint lado a lado (sempre o total, seja qual for o driver escolhido), a partir de 2 com dados
-const npsTouchpoints = (brand, tab) => {
-  const A = analiseDe(tab);
-  const ns = tab.touchpoints.map(x => {
-    const rec = store.get(brand.id, `${tab.base}.${x.id}`);
-    const g = rec && npsGlobal(vistaDe(A, { ...rec, data: { ...rec.data, sel: '*' } }).data);
-    return g ? { x, g } : null;
-  }).filter(Boolean);
-  return ns.length < 2 ? '' : `<span class="tp-nps">${ns.map(({ x, g }) => `<span${x.id === tab.tp.id ? ' class="on"' : ''} title="${fmt(g.total)} respostas">NPS ${esc(x.nome)} <b>${fmt(g.nps)}</b></span>`).join('')}</span>`;
-};
-const filtroTouchpoint = (brand, tab) => (tab.tp ? `<div class="vistas vistas-tp" role="group" aria-label="Filtros"><span class="vistas-rot">Touchpoint</span><label class="sr-only" for="sel-tp">Touchpoint</label><select id="sel-tp" class="vista-sel" data-act="touchpoint">${tab.opcoesTp.map(x => `<option value="${esc(x.id)}"${x.id === tab.tp.id ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select>${npsTouchpoints(brand, tab)}</div>` : '');
-
 export function painel(brand, tab, erro) {
   const A = analiseDe(tab);
-  const rec = vistaDe(A, dadosTab(brand.id, tab));
+  const rec = vistaDe(A, store.get(brand.id, tab.id));
   const head = (chipsHtml = '') => `
     <div class="panel-head">
       <span class="tile" style="${tileVars(brand)}">${icon(tab.icon)}</span>
       <h2>${esc(tab.name)}</h2>
       <div class="chips">${chipsHtml}</div>
-    </div>${filtroTouchpoint(brand, tab)}`;
+    </div>`;
   if (tab.off) return `<section class="panel">${head()}<div class="soon-panel"><div class="big">${icon(tab.icon)}</div><h3>Tab desativada</h3><p>${esc(tab.off)}</p></div></section>`;
   if (!ativa(brand, tab)) return `<section class="panel">${head()}${painelEmBreve(brand, tab)}</section>`;
-  if (tab.tp?.sem) return `<section class="panel">${head()}<div class="soon-panel"><div class="big">${icon(tab.icon)}</div><h3>Sem dados para ${esc(tab.tp.nome)}</h3><p>${esc(tab.tp.sem)}</p></div></section>`;
-  if (!rec && tab.tp?.junta) return `<section class="panel">${head()}<div class="soon-panel"><div class="big">${icon(tab.icon)}</div><h3>Ainda sem dados</h3><p>Escolhe um touchpoint no filtro e submete os ficheiros. Aqui aparecem todos juntos.</p></div></section>`;
   if (!rec) return `<section class="panel">${head()}${painelVazio(A, erro, tab)}</section>`;
 
   const m = meta(brand.id);

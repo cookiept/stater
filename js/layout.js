@@ -1,10 +1,10 @@
 // Menu lateral e barra de topo
-import { BRANDS, GROUP } from './brands.js?v=20261228-112003';
-import { icon } from './icons.js?v=20261228-112003';
-import { logo } from './logos.js?v=20261228-112003';
-import { esc } from './ui.js?v=20261228-112003';
-import { formatarData } from './excel.js?v=20261228-112003';
-import { store, abertas, temDados, dadosTab } from './store.js?v=20261228-112003';
+import { BRANDS, GROUP } from './brands.js?v=20261228-112204';
+import { icon } from './icons.js?v=20261228-112204';
+import { logo } from './logos.js?v=20261228-112204';
+import { esc } from './ui.js?v=20261228-112204';
+import { formatarData } from './excel.js?v=20261228-112204';
+import { store, abertas } from './store.js?v=20261228-112204';
 
 export function tileVars(b) {
   return `--tile-bg:${b.colors.main};--tile-on:${b.colors.on};--tile-soft:${b.colors.lightest};--tile-ink:${b.colors.darkest}`;
@@ -16,7 +16,7 @@ export function sidebar({ brand, tab, def }) {
     const aberta = abertas.has(b.id);
     const sub = aberta ? `<div class="sb-sub-nav" id="tabs-${b.id}">${b.tabs.map(t => t.off ? `
         <span class="sb-tab is-off" aria-disabled="true" tabindex="0" data-tip-title="Tab desativada" data-tip="${esc(t.off)}">${icon(t.icon)}<span class="lbl">${esc(t.name)}</span></span>` : `
-        <a class="sb-tab" href="#/${b.id}/${t.id}" ${atual && (tab?.base || tab?.id) === t.id ? 'aria-current="page"' : ''}>${icon(t.icon)}<span class="lbl" title="${esc(t.name)}">${esc(t.name)}</span>${temDados(b.id, t) ? '<span class="dot" title="Com dados"></span>' : ''}</a>`).join('')}</div>` : '';
+        <a class="sb-tab" href="#/${b.id}/${t.id}" ${atual && tab?.id === t.id ? 'aria-current="page"' : ''}>${icon(t.icon)}<span class="lbl" title="${esc(t.name)}">${esc(t.name)}</span>${store.get(b.id, t.id) ? '<span class="dot" title="Com dados"></span>' : ''}</a>`).join('')}</div>` : '';
     return `<div class="sb-row" style="${tileVars(b)}">
         <a class="sb-item${atual ? ' is-open' : ''}" href="#/${b.id}/${b.tabs[0].id}">
         <span class="tile mark">${logo(b.icon)}</span><span class="nm" title="${esc(b.name)}">${esc(b.name)}</span><span class="count" title="${b.tabs.length} tabs">${b.tabs.length}</span></a>
@@ -38,7 +38,7 @@ export function sidebar({ brand, tab, def }) {
 }
 
 export function topbar({ brand, tab, def }) {
-  const rec = brand && tab ? dadosTab(brand.id, tab) : null;
+  const rec = brand && tab ? store.get(brand.id, tab.id) : null;
   const crumbs = brand
     ? `<span>Stater</span>${icon('chevron')}<span>${esc(brand.name)}</span>${icon('chevron')}<b>${esc(tab.name)}</b>`
     : `<span>Stater</span>${icon('chevron')}<b>${def ? 'Definições' : 'Overview'}</b>`;

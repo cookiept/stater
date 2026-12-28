@@ -101,17 +101,8 @@ export const BRANDS = [
       { id: 'topics', name: 'NPS por Topic Hierarchy Level 1 (Text iQ)', icon: 'tag', tipo: 'textiq', live: true },
       { id: 'causas', name: 'NPS por Topic Hierarchy Level 2 (Text iQ)', icon: 'search', tipo: 'textiq', termos: { col: 'Subtopic' }, live: true },
       { id: 'ces', name: 'CES', icon: 'gauge', live: true },
-      // touchpoints: a mesma tab com um filtro; cada inquérito guarda os seus ficheiros. `sem`: o inquérito não tem essa pergunta
-      { id: 'driver', name: 'NPS por Driver', icon: 'wheel', tipo: 'breakdown', termos: { um: 'driver', varios: 'drivers', col: 'Driver', area: { um: 'área', varios: 'áreas', col: 'Área' } }, live: true, touchpoints: [
-        { id: 'adesao', nome: 'Adesão' },
-        { id: 'selfcare', nome: 'Self Care', sem: 'O inquérito de Self Care não pergunta o driver.' },
-        { id: 'customercare', nome: 'Customer Care', sem: 'O inquérito de Customer Care não pergunta o driver.' },
-      ] },
-      { id: 'causa-raiz', name: 'NPS por Causa Raiz', icon: 'search', tipo: 'causasdrivers', live: true, touchpoints: [
-        { id: 'adesao', nome: 'Adesão', excels: 4 },
-        { id: 'selfcare', nome: 'Self Care', excels: 1 },
-        { id: 'customercare', nome: 'Customer Care', sem: 'O inquérito de Customer Care não pergunta a causa raiz.' },
-      ] },
+      { id: 'causa-raiz-adesao', name: 'NPS por Causa Raiz - Via Verde Adesão', icon: 'search', tipo: 'causasdrivers', excels: 4, live: true },
+      { id: 'driver-adesao', name: 'NPS por Driver - Via Verde Adesão', icon: 'wheel', tipo: 'breakdown', termos: { um: 'driver', varios: 'drivers', col: 'Driver', area: { um: 'área', varios: 'áreas', col: 'Área' } }, live: true },
     ],
   },
 ];
