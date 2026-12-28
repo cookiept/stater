@@ -2,8 +2,8 @@
 // fundo do ecrã. Arrastar a neve
 // do chão faz uma bola que cresce enquanto rola; pôr bolas umas em cima das outras faz um boneco
 // de neve. Tudo num canvas por cima da página, que não apanha cliques fora da neve.
-import { pref } from './store.js?v=20261228-103105';
-import { superficies, flocoNosCartoes, passoCartoes, apagarCartoes, desenharTorroes } from './neve-cartoes.js?v=20261228-103105';
+import { pref } from './store.js?v=20261228-103658';
+import { superficies, flocoNosCartoes, passoCartoes, apagarCartoes, desenharTorroes } from './neve-cartoes.js?v=20261228-103658';
 
 const COL = 4;            // largura de cada coluna de neve no chão (px)
 const MAX = 34;           // altura máxima da neve no chão (px)

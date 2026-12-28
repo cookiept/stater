@@ -2,10 +2,10 @@
 // PowerPoint: os gráficos vão como gráficos nativos (clicar com o botão direito > Editar dados no PowerPoint).
 // PDF: usa a impressão do browser ("Guardar como PDF"), com estilos de impressão em css/app.css.
 // O PptxGenJS (vendor/) só é carregado quando alguém exporta.
-import { pelaOrdem } from './arrastar.js?v=20261228-103105';
+import { pelaOrdem } from './arrastar.js?v=20261228-103658';
 
 let pedido = null;
-function biblioteca() {
+export function biblioteca() {
   if (window.PptxGenJS) return Promise.resolve(window.PptxGenJS);
   pedido ??= new Promise((ok, falha) => {
     const s = document.createElement('script');

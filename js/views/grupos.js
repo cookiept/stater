@@ -1,11 +1,11 @@
 // Tipo "NPS por grupo": o NPS de cada valor de outra variável.
 // Serve para NPS por Driver, NPS x Resultado Inspeção, Segmento, NPS x CES, NPS x CSAT e Topics (resposta múltipla).
 // As palavras mudam com a tab (brands.js → termos): ex. { um: 'driver', varios: 'drivers', col: 'Driver' }.
-import { CORES, corMeta, tomMeta, enriquecerCausas, comZeros, npsDe, fmt, sinal, LIMITES } from '../stats.js?v=20261228-103105';
-import { esc } from '../ui.js?v=20261228-103105';
-import { ordemEscala } from '../excel.js?v=20261228-103105';
-import { baseGrafico, textoDe } from '../export.js?v=20261228-103105';
-import { kpi, kpis, cartao, LEGENDA_DNP, tabelaHtml, ligarTabela, alternar, ligarAlternar, ligarModo, barrasH, composicao, pptBarras, pptComposicao, pptTabela, comoNaTabela } from './comum.js?v=20261228-103105';
+import { CORES, corMeta, tomMeta, enriquecerCausas, comZeros, npsDe, fmt, sinal, LIMITES } from '../stats.js?v=20261228-103658';
+import { esc } from '../ui.js?v=20261228-103658';
+import { ordemEscala } from '../excel.js?v=20261228-103658';
+import { baseGrafico, textoDe } from '../export.js?v=20261228-103658';
+import { kpi, kpis, cartao, LEGENDA_DNP, tabelaHtml, ligarTabela, alternar, ligarAlternar, ligarModo, barrasH, composicao, pptBarras, pptComposicao, pptTabela, comoNaTabela } from './comum.js?v=20261228-103658';
 
 const LIM = LIMITES.amostraPequena;
 const T0 = { um: 'grupo', varios: 'grupos', col: 'Grupo' };
@@ -146,8 +146,3 @@ export function exportar(rec, brand, meta, tab) {
     ],
   };
 }
-
-export const importar = {
-  titulo: 'Como importar os dados de NPS por grupo',
-  texto: 'No Stats iQ, selecione a variável principal "(Group) NPS" (ou o NPS de 0 a 10) e, como variável secundária, a variável desta tab (driver, resultado da inspeção, segmento, CES ou CSAT). Em seguida, execute a opção "Relate" e exporte a tabela para Excel.',
-};

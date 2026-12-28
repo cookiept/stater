@@ -1,10 +1,10 @@
 // Tab "NPS por Causa Raiz": Relate de Group NPS com a causa raiz (resposta múltipla).
-import { enriquecerCausas, comZeros, npsDe, fmt, sinal, destaques, causasFiaveis, CORES, LIMITES, tomMeta } from '../stats.js?v=20261228-103105';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261228-103105';
-import { info, esc, btnPptx, faixa } from '../ui.js?v=20261228-103105';
-import { baseGrafico, hex, textoDe, TPL } from '../export.js?v=20261228-103105';
-import { guardarOrdemLinhas, comoNaTabela } from './comum.js?v=20261228-103105';
-import { icon } from '../icons.js?v=20261228-103105';
+import { enriquecerCausas, comZeros, npsDe, fmt, sinal, destaques, causasFiaveis, CORES, LIMITES, tomMeta } from '../stats.js?v=20261228-103658';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL, ETIQ_META } from '../charts.js?v=20261228-103658';
+import { info, esc, btnPptx, faixa } from '../ui.js?v=20261228-103658';
+import { baseGrafico, hex, textoDe, TPL } from '../export.js?v=20261228-103658';
+import { guardarOrdemLinhas, comoNaTabela } from './comum.js?v=20261228-103658';
+import { icon } from '../icons.js?v=20261228-103658';
 
 const LIM = LIMITES.amostraPequena;
 
@@ -22,7 +22,9 @@ const IMPNPS_TIP = g => `Quanto esta causa puxa o NPS da marca${g ? ` (${fmt(g.n
 const um = v => (v > 0 ? '+' : '') + fmt(v, 1);
 // Causa Raiz com vários drivers ("Todos"): cada causa tem o seu driver, com uma cor fixa
 // drivers: os que se veem (todos, ou só o escolhido); todosDrivers fixa a cor de cada um
-const driversDe = data => (data.drivers?.length ? data.drivers : null);
+// junto: todas as causas numa só lista, sem separar por driver (o driver aparece por baixo do nome)
+const driversDe = data => (data.drivers?.length && !data.junto ? data.drivers : null);
+const subDriver = c => (c.junto ? `<span class="nm-drv">${esc(c.driver)}</span>` : '');
 export const CORES_DRIVER = ['#1f4bff', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b', '#0d9488', '#a16207', '#4f46e5', '#db2777'];
 const corDriver = (ds, d) => CORES_DRIVER[Math.max(0, ds.indexOf(d)) % CORES_DRIVER.length];
 const paleta = (data, ds) => data.todosDrivers || ds;
@@ -132,7 +134,7 @@ export function destaquesHtml(dz, comDriver = false) {
 export function linhas(cs, meta, pior, extra = () => '') {
   return cs.map(c => c.zero ? `
     <tr class="is-zero">
-      <td><span class="name">${esc(c.causa ?? c.nome)}</span></td>${extra(c)}
+      <td><span class="name">${esc(c.causa ?? c.nome)}${subDriver(c)}</span></td>${extra(c)}
       <td class="r muted">–</td>
       <td class="r num">0</td>
       <td><div class="minibar vazia" aria-hidden="true"></div></td>
@@ -141,7 +143,7 @@ export function linhas(cs, meta, pior, extra = () => '') {
       <td class="r muted">–</td>
     </tr>` : `
     <tr class="${c.amostraPequena ? 'is-pequena' : ''}">
-      <td><span class="name">${esc(c.causa ?? c.nome)}</span></td>${extra(c)}
+      <td><span class="name">${esc(c.causa ?? c.nome)}${subDriver(c)}</span></td>${extra(c)}
       <td class="r"><span class="badge ${tomMeta(c.nps, meta)} num"${meta == null ? '' : ` title="${c.nps < meta ? `Abaixo do objetivo (${meta})` : `No objetivo (${meta}) ou acima`}"`}>${fmt(c.nps)}</span></td>
       <td class="r num">${fmt(c.total)}</td>
       <td><div style="display:flex;align-items:center;gap:10px"><div class="minibar" aria-hidden="true"><div class="d" style="flex:${c.pctD}"></div><div class="n" style="flex:${c.pctN}"></div><div class="p" style="flex:${c.pctP}"></div></div><span class="muted num" style="white-space:nowrap">${fmt(c.pctD)}% · ${fmt(c.pctN)}% · ${fmt(c.pctP)}%</span></div></td>
@@ -169,7 +171,7 @@ export function mount(rec, brand, meta) {
 
   // Quem escolheu cada causa: barras 100% (detratores, neutros, promotores) com cantos redondos
   const pct = [lin.map(c => c.pctD), lin.map(c => c.pctN), lin.map(c => c.pctP)];
-  const rotY = lin.map(c => c.hdr ? `{d${Math.max(0, c.i) % CORES_DRIVER.length}|●} {h|${c.hdr}}\n{m|${fmt(c.n)}/${fmt(c.of)} causas com menções · ${fmt(c.m)} menções}` : `{n|${(c.causa ?? c.nome).length > 30 ? (c.causa ?? c.nome).slice(0, 29) + '…' : (c.causa ?? c.nome)}}\n{m|${c.zero ? '0 menções' : `${fmt(c.total)} menções · ${fmt(c.quota)}% · NPS ${fmt(c.nps)}`}}`);
+  const rotY = lin.map(c => c.hdr ? `{d${Math.max(0, c.i) % CORES_DRIVER.length}|●} {h|${c.hdr}}\n{m|${fmt(c.n)}/${fmt(c.of)} causas com menções · ${fmt(c.m)} menções}` : `{n|${(c.causa ?? c.nome).length > 30 ? (c.causa ?? c.nome).slice(0, 29) + '…' : (c.causa ?? c.nome)}}\n{m|${c.junto ? `${c.driver} · ` : ''}${c.zero ? '0 menções' : `${fmt(c.total)} menções · ${fmt(c.quota)}% · NPS ${fmt(c.nps)}`}}`);
   const cor3 = [CORES.det, CORES.neu, CORES.pro];
   const nomes3 = ['Detratores', 'Neutros', 'Promotores'];
   const gComp = desenhar(document.getElementById('ch-comp'), junta(b, {
@@ -312,9 +314,3 @@ export function exportar(rec, brand, meta) {
     ],
   };
 }
-
-// Texto do Stater v10, sem alterações
-export const importar = {
-  titulo: 'Como importar os dados de NPS por causas raiz',
-  texto: 'No Stats iQ, selecione a variável principal "(Group) NPS" e, como variável secundária, a "Causa Raiz" à escolha. Em seguida, execute a opção "Relate" e exporte a tabela para Excel.',
-};

@@ -1,14 +1,11 @@
 // Painel de uma tab de marca: cabeçalho com chips, upload vazio, "em breve", Resumo e a vista da análise
-import { icon } from './icons.js?v=20261228-103105';
-import { esc, info } from './ui.js?v=20261228-103105';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261228-103105';
-import { fmt } from './stats.js?v=20261228-103105';
-import { store, meta, ordem } from './store.js?v=20261228-103105';
-import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-103105';
-import { tileVars } from './layout.js?v=20261228-103105';
-
-// Como importar: o texto da tab (brands.js → importar) ou o do tipo de análise
-const importarDe = (A, tab) => tab?.importar || A.view.importar;
+import { icon } from './icons.js?v=20261228-103658';
+import { esc, info } from './ui.js?v=20261228-103658';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261228-103658';
+import { fmt } from './stats.js?v=20261228-103658';
+import { store, meta, ordem } from './store.js?v=20261228-103658';
+import { analiseDe, ativa, vistaDe } from './analises.js?v=20261228-103658';
+import { tileVars } from './layout.js?v=20261228-103658';
 
 // Quantos ficheiros entram na tab, para o "Como importar"
 function quantos(A, tab) {
@@ -27,17 +24,20 @@ function avisoErro(erro, extra = '') {
   return `<div class="alert error aviso-erro" role="alert">${icon('alert')}<div><b>${esc(erro.ficheiro ? `"${erro.ficheiro}" não serve para esta tab` : 'Este ficheiro não serve para esta tab')}</b><p>${esc(erro.msg)}${extra}</p>${lista}${ir}</div></div>`;
 }
 
-// Passos do "Como importar": cada frase do texto é um passo, e o último é sempre carregar aqui
-export function passosDe(texto, multi) {
-  const frases = texto.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ú"])/).map(f => f.replace(/^(em seguida|depois|por fim),\s*/i, '').trim()).filter(Boolean)
-    .map(f => f[0].toUpperCase() + f.slice(1));
-  return [...frases, multi ? 'Arraste os Excels para aqui (pode ser vários de uma vez) ou escolha-os no computador.' : 'Arraste o Excel para aqui ou escolha-o no computador.'];
+// Passos do "Como importar": as variáveis já estão cruzadas no Stats iQ, numa análise com o nome da tab
+const tituloImportar = tab => `Como importar os dados de ${tab.name}`;
+function passosHtml(A, tab) {
+  const q = quantos(A, tab), um = q === '1';
+  const passos = [
+    `No Stats iQ, abre <b>${esc(tab.name)}</b>.`,
+    um ? 'Faz o download do Excel.' : `Faz o download ${/^\d+$/.test(q) ? `dos <b>${q}</b> Excels` : `dos Excels${q === 'vários' ? '' : ` (${esc(q)})`}`}.`,
+    um ? 'Arrasta-o para aqui.' : 'Arrasta-os todos para aqui.',
+  ];
+  return `<ol class="passos">${passos.map((t, i) => `<li><span class="passo-n">${i + 1}</span><span>${t}</span></li>`).join('')}</ol>`;
 }
 
 function painelVazio(A, erro, tab) {
   const multi = A.view.multi;
-  const imp = importarDe(A, tab);
-  const passos = passosDe(imp.texto, multi);
   return `
     ${avisoErro(erro)}
     <div class="empty">
@@ -49,9 +49,9 @@ function painelVazio(A, erro, tab) {
           <div class="row"><button class="btn btn-primary" data-act="upload">${icon('upload')} Escolher ficheiro</button></div>
         </div>
         <div class="howto">
-          <h3>${esc(imp.titulo)}</h3>
+          <h3>${esc(tituloImportar(tab))}</h3>
           ${quantosHtml(A, tab)}
-          <ol class="passos">${passos.map((p, i) => `<li><span class="passo-n">${i + 1}</span><span>${esc(p)}</span></li>`).join('')}</ol>
+          ${passosHtml(A, tab)}
         </div>
       </div>
     </div>`;
@@ -67,12 +67,13 @@ function painelEmBreve(brand, tab) {
 }
 
 // Menu "Exportar": PDF ou PowerPoint (com capa). Também usado na Overview.
-export function menuExportar() {
+export function menuExportar(excel = false) {
   return `<details class="menu-exp">
     <summary class="btn btn-secondary btn-sm" role="button" aria-haspopup="menu">${icon('download')} Exportar</summary>
     <div class="menu-lista" role="menu">
       <button type="button" role="menuitem" data-act="exp-pdf" title="Abre a janela de impressão: escolhe Guardar como PDF">${icon('print')}<b>PDF</b></button>
       <button type="button" role="menuitem" data-act="exp-tab" title="Com capa e gráficos editáveis">${icon('slides')}<b>PowerPoint</b></button>
+      ${excel ? `<button type="button" role="menuitem" data-act="exp-excel" title="Todas as causas numa folha e separadas por driver noutra">${icon('table')}<b>Excel</b></button>` : ''}
     </div>
   </details>`;
 }
@@ -91,7 +92,6 @@ function contagem(rec, A, tab) {
 
 // Menu "Ficheiro": o Excel desta tab, Substituir/Apagar e como importar
 function menuFicheiro(rec, A, m, tab, brand) {
-  const imp = importarDe(A, tab);
   return `<details class="menu-exp menu-fich">
     <summary class="btn btn-secondary btn-sm" role="button" aria-haspopup="true">${icon('file')} Ficheiro${contagem(rec, A, tab)}</summary>
     <div class="menu-lista menu-painel">
@@ -103,8 +103,8 @@ function menuFicheiro(rec, A, m, tab, brand) {
         </div>`}
       ${brand && ordem(brand.id, tab.id).length ? `<button type="button" class="btn btn-ghost btn-sm repor" data-act="repor-ordem">${icon('grip')} Repor a ordem dos gráficos</button>` : ''}
       <details class="fold">
-        <summary>${icon('chevron')} ${esc(imp.titulo)}</summary>
-        <div class="fold-body">${quantosHtml(A, tab)}<p class="import-txt">${esc(imp.texto)}</p></div>
+        <summary>${icon('chevron')} ${esc(tituloImportar(tab))}</summary>
+        <div class="fold-body">${quantosHtml(A, tab)}${passosHtml(A, tab)}</div>
       </details>
     </div>
   </details>`;
@@ -143,7 +143,7 @@ export function painel(brand, tab, erro) {
     </div>
     <div class="barra-seg barra-acoes" role="group" aria-label="Ações">
       ${menuFicheiro(rec, A, m, tab, brand)}
-      ${menuExportar()}
+      ${menuExportar(!!A.view.exportarExcel)}
     </div>`;
   return `<section class="panel">
     ${head(chipsHtml)}

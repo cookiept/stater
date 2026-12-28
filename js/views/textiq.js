@@ -1,11 +1,11 @@
 // Tipo "Text iQ": média da recomendação (0 a 10) de quem mencionou cada tema nas sugestões,
 // comparada com quem não o mencionou (linhas CHECKED / UNCHECKED do Stats iQ).
 // Serve para Topics, Causa Raiz (Text iQ), Drivers e Subtopics. Não é NPS: é a média das notas.
-import { CORES, fmt, LIMITES } from '../stats.js?v=20261228-103105';
-import { base, junta, desenhar, comBrilho, EIXO_VAL } from '../charts.js?v=20261228-103105';
-import { esc } from '../ui.js?v=20261228-103105';
-import { baseGrafico, textoDe } from '../export.js?v=20261228-103105';
-import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261228-103105';
+import { CORES, fmt, LIMITES } from '../stats.js?v=20261228-103658';
+import { base, junta, desenhar, comBrilho, EIXO_VAL } from '../charts.js?v=20261228-103658';
+import { esc } from '../ui.js?v=20261228-103658';
+import { baseGrafico, textoDe } from '../export.js?v=20261228-103658';
+import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261228-103658';
 
 const LIM = LIMITES.amostraPequena;
 const T0 = { um: 'tema', varios: 'temas', col: 'Tema' };
@@ -130,8 +130,3 @@ export function exportar(rec, brand, meta, tab) {
     ],
   };
 }
-
-export const importar = {
-  titulo: 'Como importar os dados do Text iQ',
-  texto: 'No Stats iQ, selecione a variável principal "NPS" (numérica, de 0 a 10) e, como variável secundária, os tópicos do Text iQ das sugestões (Topic Hierarchy Level 1 ou Level 2). Em seguida, execute a opção "Relate" e exporte a tabela para Excel. O ficheiro tem de ter as linhas CHECKED e UNCHECKED de cada tópico.',
-};

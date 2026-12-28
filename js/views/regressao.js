@@ -1,9 +1,9 @@
 // Tipo "Regressão": quanto cada CSAT pesa na recomendação (relative importance do Stats iQ).
 // Ex.: Overview CSAT's da Colibri (Instalações, Serviço, Produtos).
-import { fmt } from '../stats.js?v=20261228-103105';
-import { esc } from '../ui.js?v=20261228-103105';
-import { baseGrafico, textoDe } from '../export.js?v=20261228-103105';
-import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261228-103105';
+import { fmt } from '../stats.js?v=20261228-103658';
+import { esc } from '../ui.js?v=20261228-103658';
+import { baseGrafico, textoDe } from '../export.js?v=20261228-103658';
+import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261228-103658';
 
 // Cor neutra: a importância não é boa nem má
 const NEUTRA = '#14789c';
@@ -62,8 +62,3 @@ export function exportar(rec, brand) {
     ],
   };
 }
-
-export const importar = {
-  titulo: "Como importar os dados de Overview CSAT's",
-  texto: 'No Stats iQ, selecione como variável de saída o "NPS" (numérico) e, como variáveis de entrada, os CSAT (Instalações, Serviço, Produtos). Em seguida, execute a opção "Regression" e exporte a tabela para Excel.',
-};

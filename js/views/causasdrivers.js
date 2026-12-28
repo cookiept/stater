@@ -1,12 +1,12 @@
 // Tipo "Causa Raiz por driver": um Relate de Group NPS com a causa raiz de cada driver (ex.: RC_Marcação,
 // RC_Check-in…), um Excel por driver, carregados de uma vez. Mostra "Todos" (as causas de todos os drivers
 // juntas, cada uma com o seu driver) ou um driver de cada vez. O resto da página é a vista "Causa Raiz" (causas.js).
-import { esc } from '../ui.js?v=20261228-103105';
-import { icon } from '../icons.js?v=20261228-103105';
-import { formatarPeriodo } from '../excel.js?v=20261228-103105';
-import * as C from './causas.js?v=20261228-103105';
+import { esc } from '../ui.js?v=20261228-103658';
+import { icon } from '../icons.js?v=20261228-103658';
+import { formatarPeriodo } from '../excel.js?v=20261228-103658';
+import * as C from './causas.js?v=20261228-103658';
 
-const TODOS = '*';
+const TODOS = '*', JUNTO = '*junto'; // todos separados por driver, ou todas as causas numa só lista
 export const multi = true;
 export const multiTexto = 'Um Excel por driver, com a causa raiz desse driver. Podes carregar todos de uma vez.';
 
@@ -39,8 +39,9 @@ const ficheirosDe = rec => rec.data.ficheiros || [{ ...rec.data, driver: nomeDri
 export function preparar(rec) {
   const fs = ficheirosDe(rec);
   const nomes = fs.map(f => f.driver);
-  const sel = fs.length > 1 && (rec.data.sel === TODOS || !nomes.includes(rec.data.sel)) ? TODOS : (nomes.includes(rec.data.sel) ? rec.data.sel : nomes[0]);
-  const um = sel === TODOS ? null : fs[nomes.indexOf(sel)];
+  const sel = fs.length > 1 && !nomes.includes(rec.data.sel) ? (rec.data.sel === JUNTO ? JUNTO : TODOS) : (nomes.includes(rec.data.sel) ? rec.data.sel : nomes[0]);
+  const junto = sel === JUNTO;
+  const um = sel === TODOS || junto ? null : fs[nomes.indexOf(sel)];
   // A amostra é a de quem respondeu ao NPS: igual em todos os Excels com os mesmos filtros; fica a maior
   const amostra = fs.map(f => f.amostraGrupo).filter(Boolean).sort((a, b) => (b.d + b.n + b.p) - (a.d + a.n + a.p))[0] || null;
   // Um driver escolhido (de vários): as causas guardam o driver, para a tabela e o gráfico mostrarem o separador
@@ -48,8 +49,8 @@ export function preparar(rec) {
   const data = um ? (fs.length > 1 ? { ...um, causas: comDriver(um), semRespostas: [], drivers: [um.driver], todosDrivers: nomes } : { ...um }) : {
     // Cada causa guarda o seu driver (causa = nome sem o driver, para a tabela); as de 0 menções também
     causas: fs.flatMap(f => [...f.causas, ...(f.semRespostas || []).map(n => ({ nome: n, d: 0, n: 0, p: 0, total: 0 }))]
-      .map(c => ({ ...c, nome: `${c.nome} · ${f.driver}`, causa: c.nome, driver: f.driver }))),
-    semRespostas: [], drivers: nomes, todosDrivers: nomes,
+      .map(c => ({ ...c, nome: `${c.nome} · ${f.driver}`, causa: c.nome, driver: f.driver, junto }))),
+    semRespostas: [], junto, drivers: nomes, todosDrivers: nomes,
     amostraGrupo: amostra, multi: true, periodo: fs[0].periodo, pergunta: fs[0].pergunta,
     filtros: [...fs[0].filtros, { campo: 'Drivers', valor: `todos (${fs.length})` }],
   };
@@ -61,14 +62,14 @@ function seletor(rec) {
   const fs = rec.data.ficheiros;
   if (fs.length < 2) return '';
   const ops = [[TODOS, `Todos os drivers (${fs.length})`], ...fs.map(f => [f.driver, f.driver])];
-  return `<div class="vistas" role="group" aria-label="Escolher driver"><span class="vistas-rot">Driver</span><label class="sr-only" for="sel-driver">Escolher driver</label><select id="sel-driver" class="vista-sel" data-act="vista">${ops.map(([v, t]) => `<option value="${esc(v)}"${rec.data.sel === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
+  return `<div class="vistas" role="group" aria-label="Escolher driver"><span class="vistas-rot">Driver</span><label class="sr-only" for="sel-driver">Escolher driver</label><select id="sel-driver" class="vista-sel" data-act="vista">${ops.map(([v, t]) => `<option value="${esc(v)}"${rec.data.sel === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>${rec.data.sel === TODOS || rec.data.sel === JUNTO ? `<div class="seg-toggle" role="group" aria-label="Como mostrar as causas">${[[TODOS, 'Separado por driver'], [JUNTO, 'Tudo junto']].map(([v, t]) => `<button type="button" data-act="vista" data-v="${v}" aria-pressed="${rec.data.sel === v}">${t}</button>`).join('')}</div>` : ''}</div>`;
 }
 
 export const chips = rec => C.chips(rec);
 
 export function resumo(rec, meta) {
   const r = C.resumo(rec, meta);
-  if (rec.data.ficheiros.length > 1 && rec.data.sel !== TODOS) r.texto += ` Estás a ver só o driver <strong>${esc(rec.data.sel)}</strong>, de ${rec.data.ficheiros.length} carregados.`;
+  if (rec.data.ficheiros.length > 1 && ![TODOS, JUNTO].includes(rec.data.sel)) r.texto += ` Estás a ver só o driver <strong>${esc(rec.data.sel)}</strong>, de ${rec.data.ficheiros.length} carregados.`;
   return r;
 }
 
@@ -76,6 +77,34 @@ export const html = (rec, meta) => C.html(rec, meta, seletor(rec));
 export const mount = (rec, brand, meta) => C.mount(rec, brand, meta);
 export const exportar = (rec, brand, meta) => C.exportar(rec, brand, meta);
 export const nomeFicheiro = f => f.driver;
+
+// Excel com todas as causas raiz (mesmo com um só driver escolhido no ecrã): uma folha com tudo junto,
+// outra separada por driver e uma com a origem dos dados
+export function exportarExcel(rec, brand, meta) {
+  const fs = rec.data.ficheiros;
+  const { data } = preparar({ ...rec, data: { ...rec.data, sel: TODOS } });
+  const g = C.npsGlobal(data);
+  const cs = C.todasCausas(data).map(c => ({ ...c, causa: c.causa ?? c.nome, driver: c.driver ?? fs[0].driver })).sort((a, b) => b.total - a.total);
+  const nums = [
+    { t: 'NPS', larg: 9, f: 'int', v: c => c.nps }, { t: 'Menções', larg: 11, f: 'int', v: c => c.total },
+    { t: 'Detratores', larg: 12, f: 'int', v: c => c.d }, { t: 'Neutros', larg: 11, f: 'int', v: c => c.n }, { t: 'Promotores', larg: 12, f: 'int', v: c => c.p },
+    { t: '% Detratores', larg: 14, f: 'dec1', v: c => (c.zero ? null : c.pctD) }, { t: '% Neutros', larg: 12, f: 'dec1', v: c => (c.zero ? null : c.pctN) }, { t: '% Promotores', larg: 14, f: 'dec1', v: c => (c.zero ? null : c.pctP) },
+    { t: '% das respostas', larg: 17, f: 'dec1', v: c => c.quota }, { t: 'Impacto no NPS', larg: 16, f: 'sinal1', v: c => c.impNps },
+  ];
+  const causa = { t: 'Causa raiz', larg: 48, v: c => c.causa }, driver = { t: 'Driver', larg: 30, v: c => c.driver };
+  const linha = cols => c => cols.map(k => k.v(c));
+  const juntas = [causa, driver, ...nums], separadas = [causa, ...nums];
+  return [
+    { nome: 'Todas as causas', colunas: juntas, linhas: cs.map(linha(juntas)), filtro: true },
+    { nome: 'Por driver', colunas: separadas, linhas: fs.flatMap(f => [{ grupo: f.driver }, ...cs.filter(c => c.driver === f.driver).map(linha(separadas))]) },
+    { nome: 'Sobre', colunas: [{ larg: 26, f: 'negrito' }, { larg: 70 }, { larg: 26 }], linhas: [
+      ['Marca', brand.name, null], ['Período', formatarPeriodo(data.periodo), null],
+      ...(g ? [['Pessoas que responderam', g.total, null], ['NPS', g.nps, null]] : []),
+      ...(meta == null ? [] : [['Objetivo', meta, null]]),
+      ...fs.map(f => [f.driver, f.fileName, formatarPeriodo(f.periodo)]),
+    ] },
+  ];
+}
 
 // Lista de Excels carregados (menu Ficheiro)
 export function lado(rec) {
@@ -91,8 +120,3 @@ export function lado(rec) {
     </div>
   </div>`;
 }
-
-export const importar = {
-  titulo: 'Como importar os dados de NPS por Causa Raiz',
-  texto: 'No Stats iQ, faça um "Relate" por driver: a variável principal "(Group) NPS" e, como variável secundária, a causa raiz desse driver (ex.: RC_Marcação, RC_Check-in). Use os mesmos filtros em todos e exporte cada tabela para Excel.',
-};

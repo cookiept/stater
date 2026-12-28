@@ -1,12 +1,12 @@
 // Tipo "CSAT por grupo de NPS": um Excel por CSAT (ex.: Eficiência do Serviço, Simpatia, Tempo de espera),
 // cada um com as notas do CSAT (0 a 10) de detratores, neutros e promotores. Carregam-se vários de uma vez.
-import { CORES, fmt, LIMITES } from '../stats.js?v=20261228-103105';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from '../charts.js?v=20261228-103105';
-import { esc } from '../ui.js?v=20261228-103105';
-import { icon } from '../icons.js?v=20261228-103105';
-import { formatarPeriodo } from '../excel.js?v=20261228-103105';
-import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-103105';
-import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261228-103105';
+import { CORES, fmt, LIMITES } from '../stats.js?v=20261228-103658';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from '../charts.js?v=20261228-103658';
+import { esc } from '../ui.js?v=20261228-103658';
+import { icon } from '../icons.js?v=20261228-103658';
+import { formatarPeriodo } from '../excel.js?v=20261228-103658';
+import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-103658';
+import { kpi, kpis, cartao, tabelaHtml, ligarTabela, barrasH, pptBarras, pptTabela, comoNaTabela } from './comum.js?v=20261228-103658';
 
 export const multi = true;
 export const multiTexto = 'Um Excel por CSAT.';
@@ -125,8 +125,3 @@ export function exportar(rec, brand) {
     ],
   };
 }
-
-export const importar = {
-  titulo: "Como importar os dados de Overview CSAT's",
-  texto: 'No Stats iQ, selecione a variável principal "(Group) NPS" e, como variável secundária, um CSAT (por exemplo CSAT_EficiênciaServiço). Em seguida, execute a opção "Relate" e exporte a tabela para Excel. Repita para cada CSAT e carregue os Excel todos nesta tab.',
-};

@@ -1,9 +1,9 @@
 // Tab "NPS": distribuição das notas 0–10 (Stats iQ Describe).
-import { resumoNps, fmt, sinal, LIMITES, CORES, corNps, corNpsClaro } from '../stats.js?v=20261228-103105';
-import { base, junta, desenhar, grad, comBrilho, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261228-103105';
-import { info, esc, def, GLOSSARIO, btnPptx, faixa } from '../ui.js?v=20261228-103105';
-import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-103105';
-import { icon } from '../icons.js?v=20261228-103105';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corNps, corNpsClaro } from '../stats.js?v=20261228-103658';
+import { base, junta, desenhar, grad, comBrilho, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261228-103658';
+import { info, esc, def, GLOSSARIO, btnPptx, faixa } from '../ui.js?v=20261228-103658';
+import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-103658';
+import { icon } from '../icons.js?v=20261228-103658';
 
 // ---------- Período e comparação (só com o Excel de respostas, que traz a data de cada resposta) ----------
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -387,9 +387,3 @@ export function exportar(rec, brand, meta) {
     ],
   };
 }
-
-// Texto do Stater v10, sem alterações
-export const importar = {
-  titulo: 'Como importar os dados de NPS',
-  texto: 'No Stats iQ, selecione a variável principal "(Numeric) NPS" e execute a opção "Describe". Em seguida, exporte a tabela para Excel. Para ver o NPS por mês, use antes a exportação das respostas (Data & Analysis, só com a data e a nota do NPS).',
-};
