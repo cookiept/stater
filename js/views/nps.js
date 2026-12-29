@@ -1,11 +1,11 @@
 // Tab "NPS": distribuição das notas 0–10 (Stats iQ Describe).
-import { resumoNps, fmt, sinal, LIMITES, CORES, corNps, corNpsClaro } from '../stats.js?v=20261228-153136';
-import { base, junta, desenhar, grad, comBrilho, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261228-153136';
-import { info, esc, def, GLOSSARIO, btnPptx, faixa } from '../ui.js?v=20261228-153136';
-import { baseGrafico, hex, textoDe } from '../export.js?v=20261228-153136';
-import { icon } from '../icons.js?v=20261228-153136';
-import { nomeMes, curtoMes, somaMes, fimMes, rotPeriodo, diaExportacao, prepararMeses, periodoMeses, fraseMeses, htmlMeses, mountMeses, kpisMeses, graficoMeses } from './npsmeses.js?v=20261228-153136';
-import { FicheiroErrado } from '../excel.js?v=20261228-153136';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corNps, corNpsClaro } from '../stats.js?v=20261229-090044';
+import { base, junta, desenhar, grad, comBrilho, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261229-090044';
+import { info, esc, def, GLOSSARIO, btnPptx, faixa } from '../ui.js?v=20261229-090044';
+import { baseGrafico, hex, textoDe } from '../export.js?v=20261229-090044';
+import { icon } from '../icons.js?v=20261229-090044';
+import { nomeMes, curtoMes, somaMes, fimMes, rotPeriodo, diaExportacao, prepararMeses, periodoMeses, fraseMeses, htmlMeses, mountMeses, kpisMeses, graficoMeses } from './npsmeses.js?v=20261229-090044';
+import { FicheiroErrado } from '../excel.js?v=20261229-090044';
 
 // ---------- Período e comparação (só com o Excel de respostas, que traz a data de cada resposta) ----------
 const COMP = { ant: 'Período anterior', homo: 'Mesmo período do ano anterior', nada: 'Sem comparação' };
