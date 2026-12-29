@@ -1,15 +1,15 @@
 // Overview do grupo: cartões por marca, gráfico NPS vs objetivo e edição dos objetivos
-import { BRANDS, GROUP } from './brands.js?v=20261229-090044';
-import { icon } from './icons.js?v=20261229-090044';
-import { logo } from './logos.js?v=20261229-090044';
-import { esc, info, def, toast } from './ui.js?v=20261229-090044';
-import { formatarPeriodo, formatarData } from './excel.js?v=20261229-090044';
-import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261229-090044';
-import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261229-090044';
-import { store, meta, dataMetas, guardarMetas, pref } from './store.js?v=20261229-090044';
-import { ativa } from './analises.js?v=20261229-090044';
-import { tileVars } from './layout.js?v=20261229-090044';
-import { menuExportar } from './painel.js?v=20261229-090044';
+import { BRANDS, GROUP } from './brands.js?v=20261229-090713';
+import { icon } from './icons.js?v=20261229-090713';
+import { logo } from './logos.js?v=20261229-090713';
+import { esc, info, def, toast } from './ui.js?v=20261229-090713';
+import { formatarPeriodo, formatarData } from './excel.js?v=20261229-090713';
+import { resumoNps, fmt, sinal, LIMITES, CORES, corMeta } from './stats.js?v=20261229-090713';
+import { base, junta, desenhar, comBrilho, EIXO_CAT, EIXO_VAL } from './charts.js?v=20261229-090713';
+import { store, meta, dataMetas, guardarMetas, pref } from './store.js?v=20261229-090713';
+import { ativa } from './analises.js?v=20261229-090713';
+import { tileVars } from './layout.js?v=20261229-090713';
+import { menuExportar } from './painel.js?v=20261229-090713';
 
 // Janela "Objetivos de NPS". depois() corre quando se guarda.
 export function editarMetas(depois) {

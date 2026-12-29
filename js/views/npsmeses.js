@@ -1,10 +1,10 @@
 // NPS por mês a partir da exportação do dashboard (o NPS de cada mês já calculado, sem as notas de 0 a 10).
 // Junta-se ao Excel normal da tab NPS: escolhe-se um período e compara-se com o anterior e com o do ano anterior.
-import { fmt, LIMITES, CORES } from '../stats.js?v=20261229-090044';
-import { junta, desenhar, grad, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261229-090044';
-import { info, esc } from '../ui.js?v=20261229-090044';
-import { hex } from '../export.js?v=20261229-090044';
-import { kpi, kpis, cartao } from './comum.js?v=20261229-090044';
+import { fmt, LIMITES, CORES } from '../stats.js?v=20261229-090713';
+import { junta, desenhar, EIXO_CAT, EIXO_VAL, ROTULO, ETIQ_META } from '../charts.js?v=20261229-090713';
+import { info, esc } from '../ui.js?v=20261229-090713';
+import { hex } from '../export.js?v=20261229-090713';
+import { kpi, kpis, cartao } from './comum.js?v=20261229-090713';
 
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 export const nomeMes = m => `${MES[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
@@ -26,18 +26,24 @@ function juntar(valores, de, ate) {
   return n ? { nps: Math.round(ms.reduce((a, x) => a + x.nps * x.n, 0) / n), n } : null;
 }
 
+// Cor de cada ano: o mais recente a verde; os anteriores com cores que não se confundem com o objetivo
+const COR_ANO = ['#14789c', '#8a5cc2', '#9a9a9a', '#c2703d', '#5b6b7b'];
+const corAno = (i, n) => (i === n - 1 ? CORES.pro : COR_ANO[(n - 2 - i) % COR_ANO.length]);
+
 // Uma linha por ano, de janeiro a dezembro. Meses com muito poucas respostas ficam de fora, para não esconder a evolução dos outros.
 const MIN_ANOS = 10;
 const poucas = x => x.n != null && x.n < MIN_ANOS;
 function porAno(valores) {
   const anos = [...new Set(valores.map(x => x.m.slice(0, 4)))].sort();
-  return anos.map(ano => ({ ano, meses: MES.map((_, i) => valores.find(x => x.m === `${ano}-${String(i + 1).padStart(2, '0')}` && !poucas(x)) || null) })).filter(a => a.meses.some(Boolean));
+  const muitoPoucas = valores.every(poucas);
+  return anos.map(ano => ({ ano, meses: MES.map((_, i) => valores.find(x => x.m === `${ano}-${String(i + 1).padStart(2, '0')}` && (muitoPoucas || !poucas(x))) || null) })).filter(a => a.meses.some(Boolean));
 }
 
-// Aplica a escolha guardada (data.sel = "série|de|ate|anos"; "anos" compara os anos no gráfico). Por omissão: o último mês completo.
+// Aplica a escolha guardada (data.sel = "série|de|ate|anos", com os anos do gráfico separados por vírgulas).
+// Por omissão: o último mês completo e todos os anos.
 export function prepararMeses(d) {
   const { series, exportado } = d.dash;
-  let [s, de, ate, vista] = (d.sel || '').split('|');
+  let [s, de, ate, escolhidos = ''] = (d.sel || '').split('|');
   const serie = series[+s] ? +s : 0;
   const valores = series[serie].valores.map(x => ({ ...x, parcial: x.m === exportado.slice(0, 7) && exportado < fimMes(x.m) }));
   const ms = valores.map(x => x.m);
@@ -45,10 +51,12 @@ export function prepararMeses(d) {
   if (!ms.includes(ate)) ate = ultimo;
   if (!ms.includes(de)) de = ate;
   if (de > ate) [de, ate] = [ate, de];
-  const anos = porAno(valores);
+  const todosAnos = porAno(valores).map((a, i, l) => ({ ...a, cor: corAno(i, l.length) }));
+  const pedidos = escolhidos.split(',');
+  const anos = todosAnos.some(a => pedidos.includes(a.ano)) ? todosAnos.filter(a => pedidos.includes(a.ano)) : todosAnos;
   const n = nMeses(de, ate);
   const comp = (rot, a, b) => ({ rot, periodo: rotPeriodo(a, b), v: juntar(valores, a, b) });
-  return { series: series.map(x => x.nome), serie, valores, de, ate, anos, vista: vista === 'anos' && anos.length > 1 ? 'anos' : '', rot: rotPeriodo(de, ate), v: juntar(valores, de, ate),
+  return { series: series.map(x => x.nome), serie, valores, de, ate, todosAnos, anos, selAnos: anos.length === todosAnos.length ? '' : anos.map(a => a.ano).join(','), rot: rotPeriodo(de, ate), v: juntar(valores, de, ate),
     parcial: valores.some(x => x.parcial && x.m >= de && x.m <= ate),
     comps: [comp(n === 1 ? 'mês anterior' : 'período anterior', somaMes(de, -n), somaMes(de, -1)), comp('mesmo período do ano anterior', somaMes(de, -12), somaMes(ate, -12))] };
 }
@@ -66,19 +74,32 @@ function seletor(M) {
   const op = (v, t, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(t)}</option>`;
   const sel = (id, rot, ops) => `<label class="sr-only" for="${id}">${rot}</label><select id="${id}" class="vista-sel" data-act="vista">${ops}</select>`;
   return `<div class="vistas periodo-sel" role="group" aria-label="Meses a comparar">
-    ${M.series.length > 1 ? `<span class="vistas-rot">NPS de</span>${sel('m-serie', 'NPS de', M.series.map((nome, i) => op(`${i}|${M.de}|${M.ate}|${M.vista}`, nome, i === M.serie)).join(''))}` : ''}
+    ${M.series.length > 1 ? `<span class="vistas-rot">NPS de</span>${sel('m-serie', 'NPS de', M.series.map((nome, i) => op(`${i}|${M.de}|${M.ate}|${M.selAnos}`, nome, i === M.serie)).join(''))}` : ''}
     <span class="vistas-rot">Período</span>
-    ${sel('m-de', 'Desde', M.valores.map(x => op(`${M.serie}|${x.m}|${M.ate < x.m ? x.m : M.ate}|${M.vista}`, nomeMes(x.m), x.m === M.de)).join(''))}
+    ${sel('m-de', 'Desde', M.valores.map(x => op(`${M.serie}|${x.m}|${M.ate < x.m ? x.m : M.ate}|${M.selAnos}`, nomeMes(x.m), x.m === M.de)).join(''))}
     <span class="muted">até</span>
-    ${sel('m-ate', 'Até', M.valores.map(x => op(`${M.serie}|${M.de > x.m ? x.m : M.de}|${x.m}|${M.vista}`, nomeMes(x.m) + (x.parcial ? ' (incompleto)' : ''), x.m === M.ate)).join(''))}
-    ${M.anos.length > 1 ? `<span class="vistas-rot">Gráfico</span>${sel('m-vista', 'Gráfico', [['', 'Todos os meses'], ['anos', 'Comparar anos']].map(([v, t]) => op(`${M.serie}|${M.de}|${M.ate}|${v}`, t, v === M.vista)).join(''))}` : ''}
+    ${sel('m-ate', 'Até', M.valores.map(x => op(`${M.serie}|${M.de > x.m ? x.m : M.de}|${x.m}|${M.selAnos}`, nomeMes(x.m) + (x.parcial ? ' (incompleto)' : ''), x.m === M.ate)).join(''))}
   </div>`;
 }
 
+// Escolha dos anos do gráfico: um menu com uma caixa por ano (fica sempre pelo menos um)
+function escolhaAnos(M) {
+  const ligado = a => M.anos.includes(a);
+  return `<div class="vistas anos-linha"><span class="vistas-rot">Anos</span>
+    <details class="menu-exp anos-sel"><summary class="esc-btn" aria-label="Escolher os anos a comparar"><span class="esc-txt">${M.selAnos ? M.anos.map(a => a.ano).reverse().join(', ') : 'Todos'}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+      <div class="menu-lista" role="group" aria-label="Anos a comparar">${[...M.todosAnos].reverse().map(a => `<label><input type="checkbox" data-ano="${a.ano}"${ligado(a) ? ' checked' : ''}${ligado(a) && M.anos.length === 1 ? ' disabled' : ''}><i style="background:${a.cor}"></i>${a.ano}</label>`).join('')}</div>
+    </details></div>`;
+}
+
+// Nova escolha guardada depois de ligar ou desligar anos
+export const selComAnos = (sel, anos) => { const p = (sel || '').split('|'); return [p[0] || '0', p[1] || '', p[2] || '', anos.join(',')].join('|'); };
+
 function cartaoAnos(M, meta) {
-  const fora = M.valores.filter(poucas);
-  return cartao('mes', 'Evolução do NPS entre anos', `NPS de cada mês, com uma linha por ano, para comparar o mesmo mês em anos diferentes.${meta == null ? '' : ` A linha amarela horizontal é o objetivo (${meta}).`} Clica num ano na legenda para o esconder ou mostrar. Os meses com menos de ${MIN_ANOS} respostas não entram neste gráfico. Passa o rato por um mês para ver os valores de todos os anos.`,
-    { nota: `${meta == null ? '' : `Linha amarela: objetivo (${meta}).`}${M.valores.some(x => x.parcial) ? ' * mês incompleto.' : ''}${fora.length ? ` Sem ${fora.map(x => nomeMes(x.m)).join(', ')} (menos de ${MIN_ANOS} respostas).` : ''}` });
+  const vistos = M.valores.filter(x => M.anos.some(a => a.ano === x.m.slice(0, 4)));
+  const fora = vistos.filter(x => !M.anos.some(a => a.meses.some(y => y?.m === x.m)));
+  return cartao('mes', 'Evolução do NPS entre anos', `NPS de cada mês, com uma linha por ano, para comparar o mesmo mês em anos diferentes. Em Anos escolhes quais e quantos queres comparar.${meta == null ? '' : ` A linha amarela horizontal é o objetivo (${meta}).`} Os meses com menos de ${MIN_ANOS} respostas não entram neste gráfico. Passa o rato por um mês para ver os valores de cada ano.`,
+    { nota: `${meta == null ? '' : `Linha amarela: objetivo (${meta}).`}${vistos.some(x => x.parcial) ? ' * mês incompleto.' : ''}${fora.length ? ` Sem ${fora.map(x => nomeMes(x.m)).join(', ')} (menos de ${MIN_ANOS} respostas).` : ''}`,
+      corpo: `${M.todosAnos.length > 1 ? escolhaAnos(M) : ''}<div id="ch-mes" class="chart" role="img" aria-label="Evolução do NPS entre anos"></div>` });
 }
 
 export function htmlMeses(M, meta) {
@@ -97,23 +118,19 @@ export function htmlMeses(M, meta) {
       ...M.comps.map(kComp),
       kpi('Respostas', M.v?.n != null ? fmt(M.v.n) : 'n/a', M.v?.n != null && M.v.n < LIMITES.poucasRespostas ? 'poucas respostas' : esc(M.rot), 'Número de respostas do período, segundo o dashboard.'),
     ])}
-    ${M.vista ? cartaoAnos(M, meta) : cartao('mes', 'NPS por mês', `NPS de cada mês, tal como vem do dashboard do Qualtrics. A faixa azul é o período escolhido (${M.rot}).${meta == null ? '' : ` A linha amarela é o objetivo (${meta}).`} Os meses marcados com * estão incompletos. Passa o rato por um ponto para ver as respostas desse mês.`,
-      { nota: `${meta == null ? '' : `Linha amarela: objetivo (${meta}).`}${M.valores.some(x => x.parcial) ? ' * mês incompleto.' : ''}` })}`;
+    ${cartaoAnos(M, meta)}`;
 }
 
-// O ano mais recente a verde e mais grosso; os anteriores com cores que não se confundem com o objetivo
-const COR_ANO = ['#14789c', '#8a5cc2', '#9a9a9a', '#c2703d', '#5b6b7b'];
-const corAno = (M, i) => (i === M.anos.length - 1 ? CORES.pro : COR_ANO[(M.anos.length - 2 - i) % COR_ANO.length]);
 function eixoAnos(M, meta) {
   const ys = [...M.anos.flatMap(a => a.meses.filter(Boolean).map(x => x.nps)), ...(meta == null ? [] : [meta])];
   return { min: Math.max(-100, Math.floor((Math.min(...ys) - 4) / 10) * 10), max: Math.min(100, Math.ceil((Math.max(...ys) + 4) / 10) * 10) };
 }
 
-function mountAnos(M, b, meta) {
+export function mountMeses(M, b, meta) {
   const ult = M.anos.length - 1;
   desenhar(document.getElementById('ch-mes'), junta(b, {
     grid: { left: 4, right: 16, top: 48, bottom: 4, containLabel: true },
-    legend: { show: true, top: 0, left: 0, icon: 'roundRect', itemWidth: 14, itemHeight: 5, itemGap: 18, textStyle: { fontSize: 13, color: '#494949' }, data: M.anos.map(a => a.ano).reverse() },
+    legend: { show: true, selectedMode: false, top: 0, left: 0, icon: 'roundRect', itemWidth: 14, itemHeight: 5, itemGap: 18, textStyle: { fontSize: 13, color: '#494949' }, data: M.anos.map(a => a.ano).reverse() },
     tooltip: { trigger: 'axis', formatter: ps => {
       const i = ps[0].dataIndex;
       const linhas = ps.map(p => ({ p, x: M.anos.find(a => a.ano === p.seriesName)?.meses[i] })).filter(l => l.x).reverse();
@@ -123,41 +140,14 @@ function mountAnos(M, b, meta) {
     yAxis: { type: 'value', ...eixoAnos(M, meta), interval: 10, ...EIXO_VAL },
     series: [...M.anos.map((a, i) => ({
       name: a.ano, type: 'line', smooth: 0.3, symbol: 'circle', symbolSize: i === ult ? 9 : 6, z: i === ult ? 5 : 3,
-      data: a.meses.map(x => x?.nps ?? null), color: corAno(M, i),
-      lineStyle: { width: i === ult ? 3.5 : 2, color: corAno(M, i) }, itemStyle: { color: corAno(M, i) },
-      label: { show: i === ult, position: 'top', distance: 6, ...ROTULO },
+      data: a.meses.map((x, k) => { const outro = M.anos.length === 2 ? M.anos[1 - i].meses[k] : null; return x == null ? null : outro && (x.nps < outro.nps || (x.nps === outro.nps && i !== ult)) ? { value: x.nps, label: { position: 'bottom' } } : x.nps; }), color: a.cor,
+      lineStyle: { width: i === ult ? 3.5 : 2, color: a.cor }, itemStyle: { color: a.cor },
+      // com 2 anos cabem os números dos dois: o maior por cima e o menor por baixo
+      label: { show: i === ult || M.anos.length === 2, position: 'top', distance: 6, ...ROTULO },
     })),
-    // o objetivo é uma série à parte, para continuar visível quando se escondem anos
     ...(meta == null ? [] : [{ name: 'Objetivo', type: 'line', data: [], markLine: { symbol: 'none', silent: true, lineStyle: { color: CORES.ama, type: [5, 4], width: 2 },
       label: { formatter: `Objetivo ${meta}`, position: 'insideEndTop', ...ETIQ_META }, data: [{ yAxis: meta }] } }])],
   }), 360);
-}
-
-export function mountMeses(M, b, meta) {
-  if (M.vista) return mountAnos(M, b, meta);
-  const v = M.valores, muitos = v.length > 24;
-  const ys = v.map(x => x.nps);
-  desenhar(document.getElementById('ch-mes'), junta(b, {
-    grid: { left: 4, right: 16, top: 34, bottom: 4, containLabel: true },
-    tooltip: { trigger: 'axis', formatter: p => { const x = v[p[0].dataIndex]; return `<b>${nomeMes(x.m)}</b>${x.parcial ? ' (incompleto)' : ''}<br>NPS ${fmt(x.nps)}${x.n == null ? '' : ` · ${fmt(x.n)} respostas`}`; } },
-    xAxis: { type: 'category', boundaryGap: true, data: v.map((x, i) => `${curtoMes(x.m)}${x.parcial ? '*' : ''}${x.m.slice(5) === '01' || !i ? `\n${x.m.slice(0, 4)}` : ''}`), ...EIXO_CAT, axisLine: { show: true, lineStyle: { color: '#e6e6e6' } },
-      axisLabel: { ...EIXO_CAT.axisLabel, ...(muitos ? { fontSize: 11, interval: i => v[i].m.slice(5) === '01' || !i || (+v[i].m.slice(5) - 1) % 3 === 0 } : {}) } },
-    yAxis: { type: 'value', min: Math.min(0, Math.floor((Math.min(...ys) - 10) / 20) * 20), max: 100, interval: 20, ...EIXO_VAL },
-    series: [{
-      type: 'line', smooth: 0.3, symbol: 'circle', symbolSize: muitos ? 6 : 9,
-      // os meses escolhidos ficam com o ponto cheio e maior
-      data: v.map(x => x.m >= M.de && x.m <= M.ate ? { value: x.nps, symbolSize: 11, itemStyle: { color: CORES.pro } } : x.nps),
-      lineStyle: { width: 3, color: CORES.pro },
-      itemStyle: { color: '#fff', borderColor: CORES.pro, borderWidth: 2 },
-      areaStyle: { color: grad('rgba(34,160,59,.20)', 'rgba(34,160,59,0)') },
-      label: { show: true, position: 'top', distance: 6, ...ROTULO, ...(muitos ? { fontSize: 11 } : {}) },
-      labelLayout: { hideOverlap: true },
-      markArea: { silent: true, itemStyle: { color: 'rgba(20,120,156,.10)' }, label: { show: false },
-        data: M.de === M.ate ? [] : [[{ xAxis: v.findIndex(x => x.m === M.de) }, { xAxis: v.findIndex(x => x.m === M.ate) }]] },
-      markLine: { symbol: 'none', silent: true, lineStyle: { color: CORES.ama, type: [5, 4], width: 1.5 },
-        label: { formatter: `Objetivo ${meta}`, position: 'insideEndTop', ...ETIQ_META }, data: meta == null ? [] : [{ yAxis: meta }] },
-    }],
-  }), 300);
 }
 
 export const kpisMeses = M => [
@@ -166,18 +156,10 @@ export const kpisMeses = M => [
   { rot: 'Respostas', val: M.v?.n != null ? fmt(M.v.n) : 'n/a', det: M.rot },
 ];
 
-const graficoAnos = (M, b, meta) => ({ id: 'mes', titulo: `Evolução do NPS entre anos${M.series.length > 1 ? ` · ${M.series[M.serie]}` : ''}`, desenhar: (s, p) => {
+export const graficoMeses = (M, b, meta) => ({ id: 'mes', titulo: `Evolução do NPS entre anos${M.series.length > 1 ? ` · ${M.series[M.serie]}` : ''}`, desenhar: (s, p) => {
   const { min, max } = eixoAnos(M, meta);
   s.addChart(p.ChartType.line, [
     ...M.anos.map(a => ({ name: a.ano, labels: MES.map((m, i) => m + (M.anos.some(y => y.meses[i]?.parcial) ? '*' : '')), values: a.meses.map(x => x?.nps ?? null) })),
     ...(meta == null ? [] : [{ name: `Objetivo ${meta}`, labels: MES, values: MES.map(() => meta) }]),
-  ], { ...b, chartColors: [...M.anos.map((_, i) => hex(corAno(M, i))), hex(CORES.ama)], lineSize: 2, lineDataSymbol: 'circle', lineDataSymbolSize: 5, showValue: false, showLegend: true, legendPos: 'b', valAxisMinVal: min, valAxisMaxVal: max, valAxisMajorUnit: 10 });
-} });
-
-export const graficoMeses = (M, b, meta) => M.vista ? graficoAnos(M, b, meta) : ({ id: 'mes', titulo: `NPS por mês${M.series.length > 1 ? ` · ${M.series[M.serie]}` : ''}`, desenhar: (s, p) => {
-  const labels = M.valores.map(x => nomeMes(x.m) + (x.parcial ? '*' : ''));
-  s.addChart(p.ChartType.line, [
-    { name: 'NPS', labels, values: M.valores.map(x => x.nps) },
-    ...(meta == null ? [] : [{ name: `Objetivo ${meta}`, labels, values: labels.map(() => meta) }]),
-  ], { ...b, chartColors: [hex(CORES.pro), hex(CORES.ama)], lineSize: 2, lineDataSymbol: 'circle', lineDataSymbolSize: 5, showValue: M.valores.length <= 24, dataLabelPosition: 't', showLegend: true, legendPos: 'b', valAxisMinVal: Math.min(0, Math.floor(Math.min(...M.valores.map(x => x.nps)) / 20) * 20), valAxisMaxVal: 100 });
+  ], { ...b, chartColors: [...M.anos.map(a => hex(a.cor)), hex(CORES.ama)], lineSize: 2, lineDataSymbol: 'circle', lineDataSymbolSize: 5, showValue: false, showLegend: true, legendPos: 'b', valAxisMinVal: min, valAxisMaxVal: max, valAxisMajorUnit: 10 });
 } });

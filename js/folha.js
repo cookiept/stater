@@ -1,7 +1,7 @@
 // Escreve um ficheiro .xlsx simples (cabeçalho a cores, primeira linha fixa, filtros e formatos de número).
 // folhas: [{ nome, colunas: [{ t: título, larg, f: formato }], linhas: [[valores]] | { grupo: texto }, filtro }]
 // O JSZip vem no mesmo ficheiro do PptxGenJS, carregado só quando alguém exporta.
-import { biblioteca } from './export.js?v=20261229-090044';
+import { biblioteca } from './export.js?v=20261229-090713';
 
 const x = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const letra = i => (i >= 26 ? letra(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26));

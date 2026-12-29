@@ -1125,3 +1125,14 @@ html[data-tema="escuro"] .nota-dia { --brand: var(--brand-light); }
 @media (max-width: 1100px) { .nota { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .nota { padding: 16px; } .nota h3 { padding-right: 32px; } }
 @media print { .nota { display: none; } }
+
+/* NPS: escolha dos anos do gráfico */
+.anos-linha { margin: 4px 0 12px; }
+.anos-sel > summary svg { width: 14px; height: 14px; }
+.anos-sel[open] > summary svg { transform: rotate(180deg); }
+.anos-sel .menu-lista { left: 0; right: auto; width: auto; min-width: 150px; }
+.anos-sel label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--text-primary); cursor: pointer; }
+.anos-sel label:hover { background: var(--surface-mid); }
+.anos-sel input { width: 16px; height: 16px; margin: 0; accent-color: #1f4bff; }
+.anos-sel i { width: 14px; height: 5px; border-radius: 3px; }
+@media print { .anos-linha { display: none; } }

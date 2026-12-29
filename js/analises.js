@@ -6,18 +6,18 @@
 //   2. a vista em js/views/ (chips, resumo, html, mount, exportar, e lado/multi/juntar/preparar se precisar);
 //   3. uma linha aqui;
 //   4. `live: true` (e `tipo`, se o id da tab for outro) nas tabs de brands.js.
-import { parseNps, parseCausas, parseGrupos, parseTextiq, parseCes, parseCsatGrupos, parseCsatNiveis, parseRegressao, parseBreakdown } from './excel.js?v=20261229-090044';
-import * as vNps from './views/nps.js?v=20261229-090044';
-import * as vCausas from './views/causas.js?v=20261229-090044';
-import * as vMolho from './views/molho.js?v=20261229-090044';
-import * as vGrupos from './views/grupos.js?v=20261229-090044';
-import * as vTextiq from './views/textiq.js?v=20261229-090044';
-import * as vCes from './views/ces.js?v=20261229-090044';
-import * as vCsatNiveis from './views/csatniveis.js?v=20261229-090044';
-import * as vCsat from './views/csat.js?v=20261229-090044';
-import * as vRegressao from './views/regressao.js?v=20261229-090044';
-import * as vBreakdown from './views/breakdown.js?v=20261229-090044';
-import * as vCausasDrivers from './views/causasdrivers.js?v=20261229-090044';
+import { parseNps, parseCausas, parseGrupos, parseTextiq, parseCes, parseCsatGrupos, parseCsatNiveis, parseRegressao, parseBreakdown } from './excel.js?v=20261229-090713';
+import * as vNps from './views/nps.js?v=20261229-090713';
+import * as vCausas from './views/causas.js?v=20261229-090713';
+import * as vMolho from './views/molho.js?v=20261229-090713';
+import * as vGrupos from './views/grupos.js?v=20261229-090713';
+import * as vTextiq from './views/textiq.js?v=20261229-090713';
+import * as vCes from './views/ces.js?v=20261229-090713';
+import * as vCsatNiveis from './views/csatniveis.js?v=20261229-090713';
+import * as vCsat from './views/csat.js?v=20261229-090713';
+import * as vRegressao from './views/regressao.js?v=20261229-090713';
+import * as vBreakdown from './views/breakdown.js?v=20261229-090713';
+import * as vCausasDrivers from './views/causasdrivers.js?v=20261229-090713';
 
 export const ANALISES = {
   nps: { parse: parseNps, view: vNps },
